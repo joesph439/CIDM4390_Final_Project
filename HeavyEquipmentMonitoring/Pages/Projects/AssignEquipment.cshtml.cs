@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Models;
+using HeavyEquipmentMonitoring.Services;
 using System.ComponentModel.DataAnnotations;
 
 namespace HeavyEquipmentMonitoring.Pages.Projects;
@@ -10,16 +11,15 @@ namespace HeavyEquipmentMonitoring.Pages.Projects;
 public class AssignEquipmentModel : PageModel
 {
     private readonly ApplicationDbContext _context;
-
-    public AssignEquipmentModel(ApplicationDbContext context)
+    private readonly SimulationClock _simulationClock;
+    public AssignEquipmentModel(ApplicationDbContext context, SimulationClock simulationClock)
     {
         _context = context;
+        _simulationClock = simulationClock;
     }
 
     public Project Project {get; set;} = new();
-
     public List<HeavyEquipmentMonitoring.Models.Equipment> AvailableEquipment {get; set;} = new();
-
     public List<string> CrewTypes {get;} = new()
     {
         "DIRT",
@@ -30,7 +30,6 @@ public class AssignEquipmentModel : PageModel
 
     [BindProperty]
     public AssignmentInput Input {get; set;} = new();
-
     public class AssignmentInput
     {
         [Required(ErrorMessage = "Select equipment.")]
@@ -141,13 +140,9 @@ public class AssignEquipmentModel : PageModel
         var assignment = new ProjectEquipment
         {
             ProjectID = project.ProjectID,
-
             EquipmentID = equipment.EquipmentID,
-
             CrewType = Input.CrewType,
-
-            AssignedDate = DateTime.UtcNow,
-
+            AssignedDate = _simulationClock.UtcNowSeconds,
             RemovedDate = null
         };
 

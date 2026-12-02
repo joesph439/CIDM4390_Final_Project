@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Models;
+using HeavyEquipmentMonitoring.Services;
 using System.ComponentModel.DataAnnotations;
 
 namespace HeavyEquipmentMonitoring.Pages.Projects;
@@ -10,10 +11,11 @@ namespace HeavyEquipmentMonitoring.Pages.Projects;
 public class AssignCrewModel : PageModel
 {
     private readonly ApplicationDbContext _context;
-
-    public AssignCrewModel(ApplicationDbContext context)
+    private readonly SimulationClock _simulationClock;
+    public AssignCrewModel(ApplicationDbContext context, SimulationClock simulationClock)
     {
-        _context = context;
+    _context = context;
+    _simulationClock = simulationClock;
     }
 
     public Project Project {get; set;} = new();
@@ -148,7 +150,7 @@ public class AssignCrewModel : PageModel
 
         // Use the same timestamp for both records
 
-        var transferTime = DateTime.UtcNow;
+        var transferTime =  _simulationClock.UtcNowSeconds;
 
         // Close existing crew assignment
 
@@ -159,13 +161,9 @@ public class AssignCrewModel : PageModel
         var newAssignment = new ProjectEquipment
         {
             ProjectID = Assignment.ProjectID,
-
             EquipmentID = Assignment.EquipmentID,
-
             CrewType = Input.CrewType,
-
             AssignedDate = transferTime,
-
             RemovedDate = null
         };
 

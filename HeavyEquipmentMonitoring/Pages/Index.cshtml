@@ -1,10 +1,566 @@
 ﻿@page
 @model IndexModel
+
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="equipment-dashboard">
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Fleet Dashboard</h1>
+
+            <p>Heavy Equipment Monitoring Overview</p>
+        </div>
+
+    </div>
+
+    <!-- Fleet Summary -->
+
+    <div class="summary-grid fleet-summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-label">Total Equipment</div>
+            <div class="summary-value fleet-total">
+                @Model.TotalEquipment
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Active Projects</div>
+            <div class="summary-value fleet-total">
+                @Model.ActiveProjects
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Assigned Equipment</div>
+            <div class="summary-value fleet-total">
+                @Model.AssignedEquipment
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Standby Equipment</div>
+            <div class="summary-value fleet-off">
+                @Model.StandbyEquipment
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Running</div>
+            <div class="summary-value fleet-running">
+                @Model.RunningEquipment
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Idle</div>
+            <div class="summary-value fleet-idle">
+                @Model.IdleEquipment
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Maintenance</div>
+            <div class="summary-value fleet-maintenance">
+                @Model.MaintenanceEquipment
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Off</div>
+            <div class="summary-value fleet-off">
+                @Model.OffEquipment
+            </div>
+        </div>
+
+    </div>
+
+    
+    <!-- Project Engine Hours Chart -->
+
+    <div class="dashboard-panel fleet-chart-panel">
+
+        <div class="panel-header">
+
+            <div>
+                <h2>Project Engine Hours</h2>
+
+                <p class="fleet-chart-subtitle">
+                Daily recorded engine hours by project
+                </p>
+            </div>
+
+            <form method="get" class="fleet-chart-filters">
+
+                <input type="hidden" asp-for="SearchString" />
+                <input type="hidden" asp-for="ProjectFilter" />
+                <input type="hidden" asp-for="StatusFilter" />
+
+                <select asp-for="ChartDays"
+                        class="form-select"
+                        aria-label="Chart date range"
+                        onchange="this.form.submit()">
+
+                    <option value="7">Last 7 Days</option>
+                    <option value="30">Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+
+                </select>
+
+            </form>
+
+        </div>
+
+        <div class="fleet-chart-summary">
+
+            <div class="fleet-chart-stat">
+
+                <span>Total Recorded Hours</span>
+
+                <strong>
+                    @Model.TotalProjectEngineHours.ToString("N4")<small>hrs</small>
+                </strong>
+
+            </div>
+
+            <div class="fleet-chart-stat">
+
+                <span>Projects with Usage</span>
+
+                <strong>
+                    @Model.ProjectChartData.Count
+                </strong>
+
+            </div>
+
+            <div class="fleet-chart-stat">
+
+                <span>Reporting Period</span>
+
+                <strong>
+                    @Model.ChartDays
+                    <small>days</small>
+                </strong>
+
+            </div>
+
+        </div>
+
+        @if (Model.ProjectChartData.Any())
+        {
+            <div class="fleet-chart-container">
+
+                <canvas id="projectEngineHoursChart"></canvas>
+
+            </div>
+        }
+        else
+        {
+            <div class="fleet-chart-empty">
+
+                <h3>No Recorded Engine Hours</h3>
+
+                <p>
+                No project engine usage was recorded during the selected period.
+                </p>
+
+            </div>
+        }
+
+        <div class="fleet-chart-footer">
+            Recorded telemetry only &bull; Central Time
+            &bull; Includes historical project usage
+        </div>
+    </div>
+
+    
+    <!-- Equipment by Project Table -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Equipment by Project</h2>
+
+            <span class="fleet-table-count">
+                @Model.MatchingEquipment Equipment
+            </span>
+        </div>
+
+        <!-- Search and Filters -->
+
+        <form method="get" class="fleet-table-filters">
+            <input type="hidden" asp-for="ChartDays" />
+            <div class="form-group">
+
+                <label>Search Equipment</label>
+
+                <input asp-for="SearchString"
+                    class="form-control"
+                    placeholder="Search number, type, model, crew..." />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Project</label>
+
+                <select asp-for="ProjectFilter"
+                    class="form-select">
+
+                <option value="">All Projects</option>
+
+                @foreach (var project in Model.ProjectList)
+                {
+                    <option value="@project.ProjectID">
+                        @project.ProjectName
+                    </option>
+                }
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Engine Status</label>
+
+                <select asp-for="StatusFilter"
+                        class="form-select">
+
+                    <option value="">All Statuses</option>
+                    <option value="Running">Running</option>
+                    <option value="Idle">Idle</option>
+                    <option value="Maintenance">Maintenance</option>
+                    <option value="Off">Off</option>
+
+                </select>
+
+            </div>
+
+            <div class="fleet-filter-actions">
+
+                <button type="submit" class="btn-gold">
+                    Search
+                </button>
+
+                <a asp-page="/Index" asp-route-ChartDays="@Model.ChartDays" class="btn-cancel">
+                    Clear
+                </a>
+
+            </div>
+
+        </form>
+
+        <!-- Equipment Table -->
+        
+            <div class="fleet-table-wrapper">
+
+            <table class="equipment-table">
+
+            <thead>
+                <tr>
+                    <th>Equipment #</th>
+                    <th>Crew</th>
+                    <th>Project</th>
+                    <th>Equipment</th>
+                    <th class="fleet-hours">Engine Hours</th>
+                    <th>Engine Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (Model.EquipmentList.Any())
+                {
+                    @foreach (var item in Model.EquipmentList)
+                    {
+                        <tr>
+
+                            <td>@item.EquipmentNumber</td>
+
+                            <td>
+                                <span class="crew-badge crew-@item.CrewType.ToLower()">
+                                    @item.CrewType
+                                </span>
+                            </td>
+
+                            <td>@item.ProjectName</td>
+
+                            <td>
+                                <div class="fleet-equipment-type">
+                                    @item.EquipmentType
+                                </div>
+
+                                <div class="fleet-equipment-model">
+                                    @item.EquipmentModel
+                                </div>
+                            </td>
+
+                            <td class="fleet-hours">
+                                @item.TotalEngineHours.ToString("N2")
+                            </td>
+
+                            <td>
+                                <span class="equipment-status status-@item.EngineStatus.ToLower()">
+                                    @item.EngineStatus
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="fleet-row-actions">
+
+                                    <a asp-page="/Equipment/Index"
+                                        asp-route-id="@item.EquipmentID"
+                                        class="btn-details">
+                                        Equipment
+                                    </a>
+
+                                    <a asp-page="/Projects/Details"
+                                        asp-route-id="@item.ProjectID"
+                                        class="btn-details">
+                                        Project
+                                    </a>
+                                </div>
+                            </td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="fleet-table-empty">
+                            No equipment matches the selected filters.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+        <div class="fleet-table-footer">
+
+            Showing @Model.MatchingEquipment of @Model.AssignedEquipment assigned equipment units.
+
+        </div>
+    </div>
 </div>
+
+
+@section Scripts
+{
+    <script>
+
+        const projectChartCanvas = document.getElementById('projectEngineHoursChart');
+
+        if (projectChartCanvas) {
+
+            const chartLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ChartLabels));
+
+            const projectData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ProjectChartData));
+
+            // Project chart colors
+
+        const projectColors = [    
+            '#ffc229',
+            '#4199e1',
+            '#32b65a',
+            '#a78bfa',
+            '#f87171',
+            '#22d3ee',
+            '#f97316',
+            '#ec4899',
+            '#94a3b8',
+            '#84cc16',
+            '#14b8a6',
+            '#e879f9',
+            '#facc15',
+            '#60a5fa',
+            '#fb7185',
+            '#a3e635',
+            '#c084fc',
+            '#fb923c',
+            '#38bdf8',
+            '#4ade80',
+            '#f472b6',
+            '#2dd4bf',
+            '#fbbf24',
+            '#818cf8',
+            '#ef4444',
+            '#bef264',
+            '#d946ef',
+            '#fdba74',
+            '#67e8f9',
+            '#10b981',
+            '#fda4af',
+            '#c4b5fd',
+            '#eab308',
+            '#0ea5e9',
+            '#f43f5e',
+            '#65a30d',
+            '#e9d5ff',
+            '#ea580c',
+            '#5eead4',
+            '#86efac',
+            '#f9a8d4',
+            '#6366f1',
+            '#fde047',
+            '#93c5fd',
+            '#fca5a5',
+            '#d9f99d',
+            '#9333ea',
+            '#fed7aa',
+            '#06b6d4',
+            '#34d399',
+            '#db2777',
+            '#99f6e4',
+            '#f59e0b',
+            '#a5b4fc',
+            '#ff6b6b',
+            '#c6e377',
+            '#f0abfc',
+            '#ff9f43',
+            '#7dd3fc',
+            '#cbd5e1'
+        ];
+
+            // Create a dataset for each project
+
+            const datasets = projectData.map(project => {
+
+                const color = projectColors[project.ProjectID % projectColors.length];
+
+                return {
+                    label: project.ProjectName,
+                    data: project.EngineHours,
+                    borderColor: color,
+                    backgroundColor: color,
+                    borderWidth: 2,
+                    pointRadius: 2,
+                    pointHoverRadius: 5,
+                    pointBackgroundColor: color,
+                    pointBorderColor: color,
+                    tension: 0,
+                    fill: false
+                };
+            });
+
+            // Create Project Engine Hours Chart
+
+            new Chart(projectChartCanvas, {
+
+                type: 'line',
+
+                data: {
+                    labels: chartLabels,
+                    datasets: datasets
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+
+                    plugins: {
+
+                        legend: {
+                            position: 'bottom',
+
+                            labels: {
+                                color: '#c9d1dc',
+                                usePointStyle: true,
+                                padding: 20,
+
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+
+                        tooltip: {
+
+                            backgroundColor: '#101925',
+
+                            titleColor: '#ffffff',
+
+                            bodyColor: '#e2e8f0',
+
+                            borderColor: '#34404f',
+
+                            borderWidth: 1,
+
+                            padding: 12,
+
+                            callbacks: {
+
+                                label: function(context) {
+
+                                    return context.dataset.label + ': ' + context.parsed.y.toFixed(4) + ' hrs';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            grid: {
+                                color: 'rgba(52, 64, 79, 0.35)'
+                            },
+
+                            ticks: {
+                                color: '#aab4c1',
+                                maxTicksLimit: 12,
+                                maxRotation: 0
+                            },
+
+                            title: {
+                                display: true,
+                                text: 'Date',
+                                color: '#aab4c1'
+                            }
+                        },
+
+                        y: {
+
+                            beginAtZero: true,
+
+                            grid: {
+                                color: 'rgba(52, 64, 79, 0.6)'
+                            },
+
+                            ticks: {
+
+                                color: '#aab4c1',
+
+                                callback: function(value) {
+
+                                    return Number(value)
+                                        .toLocaleString('en-US', {maximumFractionDigits: 4}) + ' hrs';
+                                }
+                            },
+
+                            title: {
+                                display: true,
+                                text: 'Engine Hours',
+                                color: '#aab4c1'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+    </script>
+}

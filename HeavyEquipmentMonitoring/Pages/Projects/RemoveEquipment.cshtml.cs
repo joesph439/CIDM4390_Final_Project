@@ -3,15 +3,18 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Models;
+using HeavyEquipmentMonitoring.Services;
 
 namespace HeavyEquipmentMonitoring.Pages.Projects;
 
 public class RemoveEquipmentModel : PageModel
 {
     private readonly ApplicationDbContext _context;
-    public RemoveEquipmentModel(ApplicationDbContext context)
+    private readonly SimulationClock _simulationClock;
+    public RemoveEquipmentModel(ApplicationDbContext context, SimulationClock simulationClock)
     {
         _context = context;
+        _simulationClock = simulationClock;
     }
 
     public Project Project {get; set;} = new();
@@ -151,7 +154,7 @@ public class RemoveEquipmentModel : PageModel
 
         // Close current assignment
 
-        Assignment.RemovedDate = DateTime.UtcNow;
+        Assignment.RemovedDate = _simulationClock.UtcNowSeconds;
 
         // Preserve equipment and assignment history
 

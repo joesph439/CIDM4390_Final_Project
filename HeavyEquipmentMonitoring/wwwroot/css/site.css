@@ -1714,7 +1714,6 @@ body {
     }
 }
 
-
 /* SIMULATION TELEMETRY TABLE IMPROVEMENTS */
 
 .simulation-table-wrapper {
@@ -1834,4 +1833,532 @@ body {
     color: #e3e8ef;
     font-size: 14px;
     font-weight: 500;
+}
+
+/* Complete Project Page */
+
+.completion-notice {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    padding: 18px;
+    border-radius: 8px;
+    border: 1px solid;
+}
+
+.completion-notice h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.completion-notice p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+.completion-notice p:last-child {
+    margin-bottom: 0;
+}
+
+/* Completion blocked */
+
+.completion-warning {
+    background-color: rgba(230, 163, 35, 0.08);
+    border-color: #e6a323;
+    color: #e6a323;
+}
+
+/* Completion allowed */
+
+.completion-ready {
+    background-color: rgba(50, 182, 90, 0.08);
+    border-color: #32b65a;
+    color: #32b65a;
+}
+
+/* Completion buttons */
+
+.completion-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.completion-actions .btn-gold:disabled {
+    background-color: #34404f;
+    border-color: #34404f;
+    color: #788391;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+/* Empty Analytics Chart */
+
+.chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 180px;
+    color: #788391;
+    font-size: 14px;
+    text-align: center;
+    padding: 20px;
+}
+
+
+/* HOME FLEET DASHBOARD */
+
+.fleet-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.fleet-summary-grid .summary-card {
+    min-height: 110px;
+}
+
+.fleet-summary-grid .summary-value {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+/* Fleet Summary Colors */
+
+.fleet-summary-grid .fleet-total {
+    color: #ffc229;
+}
+
+.fleet-summary-grid .fleet-running {
+    color: #32b65a;
+}
+
+.fleet-summary-grid .fleet-idle {
+    color: #e6a323;
+}
+
+.fleet-summary-grid .fleet-maintenance {
+    color: #4199e1;
+}
+
+.fleet-summary-grid .fleet-off {
+    color: #788391;
+}
+
+/* Responsive Fleet Dashboard */
+
+@media (max-width: 1200px) {
+    .fleet-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .fleet-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* HOME DASHBOARD EQUIPMENT TABLE */
+
+.fleet-table-filters {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1fr auto;
+    align-items: end;
+    gap: 16px;
+    padding: 20px;
+}
+
+.fleet-table-filters .form-group {
+    margin-bottom: 0;
+}
+
+.fleet-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fleet-table-count {
+    color: #ffc229;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.fleet-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.fleet-table-wrapper .equipment-table {
+    width: 100%;
+    min-width: 1000px;
+}
+
+.fleet-table-wrapper .btn-details {
+    display: inline-block;
+    margin: 2px;
+    white-space: nowrap;
+}
+
+.fleet-table-empty {
+    text-align: center;
+    color: #788391;
+    padding: 30px !important;
+}
+
+.fleet-table-footer {
+    padding: 16px 20px;
+    color: #aab4c1;
+    font-size: 13px;
+    border-top: 1px solid #34404f;
+}
+
+/* Responsive Equipment Table Filters */
+
+@media (max-width: 1200px) {
+    .fleet-table-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .fleet-table-filters {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* FLEET TABLE UI IMPROVEMENTS */
+
+.fleet-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.fleet-table-wrapper .equipment-table {
+    width: 100%;
+    min-width: 950px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+/* Table Header */
+
+.fleet-table-wrapper .equipment-table thead {
+    background-color: #222e3d;
+}
+
+.fleet-table-wrapper .equipment-table th {
+    padding: 16px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #aab4c1;
+    white-space: nowrap;
+    border-top: 1px solid #34404f;
+    border-bottom: 1px solid #34404f;
+}
+
+/* Table Rows */
+
+.fleet-table-wrapper .equipment-table td {
+    padding: 16px 14px;
+    vertical-align: middle;
+    border-bottom: 1px solid #2b3644;
+    color: #e2e8f0;
+}
+
+.fleet-table-wrapper .equipment-table tbody tr {
+    background-color: #161e29;
+    transition: background-color 0.15s ease;
+}
+
+.fleet-table-wrapper .equipment-table tbody tr:nth-child(even) {
+    background-color: #1b2531;
+}
+
+.fleet-table-wrapper .equipment-table tbody tr:hover {
+    background-color: #263445;
+}
+
+/* Equipment Number */
+
+.fleet-table-wrapper .equipment-table td:first-child {
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+}
+
+/* Project Name */
+
+.fleet-table-wrapper .equipment-table td:nth-child(3) {
+    min-width: 150px;
+    line-height: 1.5;
+}
+
+/* Equipment Type and Model */
+
+.fleet-equipment-type {
+    font-weight: 500;
+    color: #e2e8f0;
+    white-space: nowrap;
+}
+
+.fleet-equipment-model {
+    color: #8f9bab;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* Engine Hours */
+
+.fleet-hours {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+/* Crew Badges */
+
+.fleet-table-wrapper .crew-badge {
+    display: inline-block;
+    min-width: 85px;
+    padding: 7px 10px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 5px;
+    white-space: nowrap;
+}
+
+/* Action Buttons */
+
+.fleet-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.fleet-row-actions .btn-details {
+    margin: 0;
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+}
+
+/* Engine Status */
+
+.fleet-table-wrapper .equipment-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 6px 12px;
+    min-width: 75px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.fleet-table-wrapper .equipment-status::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.fleet-table-wrapper .status-running {
+    background-color: rgba(50, 182, 90, 0.12);
+    color: #32b65a;
+}
+
+.fleet-table-wrapper .status-idle {
+    background-color: rgba(230, 163, 35, 0.12);
+    color: #e6a323;
+}
+
+.fleet-table-wrapper .status-maintenance {
+    background-color: rgba(65, 153, 225, 0.12);
+    color: #4199e1;
+}
+
+.fleet-table-wrapper .status-off {
+    background-color: #293340;
+    color: #aab4c1;
+}
+
+/* Empty Table */
+
+.fleet-table-wrapper .equipment-table td.fleet-table-empty {
+    text-align: center;
+    padding: 40px;
+    color: #788391;
+}
+
+/* Fleet Table Alignment */
+
+.fleet-table-wrapper .equipment-table th {
+    padding: 14px 12px;
+}
+
+.fleet-table-wrapper .equipment-table td {
+    padding: 14px 12px;
+}
+
+.fleet-table-wrapper .equipment-table th:last-child {
+    text-align: center;
+}
+
+.fleet-table-wrapper .fleet-row-actions {
+    justify-content: center;
+    flex-wrap: nowrap;
+}
+
+.fleet-table-wrapper .equipment-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* HOME DASHBOARD PROJECT ENGINE HOURS */
+
+.fleet-chart-panel {
+    overflow: hidden;
+}
+
+.fleet-chart-panel .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.fleet-chart-subtitle {
+    color: #8f9bab;
+    font-size: 13px;
+    margin-top: 6px;
+    margin-bottom: 0;
+}
+
+/* Reporting Period Filter */
+
+.fleet-chart-filters {
+    margin: 0;
+}
+
+.fleet-chart-filters .form-select {
+    min-width: 160px;
+}
+
+/* Chart Summary Statistics */
+
+.fleet-chart-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding: 20px 24px;
+}
+
+.fleet-chart-stat {
+    background-color: #1c2532;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.fleet-chart-stat span {
+    display: block;
+    color: #aab4c1;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.fleet-chart-stat strong {
+    display: block;
+    color: #ffc229;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.fleet-chart-stat small {
+    color: #8f9bab;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* Main Line Chart */
+
+.fleet-chart-container {
+    position: relative;
+    width: 100%;
+    height: 380px;
+    padding: 12px 24px 24px;
+}
+
+/* Empty Chart */
+
+.fleet-chart-empty {
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px;
+}
+
+.fleet-chart-empty h3 {
+    color: #aab4c1;
+    font-size: 18px;
+}
+
+.fleet-chart-empty p {
+    color: #788391;
+    font-size: 14px;
+}
+
+/* Chart Footer */
+
+.fleet-chart-footer {
+    border-top: 1px solid #34404f;
+    padding: 16px 24px;
+    color: #8f9bab;
+    font-size: 12px;
+}
+
+/* Responsive Chart */
+
+@media (max-width: 768px) {
+
+    .fleet-chart-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .fleet-chart-container {
+        height: 300px;
+        padding: 10px;
+    }
+
+    .fleet-chart-filters {
+        width: 100%;
+    }
+
+    .fleet-chart-filters .form-select {
+        width: 100%;
+    }
 }

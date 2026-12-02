@@ -1,0 +1,139 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Projects.CompleteModel
+
+@{
+    ViewData["Title"] = "Complete Project";
+}
+
+<div class="equipment-dashboard">
+
+    <div class="dashboard-header">
+        <h1>Complete Project</h1>
+        <p>Finalize project operations and preserve historical records.</p>
+    </div>
+
+    <div class="dashboard-panel equipment-form">
+
+        <div class="panel-header">
+            <h2>Project Information</h2>
+        </div>
+
+        <div class="form-content">
+
+            <form method="post"
+                  asp-route-id="@Model.Project.ProjectID">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Project Name</label>
+
+                        <input class="form-control"
+                               value="@Model.Project.ProjectName"
+                               readonly />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Project Status</label>
+
+                        <input class="form-control"
+                               value="@Model.Project.ProjectStatus"
+                               readonly />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Start Date</label>
+
+                        <input class="form-control"
+                               value="@Model.Project.StartDate.ToString("MM/dd/yyyy")"
+                               readonly />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Assigned Equipment</label>
+
+                        <input class="form-control"
+                               value="@Model.AssignedEquipmentCount"
+                               readonly />
+                    </div>
+
+                </div>
+
+                @if (!Model.CanComplete)
+                {
+                    <div class="completion-notice completion-warning">
+
+                        <h4>Project Completion Blocked</h4>
+
+                        <p>@Model.CompletionError</p>
+
+                        @if (Model.AssignedEquipmentCount > 0)
+                        {
+                            <p>
+                                Remaining assigned equipment:
+                                <strong>
+                                    @Model.AssignedEquipmentCount
+                                </strong>
+                            </p>
+                        }
+
+                    </div>
+                }
+                else
+                {
+                    <div class="completion-notice completion-ready">
+
+                        <h4>Ready for Completion</h4>
+
+                        <p>
+                            All equipment has been removed from
+                            this project.
+                        </p>
+
+                        <p>
+                            Completing this project will preserve
+                            historical equipment assignments,
+                            engine hours, and other project records.
+                        </p>
+
+                        <p>
+                            The project will become read-only
+                            after completion.
+                        </p>
+
+                    </div>
+                }
+
+                <div class="completion-actions">
+
+                    <a asp-page="./Details"
+                       asp-route-id="@Model.Project.ProjectID"
+                       class="btn-cancel">
+                        Cancel
+                    </a>
+
+                    @if (Model.CanComplete)
+                    {
+                        <button type="submit"
+                                class="btn-gold">
+                            Complete Project
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button"
+                                class="btn-gold"
+                                disabled>
+                            Complete Project
+                        </button>
+                    }
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

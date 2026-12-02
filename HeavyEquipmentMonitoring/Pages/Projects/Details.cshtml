@@ -86,11 +86,19 @@
                 <h2>Most Used Equipment</h2>
             </div>
 
-            <div class="project-chart-placeholder">
+            <div class="chart-container">
 
-                <span>Project Engine Hours</span>
+            @if (Model.TopEquipmentLabels.Count > 0)
+            {
+                <canvas id="topEquipmentChart"></canvas>
+            }
 
-                <p>Project usage analytics will appear here.</p>
+            else
+            {
+                <p class="chart-empty">
+                    No equipment usage recorded for this project.
+                </p>
+            }
 
             </div>
 
@@ -117,33 +125,22 @@
             <div class="panel-header">
                 <h2>Engine Hours by Crew</h2>
             </div>
+                <div class="chart-container">
 
-            <div class="project-chart-placeholder">
+                @if (Model.CrewEngineHours.Any(h => h > 0))
+                {
+                    <canvas id="crewEngineHoursChart"></canvas>
+                }
 
-                <div class="project-crew-legend">
-
-                    <span class="crew-badge crew-dirt">
-                        DIRT
-                    </span>
-
-                    <span class="crew-badge crew-ashp">
-                        ASPHALT
-                    </span>
-
-                    <span class="crew-badge crew-conc">
-                        CONCRETE
-                    </span>
-
-                    <span class="crew-badge crew-utilities">
-                        UTILITIES
-                    </span>
+                else
+                {
+                    <p class="chart-empty">
+                        No crew engine hours recorded for this project.
+                    </p>
+                }
 
                 </div>
-
-                <p>Crew utilization analytics will appear here.</p>
-
             </div>
-
         </section>
 
     </div>
@@ -319,3 +316,182 @@
     </div>
 
 </div>
+
+
+@section Scripts
+{
+    <script>
+
+        const topEquipmentCanvas = document.getElementById('topEquipmentChart');
+
+        if (topEquipmentCanvas) {
+            new Chart(topEquipmentCanvas, {
+
+                type: 'bar',
+
+                data: {
+                    labels: @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(
+                            Model.TopEquipmentLabels)),
+
+                    datasets: [{
+                        label: 'Engine Hours',
+
+                        data: @Html.Raw(
+                            System.Text.Json.JsonSerializer.Serialize(
+                                Model.TopEquipmentHours)),
+
+                        backgroundColor: '#ffc229',
+
+                        borderRadius: 5,
+
+                        maxBarThickness: 65
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toFixed(4)
+                                        + ' Engine Hours';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#c9d1dc'
+                            },
+
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                color: '#c9d1dc'
+                            },
+
+                            grid: {
+                                color: '#34404f'
+                            },
+
+                            title: {
+                                display: true,
+                                text: 'Engine Hours',
+                                color: '#c9d1dc'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        const crewEngineHoursCanvas = document.getElementById('crewEngineHoursChart');
+
+        if (crewEngineHoursCanvas) {
+            new Chart(crewEngineHoursCanvas, {
+
+                type: 'bar',
+
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CrewLabels)),
+
+                datasets: [{
+                    label: 'Engine Hours',
+
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CrewEngineHours)),
+
+                    backgroundColor: [
+                        '#503A2C',
+                        '#B8BEC5',
+                        '#365A60',
+                        '#7652A3'
+                    ],
+
+                    borderColor: [
+                        '#88664E',
+                        '#D5D9DE',
+                        '#52838B',
+                        '#9674C5'
+                    ],
+
+                    borderWidth: 1,
+
+                    borderRadius: 5,
+
+                    maxBarThickness: 65
+                        }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toFixed(4)
+                                        + ' Engine Hours';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#c9d1dc'
+                            },
+
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                color: '#c9d1dc'
+                            },
+
+                            grid: {
+                                color: '#34404f'
+                            },
+
+                            title: {
+                                display: true,
+                                text: 'Engine Hours',
+                                color: '#c9d1dc'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+    </script>
+}
