@@ -1,0 +1,50 @@
+
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Maintenance.EditModel
+
+@{
+    ViewData["Title"] = "Edit Maintenance";
+}
+
+<h1>Edit Maintenance</h1>
+
+<p>Maintenance ID: @Model.MaintenanceID</p>
+
+<p>Equipment ID: @Model.EquipmentID</p>
+
+<p>Equipment Number: @Model.EquipmentNumber</p>
+
+<p>Equipment Type: @Model.EquipmentType</p>
+
+<p>Equipment Model: @Model.EquipmentModel</p>
+
+<p>
+    Current Engine Hours:
+    @Model.CurrentEngineHours.ToString("N2")
+</p>
+
+<p>Current Status: @Model.CurrentStatus</p>
+
+<p>Maintenance Type: @Model.Input.MaintenanceType</p>
+
+<p>Service Type: @Model.Input.ServiceType</p>
+
+<p>Priority: @Model.Input.Priority</p>
+
+<p>Due Engine Hours: @Model.Input.DueEngineHours</p>
+
+<p>Service Interval: @Model.Input.ServiceIntervalHours</p>
+
+<p>Can Edit: @Model.CanEdit</p>
+
+@if (!Model.CanEdit)
+{
+    <p class="text-danger">
+        @Model.EditRestriction
+    </p>
+}
+
+<a asp-page="./Index"
+   class="btn-cancel">
+    Back to Maintenance
+</a>

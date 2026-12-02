@@ -119,48 +119,38 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             table.HasCheckConstraint("CK_SimulationSettings_Mode", "OperatingMode IN ('Manual', 'Automatic', 'Hybrid')");
         });
 
-
         modelBuilder.Entity<SimulationSettings>().HasData(new SimulationSettings
         {
             SimulationSettingsID = 1,
-
             OperatingMode = "Manual",
-
             SimulationSpeed = 1,
-
             WorkStartTime = new TimeSpan(7, 0, 0),
-
             WorkEndTime = new TimeSpan(17, 0, 0),
-
             WorkMonday = true,
-
             WorkTuesday = true,
-
             WorkWednesday = true,
-
             WorkThursday = true,
-
             WorkFriday = true,
-
             WorkSaturday = true,
-
             WorkSunday = false,
-
             MinimumRunningMinutes = 15,
-
             MaximumRunningMinutes = 90,
-
             MinimumIdleMinutes = 2,
-
             MaximumIdleMinutes = 15,
-
             MinimumOffMinutes = 5,
-
             MaximumOffMinutes = 30,
-
             SimulationTimeUtc = null,
-
             UpdatedAtUtc = null
         });
+
+        modelBuilder.Entity<Maintenance>().HasOne<ApplicationUser>().WithMany().HasForeignKey(m => m.CompletedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Maintenance>().HasIndex(m => new{m.EquipmentID, m.Status});
+
+        modelBuilder.Entity<Maintenance>().HasIndex(m => m.DueEngineHours);
+
+        modelBuilder.Entity<Maintenance>().HasIndex(m => m.ServiceDate);
+
+
     }
 }

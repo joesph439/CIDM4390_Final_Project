@@ -277,18 +277,73 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CompletedByUserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("DueEngineHours")
+                        .HasColumnType("REAL");
+
                     b.Property<int>("EquipmentID")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("ServiceDate")
+                    b.Property<string>("MaintenanceType")
+                        .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
-                    b.Property<double>("TotalEngineHours")
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("ServiceCost")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("ServiceDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("ServiceIntervalHours")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("ServiceType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("TotalEngineHours")
                         .HasColumnType("REAL");
 
                     b.HasKey("MaintenanceID");
 
-                    b.HasIndex("EquipmentID");
+                    b.HasIndex("CompletedByUserID");
+
+                    b.HasIndex("DueEngineHours");
+
+                    b.HasIndex("ServiceDate");
+
+                    b.HasIndex("EquipmentID", "Status");
 
                     b.ToTable("Maintenance");
                 });
@@ -790,6 +845,11 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
 
             modelBuilder.Entity("HeavyEquipmentMonitoring.Models.Maintenance", b =>
                 {
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CompletedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HeavyEquipmentMonitoring.Models.Equipment", null)
                         .WithMany()
                         .HasForeignKey("EquipmentID")

@@ -1,0 +1,470 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Maintenance.IndexModel
+
+@{
+    ViewData["Title"] = "Maintenance";
+}
+
+<div class="equipment-dashboard">
+
+    <!-- Dashboard Header -->
+
+    <div class="dashboard-header">
+
+        <div>
+            <h1>Maintenance Dashboard</h1>
+
+            <p>Manage equipment servicing and maintenance schedules.</p>
+        </div>
+
+        <div class="maintenance-header-actions">
+
+            <a asp-page="./Schedule" class="btn-gold">
+                Schedule Maintenance
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="maintenance-success-message" role="status">
+        @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Maintenance Summary Cards -->
+
+    <div class="summary-grid maintenance-summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-label">
+                Total Records
+            </div>
+
+            <div class="summary-value">
+                @Model.TotalRecords
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">
+                Scheduled
+            </div>
+
+            <div class="summary-value maintenance-blue">
+                @Model.ScheduledMaintenance
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">
+                Upcoming
+            </div>
+
+            <div class="summary-value maintenance-yellow">
+                @Model.UpcomingMaintenance
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">
+                Overdue
+            </div>
+
+            <div class="summary-value maintenance-red">
+                @Model.OverdueMaintenance
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">
+                In Progress
+            </div>
+
+            <div class="summary-value maintenance-purple">
+                @Model.InProgressMaintenance
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">
+                Completed
+            </div>
+
+            <div class="summary-value maintenance-green">
+                @Model.CompletedMaintenance
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Maintenance Expenses -->
+
+    <div class="dashboard-panel maintenance-cost-panel">
+
+        <div class="maintenance-cost-content">
+
+            <div class="maintenance-cost-label">
+                Total Maintenance Expenses
+            </div>
+
+            <div class="maintenance-cost-value">
+                @Model.TotalMaintenanceCost.ToString("C2")
+            </div>
+
+            <div class="maintenance-cost-description">
+                Completed maintenance services
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Maintenance Analytics -->
+
+    <div class="analytics-grid maintenance-analytics-grid">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Maintenance Status</h2>
+            </div>
+
+            <div class="chart-container">
+
+                <p class="chart-empty">
+                    Maintenance status chart coming soon.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Maintenance Types</h2>
+            </div>
+
+            <div class="chart-container">
+
+                <p class="chart-empty">
+                    Maintenance type chart coming soon.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Maintenance Costs</h2>
+            </div>
+
+            <div class="chart-container">
+
+                <p class="chart-empty">
+                    Maintenance cost chart coming soon.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Maintenance Records -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <h2>Maintenance Records</h2>
+
+            <span class="maintenance-record-count">
+                @Model.MatchingRecords records
+            </span>
+
+        </div>
+
+        <!-- Search and Filters -->
+
+        <form method="get"
+              class="maintenance-table-filters">
+
+            <div class="form-group">
+
+                <label asp-for="SearchString">
+                    Search Maintenance
+                </label>
+
+                <input asp-for="SearchString" class="form-control" placeholder="Equipment or service..." />
+
+            </div>
+
+            <div class="form-group">
+
+                <label asp-for="TypeFilter">
+                    Maintenance Type
+                </label>
+
+                <select asp-for="TypeFilter"
+                        class="form-select">
+
+                    <option value="">
+                        All Types
+                    </option>
+
+                    <option value="Preventive">
+                        Preventive
+                    </option>
+
+                    <option value="Corrective">
+                        Corrective
+                    </option>
+
+                    <option value="Inspection">
+                        Inspection
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label asp-for="StatusFilter">
+                    Maintenance Status
+                </label>
+
+                <select asp-for="StatusFilter"
+                        class="form-select">
+
+                    <option value="">
+                        All Statuses
+                    </option>
+
+                    <option value="Scheduled">
+                        Scheduled
+                    </option>
+
+                    <option value="Upcoming">
+                        Upcoming
+                    </option>
+
+                    <option value="Overdue">
+                        Overdue
+                    </option>
+
+                    <option value="In Progress">
+                        In Progress
+                    </option>
+
+                    <option value="Completed">
+                        Completed
+                    </option>
+
+                    <option value="Cancelled">
+                        Cancelled
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="maintenance-filter-actions">
+
+                <button type="submit" class="btn-gold">
+                    Search
+                </button>
+
+                <a asp-page="/Maintenance/Index" class="btn-cancel">
+                    Clear
+                </a>
+
+            </div>
+
+        </form>
+
+        <!-- Maintenance Table -->
+
+        <div class="maintenance-table-wrapper">
+
+            <table class="equipment-table maintenance-table">
+
+                <thead>
+                    <tr>
+                        <th>Equipment #</th>
+                        <th>Equipment</th>
+                        <th>Service</th>
+                        <th>Priority</th>
+                        <th>Current Hours</th>
+                        <th>Due Hours</th>
+                        <th>Remaining</th>
+                        <th>Status</th>
+                        <th>Cost</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (Model.MaintenanceList.Any())
+                    {
+                        @foreach (var item in Model.MaintenanceList)
+                        {
+                            <tr>
+
+                                <td>
+                                    @item.EquipmentNumber
+
+                                    @if (item.IsArchived)
+                                    {
+                                        <div class="maintenance-archived">
+                                            Archived
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>
+
+                                    <div class="maintenance-primary-text">
+                                        @item.EquipmentType
+                                    </div>
+
+                                    <div class="maintenance-secondary-text">
+                                        @item.EquipmentModel
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="maintenance-primary-text">
+                                        @item.ServiceType
+                                    </div>
+
+                                    <div class="maintenance-secondary-text">
+                                        @item.MaintenanceType
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="maintenance-priority priority-@item.Priority.ToLowerInvariant()">
+                                        @item.Priority
+                                    </span>
+
+                                </td>
+
+                                <td class="maintenance-number">
+                                    @item.CurrentEngineHours.ToString("N2")
+                                </td>
+
+                                <td class="maintenance-number">
+                                    @(item.DueEngineHours?.ToString("N2") ?? "—")
+                                </td>
+
+                                <td class="maintenance-number">
+
+                                    @if (item.RemainingHours.HasValue)
+                                    {
+                                        var remaining = item.RemainingHours.Value;
+
+                                        var remainingClass =
+                                            remaining <= 0
+                                            ? "maintenance-red"
+                                            : remaining <= 50
+                                            ? "maintenance-yellow"
+                                            : "maintenance-green";
+
+                                        <span class="@remainingClass">
+                                            @remaining.ToString("N2")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @{
+                                        var statusClass =item.DisplayStatus.ToLowerInvariant().Replace(" ", "-");
+                                    }
+
+                                    <span class="maintenance-status maintenance-status-@statusClass">
+                                        @item.DisplayStatus
+                                    </span>
+                                </td>
+
+                                <td class="maintenance-number">
+                                    @(item.ServiceCost?.ToString("C2") ?? "—")
+                                </td>
+
+                               <td>
+
+                                <div class="maintenance-row-actions">
+
+                                    @if (item.Status == "Scheduled" && !item.IsArchived)
+                                        {
+                                            <a asp-page="./Edit" asp-route-id="@item.MaintenanceID" class="btn-edit">
+                                                Edit
+                                            </a>
+                                        }
+
+                                    <button type="button" class="btn-details" disabled>
+                                        Details
+                                    </button>
+
+                                </div>
+
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="10" class="maintenance-table-empty">
+
+                                <h3>No Maintenance Records Found</h3>
+
+                                @if (Model.TotalRecords == 0)
+                                {
+                                    <p>
+                                        No maintenance records have been created yet.
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p>
+                                        No records match your selected filters.
+                                    </p>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Table Footer -->
+
+        <div class="maintenance-table-footer">
+            Showing @Model.MatchingRecords of @Model.TotalRecords maintenance records
+        </div>
+
+    </div>
+
+</div>
