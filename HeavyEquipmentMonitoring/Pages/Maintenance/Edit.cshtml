@@ -1,50 +1,427 @@
-
 @page "{id:int}"
 @model HeavyEquipmentMonitoring.Pages.Maintenance.EditModel
 
 @{
     ViewData["Title"] = "Edit Maintenance";
+
+    var statusClass = Model.CurrentStatus.ToLowerInvariant().Replace(" ", "-");
 }
 
-<h1>Edit Maintenance</h1>
+<div class="equipment-dashboard">
 
-<p>Maintenance ID: @Model.MaintenanceID</p>
+    <div class="dashboard-header">
 
-<p>Equipment ID: @Model.EquipmentID</p>
+        <h1>Edit Maintenance</h1>
 
-<p>Equipment Number: @Model.EquipmentNumber</p>
+        <p>
+            Update an existing equipment maintenance record.
+        </p>
 
-<p>Equipment Type: @Model.EquipmentType</p>
+    </div>
 
-<p>Equipment Model: @Model.EquipmentModel</p>
+    <div class="equipment-form">
 
-<p>
-    Current Engine Hours:
-    @Model.CurrentEngineHours.ToString("N2")
-</p>
+        <form method="post"
+              asp-route-id="@Model.MaintenanceID">
 
-<p>Current Status: @Model.CurrentStatus</p>
+            <div class="form-content">
 
-<p>Maintenance Type: @Model.Input.MaintenanceType</p>
+                <div asp-validation-summary="All"
+                     class="text-danger">
+                </div>
 
-<p>Service Type: @Model.Input.ServiceType</p>
+                <!-- Equipment Information -->
 
-<p>Priority: @Model.Input.Priority</p>
+                <h2 class="maintenance-form-heading">
+                    Equipment Information
+                </h2>
 
-<p>Due Engine Hours: @Model.Input.DueEngineHours</p>
+                <div class="form-group">
 
-<p>Service Interval: @Model.Input.ServiceIntervalHours</p>
+                    <label>
+                        Assigned Equipment — Read Only
+                    </label>
 
-<p>Can Edit: @Model.CanEdit</p>
+                    <input type="text" class="form-control" value="#@Model.EquipmentNumber - @Model.EquipmentType - @Model.EquipmentModel" readonly />
 
-@if (!Model.CanEdit)
-{
-    <p class="text-danger">
-        @Model.EditRestriction
-    </p>
+                    <small class="maintenance-field-help">
+                        Equipment cannot be changed after maintenance has been scheduled.
+                    </small>
+
+                </div>
+
+                <div class="maintenance-preview-grid">
+
+                    <div class="maintenance-preview-card">
+
+                        <div class="summary-label">
+                            Current Engine Hours
+                        </div>
+
+                        <div class="maintenance-preview-value maintenance-yellow" id="currentEngineHours" data-hours="@Model.CurrentEngineHours.ToString("R", System.Globalization.CultureInfo.InvariantCulture)">
+                            @Model.CurrentEngineHours.ToString("N2") hrs
+                        </div>
+
+                    </div>
+
+                    <div class="maintenance-preview-card">
+
+                        <div class="summary-label">
+                            Current Maintenance Status
+                        </div>
+
+                        <div class="maintenance-preview-value">
+
+                            <span class="maintenance-status maintenance-status-@statusClass">
+                                @Model.CurrentStatus
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                @if (!Model.CanEdit)
+                {
+                    <div class="maintenance-overdue-warning">
+                        @Model.EditRestriction
+                    </div>
+                }
+
+                <hr class="maintenance-form-divider" />
+
+                <fieldset class="maintenance-edit-fieldset" disabled="@(!Model.CanEdit)">
+
+                    <!-- Maintenance Information -->
+
+                    <h2 class="maintenance-form-heading">
+                        Maintenance Information
+                    </h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label asp-for="Input.MaintenanceType">
+                                Maintenance Type 
+                            </label>
+
+                            <select asp-for="Input.MaintenanceType" class="form-select" id="maintenanceType">
+
+                                @foreach (var type in Model.MaintenanceTypes)
+                                {
+                                    <option value="@type">
+                                        @type
+                                    </option>
+                                }
+
+                            </select>
+
+                            <span asp-validation-for="Input.MaintenanceType" class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label asp-for="Input.ServiceType">
+                                Service Type *
+                            </label>
+
+                            <input asp-for="Input.ServiceType" class="form-control" maxlength="100" />
+
+                            <span asp-validation-for="Input.ServiceType" class="text-danger">
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Priority Selection -->
+
+                    <div class="form-group">
+
+                        <label>Priority</label>
+
+                        <div class="maintenance-priority-options">
+
+                            @foreach (var priority in Model.Priorities)
+                            {
+                                <div class="maintenance-priority-option">
+
+                                    <input type="radio" asp-for="Input.Priority" value="@priority" id="priority-@priority" />
+
+                                    <label for="priority-@priority">
+                                        @priority
+                                    </label>
+
+                                </div>
+                            }
+
+                        </div>
+
+                        <span asp-validation-for="Input.Priority" class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- Description -->
+
+                    <div class="form-group">
+
+                        <label asp-for="Input.Description">
+                            Description
+                        </label>
+
+                        <textarea asp-for="Input.Description" class="form-control" rows="4" maxlength="1000">
+                        </textarea>
+
+                        <span asp-validation-for="Input.Description" class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <hr class="maintenance-form-divider" />
+
+                    <!-- Engine Hour Scheduling -->
+
+                    <h2 class="maintenance-form-heading">
+                        Engine Hour Scheduling
+                    </h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label asp-for="Input.DueEngineHours" id="dueHoursLabel">
+                                Due Engine Hours
+                            </label>
+
+                            <input asp-for="Input.DueEngineHours" type="number" class="form-control" id="dueEngineHours" min="0" step="any" />
+
+                            <span asp-validation-for="Input.DueEngineHours" class="text-danger">
+                            </span>
+
+                            <small class="maintenance-field-help">
+                                Total equipment engine hours when service becomes due.
+                            </small>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label asp-for="Input.ServiceIntervalHours">
+                                Service Interval (Optional)
+                            </label>
+
+                            <input asp-for="Input.ServiceIntervalHours" type="number" class="form-control" min="0.01" step="any" />
+
+                            <span asp-validation-for="Input.ServiceIntervalHours" class="text-danger">
+                            </span>
+
+                            <small class="maintenance-field-help">
+                                Reference interval between services.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Updated Maintenance Preview -->
+
+                    @if (Model.CanEdit)
+                    {
+                        <div class="maintenance-preview-grid">
+
+                            <div class="maintenance-preview-card">
+
+                                <div class="summary-label">
+                                    Remaining Engine Hours
+                                </div>
+
+                                <div id="remainingEngineHours" class="maintenance-preview-value">
+                                    —
+                                </div>
+
+                            </div>
+
+                            <div class="maintenance-preview-card">
+
+                                <div class="summary-label">
+                                    Updated Maintenance Status
+                                </div>
+
+                                <div id="estimatedMaintenanceStatus" class="maintenance-preview-value">
+                                    —
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div id="maintenanceOverdueWarning" class="maintenance-overdue-warning" hidden>
+
+                            The updated maintenance deadline has already been reached or exceeded.
+                            You may still save these changes.
+
+                        </div>
+                    }
+
+                    <!-- Additional Notes -->
+
+                    <div class="form-group">
+
+                        <label asp-for="Input.Notes">
+                            Additional Notes
+                        </label>
+
+                        <textarea asp-for="Input.Notes" class="form-control" rows="3" maxlength="2000">
+                        </textarea>
+
+                        <span asp-validation-for="Input.Notes" class="text-danger">
+                        </span>
+
+                    </div>
+
+                </fieldset>
+
+                <hr class="maintenance-form-divider" />
+
+                <!-- Form Actions -->
+
+                <div class="maintenance-form-actions">
+
+                    <a asp-page="./Index" class="btn-cancel">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn-gold" disabled="@(!Model.CanEdit)">
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    @if (Model.CanEdit)
+    {
+        <script>
+
+            const currentHours = Number(document.getElementById("currentEngineHours").dataset.hours);
+
+            const dueHoursInput = document.getElementById("dueEngineHours");
+
+            const maintenanceType = document.getElementById("maintenanceType");
+
+            const remainingHoursDisplay = document.getElementById("remainingEngineHours");
+
+            const estimatedStatusDisplay = document.getElementById("estimatedMaintenanceStatus");
+
+            const overdueWarning = document.getElementById("maintenanceOverdueWarning");
+
+            const dueHoursLabel = document.getElementById("dueHoursLabel");
+
+            function formatHours(value) {return value.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " hrs";}
+
+            function updateMaintenancePreview() {
+
+                const requiresDueHours = maintenanceType.value === "Preventive" || maintenanceType.value === "Inspection";
+
+                dueHoursInput.required = requiresDueHours;
+
+                dueHoursLabel.textContent = requiresDueHours ? "Due Engine Hours *" : "Due Engine Hours (Optional)";
+
+                remainingHoursDisplay.className = "maintenance-preview-value";
+
+                estimatedStatusDisplay.className = "maintenance-preview-value";
+
+                overdueWarning.hidden = true;
+
+                // No deadline entered
+
+                if (dueHoursInput.value === "") {
+
+                    remainingHoursDisplay.textContent = "—";
+
+                    estimatedStatusDisplay.textContent = requiresDueHours ? "—" : "Scheduled";
+
+                    estimatedStatusDisplay.classList.add( "maintenance-blue");
+
+                    return;
+                }
+
+                const dueHours =  Number(dueHoursInput.value);
+
+                // Validate deadline
+
+                if (!Number.isFinite(dueHours) || dueHours < 0) {
+
+                    remainingHoursDisplay.textContent = "—";
+
+                    estimatedStatusDisplay.textContent = "Invalid Hours";
+
+                    estimatedStatusDisplay.classList.add("maintenance-red");
+
+                    return;
+                }
+
+                const remainingHours = dueHours - currentHours;
+
+                remainingHoursDisplay.textContent = formatHours(remainingHours);
+
+                // Overdue Maintenance
+
+                if (remainingHours <= 0) {
+
+                    estimatedStatusDisplay.textContent = "Overdue";
+
+                    estimatedStatusDisplay.classList.add( "maintenance-red" );
+
+                    remainingHoursDisplay.classList.add( "maintenance-red" );
+
+                    overdueWarning.hidden = false;
+                }
+
+                // Upcoming Maintenance
+
+                else if (remainingHours <= 50) {
+
+                    estimatedStatusDisplay.textContent = "Upcoming";
+
+                    estimatedStatusDisplay.classList.add("maintenance-yellow");
+
+                    remainingHoursDisplay.classList.add("maintenance-yellow");
+                }
+
+                // Scheduled Maintenance
+
+                else {
+
+                    estimatedStatusDisplay.textContent = "Scheduled";
+
+                    estimatedStatusDisplay.classList.add( "maintenance-blue");
+
+                    remainingHoursDisplay.classList.add( "maintenance-green");
+                }
+            }
+
+            dueHoursInput.addEventListener("input", updateMaintenancePreview);
+
+            maintenanceType.addEventListener("change", updateMaintenancePreview);
+
+            updateMaintenancePreview();
+
+        </script>
+    }
 }
-
-<a asp-page="./Index"
-   class="btn-cancel">
-    Back to Maintenance
-</a>

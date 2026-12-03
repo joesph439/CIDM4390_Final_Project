@@ -1,0 +1,165 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Maintenance.DetailsModel
+
+@{
+    ViewData["Title"] = "Maintenance Details";
+}
+
+<h1>Maintenance Details</h1>
+
+<h2>Maintenance Information</h2>
+
+<p>
+    Maintenance ID:
+    @Model.Maintenance.MaintenanceID
+</p>
+
+<p>
+    Service Type:
+    @Model.Maintenance.ServiceType
+</p>
+
+<p>
+    Maintenance Type:
+    @Model.Maintenance.MaintenanceType
+</p>
+
+<p>
+    Priority:
+    @Model.Maintenance.Priority
+</p>
+
+<p>
+    Stored Status:
+    @Model.Maintenance.Status
+</p>
+
+<p>
+    Display Status:
+    @Model.DisplayStatus
+</p>
+
+<p>
+    Due Engine Hours:
+    @(Model.Maintenance.DueEngineHours?.ToString("N2") ?? "—")
+</p>
+
+<p>
+    Remaining Engine Hours:
+    @(Model.RemainingEngineHours?.ToString("N2") ?? "—")
+</p>
+
+<p>
+    Service Interval:
+    @(Model.Maintenance.ServiceIntervalHours?.ToString("N2") ?? "—")
+</p>
+
+<p>
+    Created At:
+    @Model.Maintenance.CreatedAt
+</p>
+
+<hr />
+
+<h2>Equipment Information</h2>
+
+<p>Equipment ID: @Model.EquipmentID</p>
+
+<p>Equipment Number: @Model.EquipmentNumber</p>
+
+<p>Equipment Type: @Model.EquipmentType</p>
+
+<p>Equipment Model: @Model.EquipmentModel</p>
+
+<p>
+    Current Engine Hours:
+    @Model.CurrentEngineHours.ToString("N2")
+</p>
+
+<p>Engine Status: @Model.EngineStatus</p>
+
+<p>Project: @Model.ProjectName</p>
+
+<p>Crew: @Model.CrewType</p>
+
+<p>Archived: @Model.IsArchived</p>
+
+<p>
+    Assignment Conflict:
+    @Model.HasAssignmentConflict
+</p>
+
+<hr />
+
+<h2>Completion Information</h2>
+
+<p>
+    Started At:
+    @(Model.Maintenance.StartedAt?.ToString() ?? "—")
+</p>
+
+<p>
+    Service Date:
+    @(Model.Maintenance.ServiceDate?.ToString() ?? "—")
+</p>
+
+<p>
+    Engine Hours at Service:
+    @(Model.Maintenance.TotalEngineHours?.ToString("N2") ?? "—")
+</p>
+
+<p>
+    Service Cost:
+    @(Model.Maintenance.ServiceCost?.ToString("C2") ?? "—")
+</p>
+
+<p>
+    Completed By:
+    @(Model.CompletedByName ?? "—")
+</p>
+
+<p>
+    Cancelled At:
+    @(Model.Maintenance.CancelledAt?.ToString() ?? "—")
+</p>
+
+<hr />
+
+<h2>Action Eligibility</h2>
+
+<p>Can Edit: @Model.CanEdit</p>
+
+<p>Can Start: @Model.CanStart</p>
+
+<p>Can Complete: @Model.CanComplete</p>
+
+<p>Can Cancel: @Model.CanCancel</p>
+
+<p>Active Session: @Model.HasActiveSession</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.StartRestriction))
+{
+    <p class="text-danger">
+        @Model.StartRestriction
+    </p>
+}
+
+<hr />
+
+@if (Model.CanEdit)
+{
+    <a asp-page="./Edit"
+       asp-route-id="@Model.Maintenance.MaintenanceID"
+       class="btn-edit">
+
+        Edit Maintenance
+
+    </a>
+}
+
+<a asp-page="./Index"
+   class="btn-cancel">
+
+    Back to Maintenance
+
+</a>

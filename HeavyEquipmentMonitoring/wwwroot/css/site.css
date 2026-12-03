@@ -2924,3 +2924,31 @@ body {
     gap: 8px;
     white-space: nowrap;
 }
+
+/* EDIT MAINTENANCE FORM */
+
+.maintenance-edit-fieldset {
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.maintenance-edit-fieldset:disabled {
+    opacity: 0.6;
+}
+
+.maintenance-edit-fieldset:disabled label {
+    cursor: not-allowed;
+}
+
+.equipment-form input[readonly] {
+    background-color: #222e3d;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.maintenance-form-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
