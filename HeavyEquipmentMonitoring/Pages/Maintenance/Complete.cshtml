@@ -1,0 +1,364 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Maintenance.CompleteModel
+
+@{
+    ViewData["Title"] = "Complete Maintenance";
+
+    var maintenance = Model.Maintenance;
+
+    var statusClass = maintenance.Status.ToLowerInvariant().Replace(" ", "-");
+
+    var priorityClass = maintenance.Priority.ToLowerInvariant();
+
+    var remainingClass = !Model.RemainingEngineHours.HasValue ? ""
+        : Model.RemainingEngineHours.Value <= 0 ? "maintenance-red" : Model.RemainingEngineHours.Value <= 50 ? "maintenance-yellow" : "maintenance-green";
+}
+
+<div class="equipment-dashboard">
+
+    <!-- Page Header -->
+
+    <div class="dashboard-header">
+
+        <h1>Complete Maintenance</h1>
+
+        <p>
+            Finalize maintenance and record service expenses.
+        </p>
+
+    </div>
+
+    <!-- Maintenance Record Header -->
+
+    <div class="dashboard-panel maintenance-record-header">
+
+        <div>
+
+            <div class="summary-label">
+                Maintenance Record #@maintenance.MaintenanceID
+            </div>
+
+            <h2 class="maintenance-record-title">
+                @maintenance.ServiceType
+            </h2>
+
+            <p class="maintenance-record-subtitle">
+                @maintenance.MaintenanceType Maintenance
+            </p>
+
+        </div>
+
+        <span class="maintenance-status maintenance-status-@statusClass">
+            @maintenance.Status
+        </span>
+
+    </div>
+
+    <!-- Equipment Information -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Equipment Information</h2>
+        </div>
+
+        <div class="maintenance-details-content">
+
+            <div class="maintenance-info-row">
+
+                <span>Equipment Number</span>
+
+                <strong>#@Model.EquipmentNumber</strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Equipment Type</span>
+
+                <strong>@Model.EquipmentType</strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Equipment Model</span>
+
+                <strong>@Model.EquipmentModel</strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Engine Status</span>
+
+                <strong>@Model.EngineStatus</strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Maintenance Priority</span>
+
+                <span class="maintenance-priority priority-@priorityClass">
+                    @maintenance.Priority
+                </span>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Started At (UTC)</span>
+
+                <strong>
+                    @(maintenance.StartedAt?.ToString("MMM dd, yyyy hh:mm tt") ?? "—")
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Engine Hour Summary -->
+
+    <div class="maintenance-complete-summary">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+
+                Current Engine Hours
+
+            </div>
+
+            <div class="summary-value maintenance-yellow">
+                @Model.CurrentEngineHours.ToString("N2")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Due Engine Hours
+            </div>
+
+            <div class="summary-value">
+                @(maintenance.DueEngineHours?.ToString("N2") ?? "—")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Remaining Engine Hours
+            </div>
+
+            <div class="summary-value @remainingClass">
+                @(Model.RemainingEngineHours?.ToString("N2") ?? "—")
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Completion Restriction -->
+
+    @if (!Model.CanComplete)
+    {
+        <div class="maintenance-overdue-warning" role="alert">
+            @Model.CompletionRestriction
+        </div>
+    }
+
+    <!-- Completion Form -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Service Completion Information</h2>
+        </div>
+
+        <form method="post" asp-route-id="@maintenance.MaintenanceID" class="maintenance-complete-form" onsubmit="return confirm('Are you sure you want to complete this maintenance service?');">
+
+            <div asp-validation-summary="All" class="text-danger">
+            </div>
+
+            <!-- Service Cost -->
+
+            <div class="form-group">
+
+                <label asp-for="Input.ServiceCost">
+                    Service Cost ($) *
+                </label>
+
+                <div class="maintenance-cost-input">
+
+                    <span>$</span>
+
+                    <input asp-for="Input.ServiceCost" 
+                        type="number" 
+                        class="form-control" 
+                        min="0" 
+                        step="0.01" 
+                        placeholder="0.00" 
+                        required 
+                        disabled="@(!Model.CanComplete)" />
+
+                </div>
+
+                <span asp-validation-for="Input.ServiceCost" class="text-danger">
+                </span>
+
+                <small class="maintenance-field-help">
+                    Enter 0.00 if no service expenses  were incurred.
+                </small>
+
+            </div>
+
+            <!-- Existing Notes -->
+
+            @if (!string.IsNullOrWhiteSpace(maintenance.Notes))
+            {
+                <div class="form-group">
+
+                    <label>Existing Maintenance Notes</label>
+
+                    <div class="maintenance-description-text">
+                        @maintenance.Notes
+                    </div>
+
+                    <small class="maintenance-field-help">
+                        Existing notes will be preserved.
+                    </small>
+
+                </div>
+            }
+
+            <!-- Completion Notes -->
+
+            <div class="form-group">
+
+                <label asp-for="Input.CompletionNotes">
+                    Completion Notes
+                </label>
+
+                <textarea asp-for="Input.CompletionNotes"
+                          class="form-control"
+                          rows="5"
+                          maxlength="2000"
+                          placeholder="Describe completed repairs, service work, or inspection results..."
+                          disabled="@(!Model.CanComplete)">
+
+                </textarea>
+
+                <span asp-validation-for="Input.CompletionNotes"
+                      class="text-danger">
+
+                </span>
+
+                <small class="maintenance-field-help">
+                    Optional. Existing and completion notes must not exceed 2,000 characters combined.
+                </small>
+
+            </div>
+
+            <hr class="maintenance-form-divider" />
+
+            <!-- Automatically Recorded Information -->
+
+            <h3 class="maintenance-form-heading">
+                Automatically Recorded Information
+            </h3>
+
+            <div class="maintenance-auto-record-grid">
+
+                <div class="maintenance-auto-record-card">
+
+                    <div class="summary-label">
+                        Engine Hours at Service
+                    </div>
+
+                    <strong>
+                        Latest Engine Meter
+                    </strong>
+
+                    <small>
+                        Captured when maintenance is completed.
+                    </small>
+
+                </div>
+
+                <div class="maintenance-auto-record-card">
+
+                    <div class="summary-label">
+                        Completion Date
+                    </div>
+
+                    <strong>
+                        Simulation Timestamp
+                    </strong>
+
+                    <small>
+                        Recorded automatically in UTC.
+                    </small>
+
+                </div>
+
+                <div class="maintenance-auto-record-card">
+
+                    <div class="summary-label">
+                        Completed By
+                    </div>
+
+                    <strong>
+                        @Model.CompletedByName
+                    </strong>
+
+                    <small>
+                        Current signed-in account.
+                    </small>
+
+                </div>
+
+            </div>
+
+            <!-- Completion Warning -->
+
+            <div class="maintenance-completion-warning">
+
+                <strong>Important</strong>
+
+                <p>
+                    Completing maintenance permanently closes this service record.
+                    Equipment engine status, project assignment, and crew assignment will remain unchanged.
+                </p>
+
+            </div>
+
+            <!-- Form Actions -->
+
+            <div class="maintenance-details-actions">
+
+                <a asp-page="./Details" asp-route-id="@maintenance.MaintenanceID" class="btn-cancel">
+                    Back to Details
+                </a>
+
+                <button type="submit" class="btn-maintenance-complete" disabled="@(!Model.CanComplete)">
+                    Complete Maintenance
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

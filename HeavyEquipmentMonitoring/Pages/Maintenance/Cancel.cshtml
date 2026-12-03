@@ -1,0 +1,363 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Maintenance.CancelModel
+
+@{
+    ViewData["Title"] = "Cancel Maintenance";
+
+    var maintenance = Model.Maintenance;
+
+    var statusClass = Model.DisplayStatus.ToLowerInvariant().Replace(" ", "-");
+
+    var priorityClass = maintenance.Priority.ToLowerInvariant();
+
+    var remainingClass = !Model.RemainingEngineHours.HasValue ? "" : Model.RemainingEngineHours.Value <= 0 ? "maintenance-red": Model.RemainingEngineHours.Value <= 50 ? "maintenance-yellow" : "maintenance-green";
+}
+
+<div class="equipment-dashboard">
+
+    <!-- Page Header -->
+
+    <div class="dashboard-header">
+
+        <h1>Cancel Maintenance</h1>
+
+        <p>
+            Cancel a maintenance service and preserve its history.
+        </p>
+
+    </div>
+
+    <!-- Maintenance Record Header -->
+
+    <div class="dashboard-panel maintenance-record-header">
+
+        <div>
+
+            <div class="summary-label">
+                Maintenance Record #@maintenance.MaintenanceID
+            </div>
+
+            <h2 class="maintenance-record-title">
+                @maintenance.ServiceType
+            </h2>
+
+            <p class="maintenance-record-subtitle">
+                @maintenance.MaintenanceType Maintenance
+            </p>
+
+        </div>
+
+        <span class="maintenance-status maintenance-status-@statusClass">
+            @Model.DisplayStatus
+        </span>
+
+    </div>
+
+    <!-- Archived Equipment Warning -->
+
+    @if (Model.IsArchived)
+    {
+        <div class="maintenance-overdue-warning">
+            This equipment is archived. Outstanding maintenance can still be cancelled.
+        </div>
+    }
+
+    <!-- Equipment Information -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Equipment Information</h2>
+        </div>
+
+        <div class="maintenance-details-content">
+
+            <div class="maintenance-info-row">
+
+                <span>Equipment Number</span>
+
+                <strong>#@Model.EquipmentNumber</strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Equipment Type</span>
+
+                <strong>@Model.EquipmentType</strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Equipment Model</span>
+
+                <strong>@Model.EquipmentModel</strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Engine Status</span>
+
+                <strong>@Model.EngineStatus</strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Maintenance Priority</span>
+
+                <span class="maintenance-priority priority-@priorityClass">
+
+                    @maintenance.Priority
+
+                </span>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Created At (UTC)</span>
+
+                <strong>
+                    @maintenance.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")
+                </strong>
+
+            </div>
+
+            <div class="maintenance-info-row">
+
+                <span>Started At (UTC)</span>
+
+                <strong>
+                    @(maintenance.StartedAt?.ToString("MMM dd, yyyy hh:mm tt") ?? "—")
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Engine Hour Summary -->
+
+    <div class="maintenance-complete-summary">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+
+                Current Engine Hours
+
+            </div>
+
+            <div class="summary-value maintenance-yellow">
+                @Model.CurrentEngineHours.ToString("N2")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Due Engine Hours
+            </div>
+
+            <div class="summary-value">
+                @(maintenance.DueEngineHours?.ToString("N2") ?? "—")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Remaining Engine Hours
+            </div>
+
+            <div class="summary-value @remainingClass">
+                @(Model.RemainingEngineHours?.ToString("N2") ?? "—")
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Cancellation Restriction -->
+
+    @if (!Model.CanCancel)
+    {
+        <div class="maintenance-overdue-warning" role="alert">
+            @Model.CancellationRestriction
+        </div>
+    }
+
+    <!-- Cancellation Form -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Cancellation Information</h2>
+        </div>
+
+        <form method="post" asp-route-id="@maintenance.MaintenanceID" class="maintenance-complete-form"
+              onsubmit="return confirm('Are you sure you want to permanently cancel this maintenance service?');">
+
+            <div asp-validation-summary="All" class="text-danger">
+            </div>
+
+            <!-- Existing Notes -->
+
+            @if (!string.IsNullOrWhiteSpace(maintenance.Notes))
+            {
+                <div class="form-group">
+
+                    <label>Existing Maintenance Notes</label>
+
+                    <div class="maintenance-description-text">
+                        @maintenance.Notes
+                    </div>
+
+                    <small class="maintenance-field-help">
+                        Existing notes will be preserved.
+                    </small>
+
+                </div>
+            }
+
+            <!-- Cancellation Reason -->
+
+            <div class="form-group">
+
+                <label asp-for="Input.Reason">
+                    Cancellation Reason *
+                </label>
+
+                <textarea asp-for="Input.Reason"
+                          id="cancellationReason"
+                          class="form-control"
+                          rows="5"
+                          maxlength="500"
+                          required
+                          placeholder="Explain why this maintenance service is being cancelled..."
+                          disabled="@(!Model.CanCancel)"></textarea>
+
+                <span asp-validation-for="Input.Reason" class="text-danger">
+                </span>
+
+                <div class="maintenance-cancel-reason-footer">
+
+                    <small class="maintenance-field-help">
+                        A cancellation reason is required.
+                    </small>
+
+                    <small id="cancellationCharacterCount" class="maintenance-character-count">
+                        0 / 500
+                    </small>
+
+                </div>
+
+                <small class="maintenance-field-help">
+                    Existing notes and the cancellation reason,
+                    including its label, must not exceed
+                    2,000 characters combined.
+                </small>
+
+            </div>
+
+            <hr class="maintenance-form-divider" />
+
+            <!-- Automatic Cancellation Timestamp -->
+
+            <h3 class="maintenance-form-heading">
+                Automatically Recorded Information
+            </h3>
+
+            <div class="maintenance-auto-record-card">
+
+                <div class="summary-label">
+                    Cancellation Date
+                </div>
+
+                <strong>
+                    Simulation Timestamp
+                </strong>
+
+                <small>
+                    Recorded automatically in UTC when cancellation is confirmed.
+                </small>
+
+            </div>
+
+            <!-- Permanent Cancellation Warning -->
+
+            <div class="maintenance-cancellation-warning">
+
+                <strong>Permanent Cancellation</strong>
+
+                <p>
+                    Cancelling this maintenance service permanently closes the record.
+                    The service cannot be restarted, edited, or completed after cancellation.
+                </p>
+
+                <p>
+                    Equipment engine status, project assignment, and crew assignment will remain unchanged.
+                    The maintenance record will be retained for historical purposes.
+                </p>
+
+            </div>
+
+            <!-- Form Actions -->
+
+            <div class="maintenance-details-actions">
+
+                <a asp-page="./Details" asp-route-id="@maintenance.MaintenanceID" class="btn-cancel">
+                    Back to Details
+                </a>
+
+                <button type="submit" class="btn-maintenance-confirm-cancel" disabled="@(!Model.CanCancel)">
+                    Cancel Maintenance
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () 
+            {
+                const reasonInput = document.getElementById("cancellationReason");
+
+                const characterCount = document.getElementById("cancellationCharacterCount");
+
+                if (!reasonInput || !characterCount) {
+                    return;
+                }
+
+                function updateCharacterCount() {
+
+                    const length = reasonInput.value.length;
+
+                    characterCount.textContent = `${length} / 500`;
+
+                    characterCount.classList.toggle("character-limit-reached", length >= 500);
+                }
+
+                reasonInput.addEventListener("input", updateCharacterCount);
+
+                updateCharacterCount();
+            }
+        );
+
+    </script>
+}

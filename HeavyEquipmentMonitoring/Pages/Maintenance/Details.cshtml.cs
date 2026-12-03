@@ -11,10 +11,12 @@ public class DetailsModel : PageModel
 {
     private readonly ApplicationDbContext _context;
     private readonly MaintenanceStatusService  _maintenanceStatusService;
-    public DetailsModel(ApplicationDbContext context, MaintenanceStatusService maintenanceStatusService)
+    private readonly SimulationClock _simulationClock;
+    public DetailsModel(ApplicationDbContext context, MaintenanceStatusService maintenanceStatusService, SimulationClock simulationClock)
     {
         _context = context;
         _maintenanceStatusService = maintenanceStatusService;
+        _simulationClock = simulationClock;
     }
     public HeavyEquipmentMonitoring.Models.Maintenance Maintenance {get; set;} = new();
     public int EquipmentID {get; set;}
@@ -33,6 +35,8 @@ public class DetailsModel : PageModel
 
     // Maintenance Status
     public string DisplayStatus {get; set;} = string.Empty;
+    public string DeadlineStatus {get; set;} = string.Empty;
+    public double OverdueEngineHours {get; set;}
     public double? RemainingEngineHours {get; set;}
 
     // Completion Information
@@ -85,6 +89,10 @@ public class DetailsModel : PageModel
         // Calculate Maintenance Display Status
 
         DisplayStatus = _maintenanceStatusService.GetDisplayStatus(Maintenance, CurrentEngineHours);
+
+        DeadlineStatus = _maintenanceStatusService.GetDeadlineStatus(Maintenance, CurrentEngineHours);
+
+        OverdueEngineHours = _maintenanceStatusService.GetOverdueHours(Maintenance, CurrentEngineHours);
 
         // Calculate Remaining Engine Hours
         // Completed records use the service meter reading.
@@ -191,11 +199,7 @@ public class DetailsModel : PageModel
 
         CanCancel = isScheduled || isInProgress;
 
-        CanComplete =
-            isInProgress &&
-            !IsArchived &&
-            !HasActiveSession &&
-            EngineStatus == "Maintenance";
+        CanComplete = isInProgress && !IsArchived;
 
         CanStart = false;
 
@@ -254,5 +258,117 @@ public class DetailsModel : PageModel
         }
 
         CanStart = true;
+    }
+
+
+    public async Task<IActionResult> OnPostStartAsync(int id)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        // Retrieve Maintenance Record
+
+        var maintenance = await _context.Maintenance.FirstOrDefaultAsync(m => m.MaintenanceID == id);
+
+        if (maintenance == null)
+        {
+            return NotFound();
+        }
+
+        // Verify Maintenance Status
+
+        if (maintenance.Status != "Scheduled")
+        {
+            TempData["ErrorMessage"] = "Only scheduled maintenance can be started.";
+
+        return RedirectToPage("./Details", new { id });
+        }
+
+        // Retrieve Assigned Equipment
+
+        var equipment = await _context.Equipment.FirstOrDefaultAsync(e => e.EquipmentID == maintenance.EquipmentID);
+
+        if (equipment == null)
+        {
+            return NotFound();
+        }
+
+        // Prevent Maintenance on Archived Equipment
+
+        if (equipment.IsSold || equipment.IsOutOfService)
+        {
+            TempData["ErrorMessage"] = "Archived equipment cannot begin maintenance.";
+
+            return RedirectToPage("./Details", new { id });
+        }
+
+        // Verify Engine Status
+
+        if (equipment.EngineStatus != "Off")
+        {
+            TempData["ErrorMessage"] = "Equipment must be Off before " + "maintenance can begin.";
+
+            return RedirectToPage("./Details", new { id });
+        }
+
+        // Check Active Operator Sessions
+
+        bool hasActiveSession = await _context.EquipmentSession.AnyAsync(s => s.EquipmentID == equipment.EquipmentID && s.EndTime == null);
+
+        if (hasActiveSession)
+        {
+            TempData["ErrorMessage"] = "End the active operator session " + "before starting maintenance.";
+
+            return RedirectToPage("./Details", new { id });
+        }
+
+        // Check Project Assignment Conflicts
+
+        int activeAssignments = await _context.ProjectEquipment.CountAsync(p => p.EquipmentID == equipment.EquipmentID && p.RemovedDate == null);
+
+        if (activeAssignments > 1)
+        {
+            TempData["ErrorMessage"] = "Resolve conflicting project assignments " + "before starting maintenance.";
+
+            return RedirectToPage("./Details", new { id });
+        }
+
+        // Prevent Multiple In-Progress Services
+
+        bool anotherMaintenanceInProgress = await _context.Maintenance.AnyAsync(m => m.EquipmentID == equipment.EquipmentID && m.MaintenanceID != maintenance.MaintenanceID && m.Status == "In Progress");
+
+        if (anotherMaintenanceInProgress)
+        {
+            TempData["ErrorMessage"] = "Another maintenance service is already " + "in progress for this equipment.";
+
+            return RedirectToPage("./Details", new { id });
+        }
+
+        // Capture Simulation Timestamp
+
+        DateTime now = _simulationClock.UtcNowSeconds;
+
+        if (now < maintenance.CreatedAt)
+        {
+            TempData["ErrorMessage"] = "Maintenance cannot start before " + "its creation timestamp.";
+
+            return RedirectToPage("./Details", new { id });
+        }
+
+        // Start Maintenance
+
+        maintenance.Status = "In Progress";
+
+        maintenance.StartedAt = now;
+
+        // Equipment engine status remains unchanged.
+        // Project and crew assignments remain unchanged.
+
+        await _context.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+
+        TempData["SuccessMessage"] = $"Maintenance started successfully " + $"for equipment #{equipment.EquipmentNumber}.";
+
+        return RedirectToPage("./Details", new { id });
     }
 }

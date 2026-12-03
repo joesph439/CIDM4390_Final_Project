@@ -17,12 +17,13 @@ build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.TargetFrameworkIdentifier = .NETCoreApp
 build_property.TargetFrameworkVersion = v10.0
+build_property.EntryPointFilePath = 
 build_property.RootNamespace = HeavyEquipmentMonitoring
 build_property.RootNamespace = HeavyEquipmentMonitoring
 build_property.ProjectDir = C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\HeavyEquipmentMonitoring\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
-build_property.RazorLangVersion = 9.0
+build_property.RazorLangVersion = 10.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
 build_property.MSBuildProjectDirectory = C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\HeavyEquipmentMonitoring
@@ -68,6 +69,14 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Maintenance/Cancel.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFpbnRlbmFuY2VcQ2FuY2VsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Maintenance/Complete.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFpbnRlbmFuY2VcQ29tcGxldGUuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Maintenance/Details.cshtml]
