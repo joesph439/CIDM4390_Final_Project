@@ -1,0 +1,393 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Maintenance.HistoryModel
+
+@{
+    ViewData["Title"] = "Maintenance History";
+}
+
+<div class="equipment-dashboard">
+
+    <!-- Page Header -->
+
+    <div class="maintenance-history-header">
+
+        <div>
+
+            <h1>Maintenance History</h1>
+            <p>
+                Review completed and cancelled equipment services.
+            </p>
+        </div>
+
+        <a asp-page="./Index" class="btn-cancel">
+            Back to Maintenance
+        </a>
+
+    </div>
+
+    <!-- Summary Cards -->
+
+    <div class="maintenance-history-summary">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Historical Records
+            </div>
+
+            <div class="summary-value">
+                @Model.TotalHistoryRecords
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Completed Services
+            </div>
+
+            <div class="summary-value maintenance-green">
+                @Model.CompletedServices
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Cancelled Services
+            </div>
+
+            <div class="summary-value maintenance-history-muted">
+                @Model.CancelledServices
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Maintenance History Panel -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Maintenance History Records</h2>
+        </div>
+
+        <!-- Search and Filters -->
+
+        <form method="get"
+              class="maintenance-history-filters">
+
+            <div class="form-group">
+
+                <label asp-for="SearchString">
+                    Search Equipment or Service
+                </label>
+
+                <input asp-for="SearchString" class="form-control" placeholder="Equipment, service, or user..." />
+
+            </div>
+
+            <div class="form-group">
+
+                <label asp-for="TypeFilter">
+                    Maintenance Type
+                </label>
+
+                <select asp-for="TypeFilter"
+                        class="form-select">
+
+                    <option value="">All Types</option>
+
+                    <option value="Preventive">
+                        Preventive
+                    </option>
+
+                    <option value="Corrective">
+                        Corrective
+                    </option>
+
+                    <option value="Inspection">
+                        Inspection
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label asp-for="StatusFilter">
+                    Status
+                </label>
+
+                <select asp-for="StatusFilter" class="form-select">
+
+                    <option value="">All Statuses</option>
+
+                    <option value="Completed">
+                        Completed
+                    </option>
+
+                    <option value="Cancelled">
+                        Cancelled
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label asp-for="FromDate">
+                    From Date
+                </label>
+
+                <input asp-for="FromDate" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+
+            </div>
+
+            <div class="form-group">
+
+                <label asp-for="ToDate">
+                    To Date
+                </label>
+
+                <input asp-for="ToDate" asp-format="{0:yyyy-MM-dd}" type="date"  class="form-control" />
+
+            </div>
+
+            <div class="maintenance-history-filter-actions">
+
+                <button type="submit" class="btn-gold">
+                    Search
+                </button>
+
+                <a asp-page="./History" class="btn-cancel">
+                    Clear
+                </a>
+
+            </div>
+
+        </form>
+
+        <!-- Filter Validation -->
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div asp-validation-summary="All" class="maintenance-overdue-warning">
+            </div>
+        }
+
+        <!-- Maintenance History Table -->
+
+        @if (Model.HistoryList.Count > 0)
+        {
+            <div class="maintenance-history-table-wrapper">
+
+                <table class="equipment-table maintenance-history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Equipment #</th>
+                            <th>Equipment</th>
+                            <th>Service</th>
+                            <th>Priority</th>
+                            <th>Closed Date (CT)</th>
+                            <th>Hours at Service</th>
+                            <th>Service Cost</th>
+                            <th>Completed By</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.HistoryList)
+                        {
+                            var statusClass = item.Status.ToLowerInvariant().Replace(" ", "-");
+
+                            var priorityClass = item.Priority.ToLowerInvariant();
+
+                            <tr>
+
+                                <!-- Equipment Number -->
+
+                                <td>
+
+                                    <strong>
+                                        #@item.EquipmentNumber
+                                    </strong>
+
+                                    @if (item.IsArchived)
+                                    {
+                                        <span class="maintenance-history-archived">
+                                            Archived
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- Equipment Information -->
+
+                                <td>
+
+                                    <div class="maintenance-history-primary">
+                                        @item.EquipmentType
+                                    </div>
+
+                                    <div class="maintenance-history-secondary">
+                                        @item.EquipmentModel
+                                    </div>
+
+                                </td>
+
+                                <!-- Service Information -->
+
+                                <td>
+
+                                    <div class="maintenance-history-primary">
+                                        @item.ServiceType
+                                    </div>
+
+                                    <div class="maintenance-history-secondary">
+                                        @item.MaintenanceType
+                                    </div>
+
+                                </td>
+
+                                <!-- Priority -->
+
+                                <td>
+
+                                    <span class="maintenance-priority priority-@priorityClass">
+                                        @item.Priority
+                                    </span>
+
+                                </td>
+
+                                <!-- Closed Date -->
+
+                                <td>
+
+                                    @if (item.ClosedDate.HasValue)
+                                    {
+                                        var closedDate = Model.ConvertToCentralTime(item.ClosedDate.Value);
+
+                                        <div class="maintenance-history-primary">
+                                            @closedDate.ToString("MM/dd/yyyy")
+                                        </div>
+
+                                        <div class="maintenance-history-secondary">
+                                            @closedDate.ToString("hh:mm tt")
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span>—</span>
+                                    }
+
+                                </td>
+
+                                <!-- Historical Engine Hours -->
+
+                                <td class="maintenance-history-number">
+                                    @(item.HoursAtService?.ToString("N2") ?? "—")
+                                </td>
+
+                                <!-- Service Cost -->
+
+                                <td class="maintenance-history-number">
+
+                                    @if (item.ServiceCost.HasValue)
+                                    {
+                                        <span class="maintenance-green">
+                                            @item.ServiceCost.Value.ToString("C2")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="maintenance-history-muted">
+                                            —
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <!-- Completed By -->
+
+                                <td>
+                                    @(item.CompletedByName ?? "—")
+                                </td>
+
+                                <!-- Status -->
+
+                                <td>
+
+                                    <span class="maintenance-status maintenance-status-@statusClass">
+                                        @item.Status
+                                    </span>
+
+                                </td>
+
+                                <!-- Actions -->
+
+                                <td>
+
+                                <a asp-page="./Details" asp-route-id="@item.MaintenanceID" asp-route-returnTo="History" class="btn-details">
+                                    Details
+                                </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="maintenance-history-empty">
+
+                <h3>No Maintenance History Found</h3>
+
+                @if (Model.TotalHistoryRecords == 0)
+                {
+                    <p>
+                        Completed and cancelled maintenance services will appear here.
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        No historical records match your current filters.
+                    </p>
+
+                    <a asp-page="./History" class="btn-cancel">
+                        Clear Filters
+                    </a>
+                }
+
+            </div>
+        }
+
+        <!-- Table Footer -->
+
+        <div class="maintenance-history-footer">
+            Showing @Model.MatchingRecords of @Model.TotalHistoryRecords historical records
+        </div>
+
+    </div>
+
+</div>

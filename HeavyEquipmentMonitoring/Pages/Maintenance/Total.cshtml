@@ -1,0 +1,310 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Maintenance.TotalModel
+
+@{
+    ViewData["Title"] = "Total Maintenance Expenses";
+}
+
+<div class="equipment-dashboard">
+
+    <!-- Page Header -->
+
+    <div class="maintenance-history-header">
+
+        <div>
+
+            <h1>Total Maintenance Expenses</h1>
+
+            <p>
+                Review monthly and annual maintenance costs.
+            </p>
+
+        </div>
+
+        <a asp-page="./Index" class="btn-cancel">
+            Back to Maintenance
+        </a>
+
+    </div>
+
+
+    <!-- Year Selection -->
+
+    <div class="dashboard-panel maintenance-year-panel">
+
+        <form method="get"
+              class="maintenance-year-form">
+
+            <div class="form-group">
+
+                <label asp-for="SelectedYear">
+                    Select Year
+                </label>
+
+                <select asp-for="SelectedYear" class="form-select">
+
+                    @foreach (var year in Model.AvailableYears)
+                    {
+                        <option value="@year">
+                            @year
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <button type="submit"class="btn-gold">
+                View Year
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Financial Summary Cards -->
+
+    <div class="maintenance-expense-summary">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Yearly Expenses
+            </div>
+
+            <div class="summary-value maintenance-expense-gold">
+                @Model.YearlyTotal.ToString("C2")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Completed Services
+            </div>
+
+            <div class="summary-value maintenance-green">
+                @Model.TotalCompletedServices
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Monthly Average
+            </div>
+
+            <div class="summary-value">
+                @Model.MonthlyAverage.ToString("C2")
+            </div>
+
+            <div class="maintenance-expense-caption">
+                Average across all 12 months
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Monthly Expense Chart -->
+
+    <div class="dashboard-panel maintenance-expense-chart-panel">
+
+        <div class="panel-header">
+
+            <h2>
+                Monthly Maintenance Expenses — @Model.SelectedYear
+            </h2>
+
+        </div>
+
+        <p class="maintenance-chart-description">
+            Completed maintenance expenses by month.
+        </p>
+
+        <div class="maintenance-expense-chart-container">
+            <canvas id="monthlyExpenseChart"></canvas>
+        </div>
+
+        @if (Model.YearlyTotal == 0)
+        {
+            <p class="maintenance-expense-caption">
+                No maintenance expenses recorded for the selected year.
+            </p>
+        }
+    </div>
+
+
+    <!-- Monthly Expense Breakdown -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Monthly Expense Breakdown</h2>
+        </div>
+
+        <div class="maintenance-expense-table-wrapper">
+
+            <table class="equipment-table maintenance-expense-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Month</th>
+                        <th class="expense-number-column">
+                            Completed Services
+                        </th>
+
+                        <th class="expense-number-column">
+                            Total Cost
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var month in Model.MonthlyExpenses)
+                    {
+                        bool isCurrentMonth = Model.SelectedYear == Model.CurrentYear && month.Month == Model.CurrentMonth;
+
+                        <tr class="@(isCurrentMonth ? "expense-current-month" : "")">
+
+                            <td>
+
+                                <strong>
+                                    @month.MonthName
+                                </strong>
+
+                                @if (isCurrentMonth)
+                                {
+                                    <span class="expense-current-label">
+                                        Current Month
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td class="expense-number-column">
+                                @month.CompletedServices
+                            </td>
+
+                            <td class="expense-number-column">
+
+                                <span class="@(month.TotalCost > 0 ? "expense-recorded-cost" : "maintenance-history-muted")">
+                                    @month.TotalCost.ToString("C2")
+                                </span>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+                <tfoot>
+
+                    <tr class="maintenance-yearly-total-row">
+
+                        <td>
+                            Yearly Total
+                        </td>
+
+                        <td class="expense-number-column">
+                            @Model.TotalCompletedServices
+                        </td>
+
+                        <td class="expense-number-column maintenance-yearly-total-value">
+                            @Model.YearlyTotal.ToString("C2")
+                        </td>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+        <div class="maintenance-expense-footer">
+            Expenses are calculated from completed maintenance services using Central Time.
+            Archived equipment expenses are included.
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const monthLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthLabels));
+
+            const monthlyCosts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyCostValues));
+
+            const selectedYear = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SelectedYear));
+
+            const currentYear = @Model.CurrentYear;
+
+            const currentMonth = @Model.CurrentMonth;
+
+            const currencyFormatter = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"});
+
+            const chartColors = monthLabels.map(function (label, index) { return selectedYear === currentYear && index + 1 === currentMonth ? "#ffc229" : "#b58b24";});
+
+            const canvas = document.getElementById("monthlyExpenseChart");
+
+            if (!canvas) {
+                return;
+            }
+
+            new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: monthLabels,
+                    datasets: [{
+                        label: "Maintenance Expenses",
+                        data: monthlyCosts,
+                        backgroundColor: chartColors,
+                        hoverBackgroundColor: "#ffda66",
+                        borderRadius: 5,
+                        maxBarThickness: 65
+                    }]
+                },
+
+                options: { responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: {display: false},
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) { return "Total Cost: " + currencyFormatter.format(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            ticks: {color: "#94a3b8"},
+                            grid: { display: false}
+                        },
+
+                        y: {beginAtZero: true,
+                            ticks: {color: "#94a3b8", callback: function (value) {return currencyFormatter.format(value);}},
+                            grid: { color: "#34404f"}
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

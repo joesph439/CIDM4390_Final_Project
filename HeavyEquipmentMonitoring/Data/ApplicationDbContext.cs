@@ -57,10 +57,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<EquipmentSession>().HasOne<Equipment>().WithMany().HasForeignKey(s => s.EquipmentID);
 
         // Equipment -> Inspection
-        modelBuilder.Entity<Inspection>().HasOne<Equipment>().WithMany().HasForeignKey(i => i.EquipmentID);
+        modelBuilder.Entity<Inspection>().HasOne<Equipment>().WithMany().HasForeignKey(i => i.EquipmentID).OnDelete(DeleteBehavior.Restrict);
 
         // Equipment -> DailyInspection
-        modelBuilder.Entity<DailyInspection>().HasOne<Equipment>().WithMany().HasForeignKey(d => d.EquipmentID);
+        modelBuilder.Entity<DailyInspection>().HasOne<Equipment>().WithMany().HasForeignKey(d => d.EquipmentID).OnDelete(DeleteBehavior.Restrict);
 
         // Equipment -> Maintenance
         modelBuilder.Entity<Maintenance>().HasOne<Equipment>().WithMany().HasForeignKey(m => m.EquipmentID);
@@ -78,7 +78,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Operator>().HasOne<ApplicationUser>().WithOne().HasForeignKey<Operator>(o => o.UserID);
 
         // ApplicationUser -> Inspection
-        modelBuilder.Entity<Inspection>().HasOne<ApplicationUser>().WithMany().HasForeignKey(i => i.UserID);
+        modelBuilder.Entity<Inspection>().HasOne<ApplicationUser>().WithMany().HasForeignKey(i => i.UserID).OnDelete(DeleteBehavior.Restrict);
+
+        // DailyInspection -> ApplicationUser
+        modelBuilder.Entity<DailyInspection>().HasOne<ApplicationUser>().WithMany().HasForeignKey(d => d.UserID).OnDelete(DeleteBehavior.Restrict);
 
         // ApplicationUser -> ProjectUser
         modelBuilder.Entity<ProjectUser>().HasOne<ApplicationUser>().WithMany().HasForeignKey(pu => pu.UserID);
@@ -93,7 +96,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<ProjectUser>().HasOne<Project>().WithMany().HasForeignKey(pu => pu.ProjectID);
 
         // Inspection -> DailyInspection
-        modelBuilder.Entity<DailyInspection>().HasOne<Inspection>().WithMany().HasForeignKey(d => d.InspectionID);
+        modelBuilder.Entity<DailyInspection>().HasOne<Inspection>().WithMany().HasForeignKey(d => d.InspectionID).OnDelete(DeleteBehavior.Restrict);
+
+        // Inspection -> ProjectEquipment
+        modelBuilder.Entity<Inspection>().HasOne<ProjectEquipment>().WithMany().HasForeignKey(i => i.ProjEquipID).OnDelete(DeleteBehavior.Restrict);
 
         // Alert -> AlertRecipient
         modelBuilder.Entity<AlertRecipient>().HasOne<Alert>().WithMany().HasForeignKey(ar => ar.AlertID);
@@ -151,6 +157,22 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<Maintenance>().HasIndex(m => m.ServiceDate);
 
+        // Daily equipment inspection lookup
+        modelBuilder.Entity<Inspection>().HasIndex(i => new{i.EquipmentID, i.InspectionDate, i.Status});
 
+        // Inspection history by employee
+        modelBuilder.Entity<Inspection>().HasIndex(i => new {i.UserID, i.InspectionDate});
+
+        // Project inspection analytics
+        modelBuilder.Entity<Inspection>().HasIndex(i => new {i.ProjEquipID, i.InspectionDate});
+
+        // Inspection completion history
+        modelBuilder.Entity<Inspection>().HasIndex(i => i.CompletedAt);
+
+        // Retrieve checklist responses
+        modelBuilder.Entity<DailyInspection>().HasIndex(d => d.InspectionID);
+
+        // Safety defect lookup
+        modelBuilder.Entity<DailyInspection>().HasIndex(d => new{d.Severity, d.InspectionID});
     }
 }

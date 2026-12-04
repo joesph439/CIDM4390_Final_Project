@@ -80,6 +80,7 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
 
                     b.Property<string>("CheckListItem")
                         .IsRequired()
+                        .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("EquipmentID")
@@ -88,7 +89,21 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.Property<int>("InspectionID")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserID")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -97,6 +112,10 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.HasIndex("EquipmentID");
 
                     b.HasIndex("InspectionID");
+
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("Severity", "InspectionID");
 
                     b.ToTable("DailyInspection");
                 });
@@ -248,14 +267,31 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<double?>("EngineHoursAtInspection")
+                        .HasColumnType("REAL");
+
                     b.Property<int>("EquipmentID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("HasCriticalDefect")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("InspectionDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ProjEquipID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Status")
                         .IsRequired()
+                        .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UserID")
@@ -264,9 +300,13 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
 
                     b.HasKey("InspectionID");
 
-                    b.HasIndex("EquipmentID");
+                    b.HasIndex("CompletedAt");
 
-                    b.HasIndex("UserID");
+                    b.HasIndex("ProjEquipID", "InspectionDate");
+
+                    b.HasIndex("UserID", "InspectionDate");
+
+                    b.HasIndex("EquipmentID", "InspectionDate", "Status");
 
                     b.ToTable("Inspection");
                 });
@@ -784,13 +824,19 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.HasOne("HeavyEquipmentMonitoring.Models.Equipment", null)
                         .WithMany()
                         .HasForeignKey("EquipmentID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("HeavyEquipmentMonitoring.Models.Inspection", null)
                         .WithMany()
                         .HasForeignKey("InspectionID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
@@ -833,13 +879,18 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.HasOne("HeavyEquipmentMonitoring.Models.Equipment", null)
                         .WithMany()
                         .HasForeignKey("EquipmentID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ProjectEquipment", null)
+                        .WithMany()
+                        .HasForeignKey("ProjEquipID")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

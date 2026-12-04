@@ -50,6 +50,9 @@ public class DetailsModel : PageModel
     public bool HasActiveSession {get; set;}
     public string? StartRestriction {get; set;}
 
+    [BindProperty(SupportsGet = true)]
+    public string? ReturnTo {get; set;}
+
     // Load Maintenance Details
 
     public async Task<IActionResult> OnGetAsync(int id)

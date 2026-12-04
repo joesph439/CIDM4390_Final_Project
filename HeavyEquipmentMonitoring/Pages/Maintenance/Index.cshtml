@@ -18,6 +18,9 @@
         </div>
 
         <div class="maintenance-header-actions">
+            <a asp-page="./History" class="btn-gold">
+                Maintenance History
+            </a>
 
             <a asp-page="./Schedule" class="btn-gold">
                 Schedule Maintenance
@@ -98,81 +101,142 @@
 
     </div>
 
-    <!-- Maintenance Expenses -->
+    
+    <!-- Monthly Maintenance Expenses -->
 
-    <div class="dashboard-panel maintenance-cost-panel">
+    <div class="dashboard-panel maintenance-month-total">
 
-        <div class="maintenance-cost-content">
+        <div class="maintenance-month-information">
 
-            <div class="maintenance-cost-label">
-                Total Maintenance Expenses
+            <div class="summary-label">
+                Month Total
             </div>
 
-            <div class="maintenance-cost-value">
-                @Model.TotalMaintenanceCost.ToString("C2")
+            <div class="maintenance-month-date">
+                @Model.CurrentExpenseMonth
             </div>
 
-            <div class="maintenance-cost-description">
-                Completed maintenance services
+            <div class="maintenance-month-value">
+                @Model.MonthlyMaintenanceCost.ToString("C2")
             </div>
+        </div>
+
+        <a asp-page="./Total" class="btn-gold">
+            Total
+        </a>
+    </div>
+
+<!-- Maintenance Analytics -->
+
+<div class="maintenance-analytics-grid">
+
+    <!-- Maintenance Status Chart -->
+
+    <div class="dashboard-panel maintenance-chart-panel">
+
+        <div class="panel-header">
+
+            <h2>Maintenance Status</h2>
 
         </div>
+
+        <p class="maintenance-chart-description">
+
+            Distribution of maintenance records by status.
+
+        </p>
+
+        @if (Model.MaintenanceStatusCounts.Sum() > 0)
+        {
+            <div class="maintenance-chart-container">
+
+                <canvas id="maintenanceStatusChart"></canvas>
+
+            </div>
+        }
+        else
+        {
+            <div class="maintenance-chart-empty">
+
+                <p>No maintenance records available.</p>
+
+            </div>
+        }
 
     </div>
 
-    <!-- Maintenance Analytics -->
 
-    <div class="analytics-grid maintenance-analytics-grid">
+    <!-- Maintenance Types Chart -->
 
-        <div class="dashboard-panel">
+    <div class="dashboard-panel maintenance-chart-panel">
 
-            <div class="panel-header">
-                <h2>Maintenance Status</h2>
-            </div>
+        <div class="panel-header">
 
-            <div class="chart-container">
-
-                <p class="chart-empty">
-                    Maintenance status chart coming soon.
-                </p>
-
-            </div>
+            <h2>Maintenance Types</h2>
 
         </div>
 
-        <div class="dashboard-panel">
+        <p class="maintenance-chart-description">
 
-            <div class="panel-header">
-                <h2>Maintenance Types</h2>
-            </div>
+            Number of services by maintenance category.
 
-            <div class="chart-container">
+        </p>
 
-                <p class="chart-empty">
-                    Maintenance type chart coming soon.
-                </p>
+        @if (Model.MaintenanceTypeCounts.Sum() > 0)
+        {
+            <div class="maintenance-chart-container">
 
-            </div>
-
-        </div>
-
-        <div class="dashboard-panel">
-
-            <div class="panel-header">
-                <h2>Maintenance Costs</h2>
-            </div>
-
-            <div class="chart-container">
-
-                <p class="chart-empty">
-                    Maintenance cost chart coming soon.
-                </p>
+                <canvas id="maintenanceTypeChart"></canvas>
 
             </div>
+        }
+        else
+        {
+            <div class="maintenance-chart-empty">
 
-        </div>
+                <p>No maintenance types available.</p>
+
+            </div>
+        }
 
     </div>
+
+    <!-- Maintenance Costs Chart -->
+
+    <div class="dashboard-panel maintenance-chart-panel">
+
+        <div class="panel-header">
+
+            <h2>Maintenance Costs</h2>
+
+        </div>
+
+        <p class="maintenance-chart-description">
+
+            Top 5 equipment by lifetime service expenses.
+
+        </p>
+
+        @if (Model.MaintenanceCostValues.Count > 0)
+        {
+            <div class="maintenance-chart-container">
+
+                <canvas id="maintenanceCostChart"></canvas>
+
+            </div>
+        }
+        else
+        {
+            <div class="maintenance-chart-empty">
+
+                <p>No recorded maintenance expenses.</p>
+
+            </div>
+        }
+
+    </div>
+
+</div>
 
     <!-- Maintenance Records -->
 
@@ -467,3 +531,169 @@
     </div>
 
 </div>
+
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const statusLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MaintenanceStatusLabels));
+
+            const statusCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MaintenanceStatusCounts));
+
+            const typeLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MaintenanceTypeLabels));
+
+            const typeCounts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MaintenanceTypeCounts));
+
+
+            const costLabels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MaintenanceCostLabels));
+
+            const costValues = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MaintenanceCostValues));
+
+            // SHARED CHART SETTINGS
+            const textColor = "#94a3b8";
+
+            const gridColor = "#34404f";
+
+            const currencyFormatter = new Intl.NumberFormat("en-US",{style: "currency", currency: "USD"});
+
+            // MAINTENANCE STATUS CHART
+
+            const statusCanvas = document.getElementById("maintenanceStatusChart");
+
+            if (statusCanvas) {
+
+                new Chart(statusCanvas, {
+
+                    type: "doughnut",
+                    data: {labels: statusLabels, datasets: 
+                        [{
+                            data: statusCounts,
+                            backgroundColor: [
+                                "#4199e1",
+                                "#e6a323",
+                                "#ef4444",
+                                "#a78bfa",
+                                "#32b65a",
+                                "#788391"
+                            ],
+                            borderColor: "#161e29",
+                            borderWidth: 3,
+                            hoverOffset: 6
+                        }]
+                    },
+
+                    options: {
+                        responsive: true, maintainAspectRatio: false, cutout: "65%",
+                        plugins: {
+                            legend: {
+
+                                position: "bottom",
+                                labels: { color: textColor, padding: 12, boxWidth: 12, usePointStyle: true, font: { size: 11}
+                                }
+                            },
+
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        const total = statusCounts.reduce((sum, value) => sum + value, 0);
+
+                                        const count = context.parsed;
+
+                                        const percentage = total > 0 ? count / total * 100 : 0;
+
+                                        return context.label + ": " + count + " ("+ percentage.toFixed(1) + "%)";
+
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // MAINTENANCE TYPE CHART
+
+            const typeCanvas = document.getElementById("maintenanceTypeChart");
+
+            if (typeCanvas) {
+
+                new Chart(typeCanvas, {type: "bar", data: {labels: typeLabels,
+                        datasets: [{
+                            label: "Maintenance Records",
+                            data: typeCounts,
+                            backgroundColor: [
+                                "#4199e1",
+                                "#e6a323",
+                                "#a78bfa"
+                            ],
+                            borderRadius: 5, maxBarThickness: 65
+                        }]
+                    },
+
+                    options: {
+                        responsive: true, maintainAspectRatio: false, plugins: {legend: {display: false}},
+
+                        scales: {
+                            x: {
+                                ticks: {color: textColor },
+                                grid: {display: false}
+                                },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {color: textColor, precision: 0},
+                                grid: {color: gridColor}
+                            }
+                        }
+                    }
+                });
+            }
+
+            // MAINTENANCE COST CHART
+
+            const costCanvas = document.getElementById("maintenanceCostChart");
+
+            if (costCanvas) {
+                new Chart(costCanvas, {type: "bar",data: {labels: costLabels,
+                        datasets: [{
+                            label: "Maintenance Cost",
+                            data: costValues,
+                            backgroundColor: "#ffc229",
+                            borderRadius: 5,
+                            maxBarThickness: 35
+                        }]
+                    },
+
+                    options: {indexAxis: "y", responsive: true, maintainAspectRatio: false,
+                        plugins: {
+                            legend: {display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (context) {
+                                        return "Total Cost: " + currencyFormatter.format(context.parsed.x);
+                                    }
+                                }
+                            }
+                        },
+
+                        scales: {
+                            x: {
+                                beginAtZero: true, ticks: { color: textColor,
+                                    callback: function (value) {
+                                        return "$" + Number(value).toLocaleString("en-US");
+                                    }
+                                },
+                                grid: {color: gridColor}
+                            },
+
+                            y: {
+                                ticks: {color: textColor},
+                                grid: { display: false}
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

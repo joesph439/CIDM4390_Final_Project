@@ -3707,3 +3707,1111 @@ a.btn-maintenance-cancel:hover {
         font-size: 18px;
     }
 }
+
+
+/* MAINTENANCE HISTORY PAGE */
+
+/* Page Header */
+
+.maintenance-history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.maintenance-history-header h1 {
+    color: #f1f5f9;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.maintenance-history-header p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin: 0;
+}
+
+.maintenance-history-header .btn-cancel {
+    flex-shrink: 0;
+}
+
+/* Summary Cards */
+
+.maintenance-history-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.maintenance-history-muted {
+    color: #94a3b8;
+}
+
+/* Search and Filters */
+
+.maintenance-history-filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 18px;
+    align-items: end;
+    padding: 20px 0;
+    margin-bottom: 10px;
+}
+
+.maintenance-history-filters .form-group {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.maintenance-history-filters label {
+    display: block;
+    color: #c9d1dc;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.maintenance-history-filters .form-control,
+.maintenance-history-filters .form-select {
+    width: 100%;
+    min-height: 42px;
+}
+
+.maintenance-history-filters input[type="date"] {
+    color-scheme: dark;
+}
+
+.maintenance-history-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.maintenance-history-filter-actions .btn-gold,
+.maintenance-history-filter-actions .btn-cancel {
+    min-height: 42px;
+    white-space: nowrap;
+}
+
+/* History Table */
+
+.maintenance-history-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.maintenance-history-table {
+    width: 100%;
+    min-width: 1250px;
+}
+
+.maintenance-history-table th {
+    white-space: nowrap;
+}
+
+.maintenance-history-table td {
+    padding: 16px 12px;
+    vertical-align: middle;
+}
+
+.maintenance-history-primary {
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.maintenance-history-secondary {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.maintenance-history-number {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Archived Equipment Indicator */
+
+.maintenance-history-archived {
+    display: block;
+    width: fit-content;
+    background-color: rgba(148, 163, 184, 0.12);
+    border: 1px solid #475569;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 4px;
+    margin-top: 6px;
+}
+
+/* Empty State */
+
+.maintenance-history-empty {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.maintenance-history-empty h3 {
+    color: #e2e8f0;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.maintenance-history-empty p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* Table Footer */
+
+.maintenance-history-footer {
+    border-top: 1px solid #34404f;
+    padding-top: 18px;
+    margin-top: 15px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 1000px) {
+
+    .maintenance-history-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+
+    .maintenance-history-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .maintenance-history-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .maintenance-history-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .maintenance-history-filter-actions {
+        width: 100%;
+    }
+
+    .maintenance-history-filter-actions .btn-gold,
+    .maintenance-history-filter-actions .btn-cancel {
+        flex: 1;
+        text-align: center;
+    }
+}
+
+
+/* MAINTENANCE ANALYTICS CHARTS */
+
+.maintenance-analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.maintenance-chart-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.maintenance-chart-panel .panel-header {
+    margin-bottom: 8px;
+}
+
+.maintenance-chart-panel .panel-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.maintenance-chart-description {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0 0 18px;
+    min-height: 36px;
+}
+
+.maintenance-chart-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    min-height: 300px;
+}
+
+.maintenance-chart-container canvas {
+    display: block;
+}
+
+.maintenance-chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    text-align: center;
+    padding: 20px;
+}
+
+.maintenance-chart-empty p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Responsive Analytics Layout */
+
+@media (max-width: 1200px) {
+
+    .maintenance-analytics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 1000px) {
+
+    .maintenance-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .maintenance-chart-container {
+        height: 320px;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .maintenance-chart-container {
+        height: 280px;
+        min-height: 280px;
+    }
+
+    .maintenance-chart-empty {
+        min-height: 280px;
+    }
+
+}
+
+/* ========================================
+   MONTHLY MAINTENANCE EXPENSES
+   ======================================== */
+
+.maintenance-month-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    border-left: 4px solid #ffc229;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.maintenance-month-information {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.maintenance-month-date {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.maintenance-month-value {
+    color: #ffc229;
+    font-size: 32px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.maintenance-month-total .btn-gold {
+    flex-shrink: 0;
+    min-width: 100px;
+    text-align: center;
+}
+
+@media (max-width: 576px) {
+    .maintenance-month-total {
+        padding: 18px;
+    }
+
+    .maintenance-month-value {
+        font-size: 26px;
+    }
+}
+
+/* TOTAL MAINTENANCE EXPENSES PAGE */
+
+/* Year Selection */
+
+.maintenance-year-panel {
+    margin-bottom: 24px;
+}
+
+.maintenance-year-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+}
+
+.maintenance-year-form .form-group {
+    min-width: 180px;
+    margin-bottom: 0;
+}
+
+.maintenance-year-form label {
+    display: block;
+    color: #c9d1dc;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.maintenance-year-form .form-select {
+    min-height: 42px;
+}
+
+.maintenance-year-form .btn-gold {
+    min-height: 42px;
+    white-space: nowrap;
+}
+
+/* Financial Summary */
+
+.maintenance-expense-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.maintenance-expense-summary .summary-value {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.maintenance-expense-gold {
+    color: #ffc229;
+}
+
+.maintenance-expense-caption {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+/* Monthly Expense Chart */
+
+.maintenance-expense-chart-panel {
+    margin-bottom: 24px;
+    min-width: 0;
+}
+
+.maintenance-expense-chart-container {
+    position: relative;
+    width: 100%;
+    height: 340px;
+}
+
+/* Monthly Expense Table */
+
+.maintenance-expense-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.maintenance-expense-table {
+    width: 100%;
+    min-width: 520px;
+}
+
+.maintenance-expense-table th {
+    white-space: nowrap;
+}
+
+.maintenance-expense-table td {
+    padding: 17px 16px;
+    vertical-align: middle;
+}
+
+.maintenance-expense-table .expense-number-column {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.expense-recorded-cost {
+    color: #e2e8f0;
+    font-weight: 600;
+}
+
+/* Current Month Highlight */
+
+.maintenance-expense-table tbody
+.expense-current-month td {
+    background-color: rgba(255, 194, 41, 0.07);
+}
+
+.expense-current-month td:first-child {
+    box-shadow: inset 3px 0 #ffc229;
+}
+
+.expense-current-label {
+    display: inline-block;
+    color: #ffc229;
+    background-color: rgba(255, 194, 41, 0.12);
+    border: 1px solid rgba(255, 194, 41, 0.3);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 8px;
+    margin-left: 10px;
+}
+
+/* Yearly Total */
+
+.maintenance-expense-table tfoot
+.maintenance-yearly-total-row td {
+    background-color: #1c2532;
+    border-top: 2px solid #ffc229;
+    color: #e2e8f0;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 22px 16px;
+}
+
+.maintenance-expense-table tfoot
+.maintenance-yearly-total-row
+.maintenance-yearly-total-value {
+    color: #ffc229;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+/* Footer */
+
+.maintenance-expense-footer {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
+    padding-top: 18px;
+    margin-top: 15px;
+    border-top: 1px solid #34404f;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 1000px) {
+
+    .maintenance-expense-summary {
+        gap: 12px;
+    }
+
+    .maintenance-expense-summary .summary-value {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .maintenance-expense-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .maintenance-year-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .maintenance-year-form .form-group {
+        min-width: 0;
+    }
+
+    .maintenance-expense-chart-container {
+        height: 280px;
+    }
+
+    .maintenance-expense-table tfoot
+    .maintenance-yearly-total-row
+    .maintenance-yearly-total-value {
+        font-size: 20px;
+    }
+}
+
+
+/* INSPECTION DASHBOARD */
+
+/* Page Header */
+
+.inspection-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.inspection-page-header h1 {
+    color: #e2e8f0;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.inspection-page-header p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.inspection-operational-date {
+    color: #ffc229;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.inspection-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.inspection-header-actions button {
+    white-space: nowrap;
+}
+
+.inspection-header-actions button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+
+/* SUMMARY CARDS */
+
+.inspection-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.inspection-summary-grid .summary-card {
+    min-width: 0;
+}
+
+.inspection-summary-grid .summary-label {
+    font-size: 13px;
+}
+
+.inspection-summary-grid .summary-value {
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+}
+
+.inspection-green {
+    color: #32b65a;
+}
+
+.inspection-yellow {
+    color: #e6a323;
+}
+
+.inspection-red {
+    color: #ef4444;
+}
+
+.inspection-purple {
+    color: #a78bfa;
+}
+
+
+/* DAILY COMPLIANCE PANEL */
+
+.inspection-compliance-panel {
+    margin-bottom: 24px;
+}
+
+.inspection-compliance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.inspection-compliance-header h2 {
+    color: #e2e8f0;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.inspection-compliance-header p {
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.inspection-compliance-value {
+    color: #32b65a;
+    font-size: 32px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.inspection-compliance-track {
+    width: 100%;
+    height: 15px;
+    background-color: #34404f;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.inspection-compliance-fill {
+    height: 100%;
+    background-color: #32b65a;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.inspection-compliance-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 15px;
+}
+
+.inspection-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.inspection-legend-valid,
+.inspection-legend-missing {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+}
+
+.inspection-legend-valid {
+    background-color: #32b65a;
+}
+
+.inspection-legend-missing {
+    background-color: #34404f;
+}
+
+
+/* SEARCH AND FILTERS*/
+
+.inspection-filter-form {
+    margin-bottom: 24px;
+}
+
+.inspection-filter-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.inspection-filter-grid .form-group {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.inspection-filter-grid label {
+    display: block;
+    color: #c9d1dc;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.inspection-filter-grid .form-control,
+.inspection-filter-grid .form-select,
+.inspection-page-size .form-select {
+    background-color: #1c2532;
+    color: #e2e8f0;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    min-height: 42px;
+}
+
+.inspection-filter-grid .form-control::placeholder {
+    color: #788391;
+}
+
+.inspection-filter-grid .form-control:focus,
+.inspection-filter-grid .form-select:focus,
+.inspection-page-size .form-select:focus {
+    border-color: #ffc229;
+    box-shadow: 0 0 0 2px rgba(255, 194, 41, 0.12);
+}
+
+.inspection-filter-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.inspection-search-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.inspection-page-size {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.inspection-page-size label {
+    color: #94a3b8;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.inspection-page-size .form-select {
+    width: 85px;
+}
+
+
+/* INSPECTION TABLE */
+
+.inspection-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.inspection-table {
+    width: 100%;
+    min-width: 1400px;
+}
+
+.inspection-table th {
+    white-space: nowrap;
+}
+
+.inspection-table td {
+    padding: 17px 14px;
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.inspection-equipment-type {
+    color: #e2e8f0;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.inspection-muted {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.inspection-number {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* CREW BADGES */
+
+.inspection-crew-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.inspection-crew-dirt {
+    background-color: #503a2c;
+    color: #ffffff;
+}
+
+.inspection-crew-asphalt {
+    background-color: #b8bec5;
+    color: #101925;
+}
+
+.inspection-crew-concrete {
+    background-color: #365a60;
+    color: #ffffff;
+}
+
+.inspection-crew-utilities {
+    background-color: #7652a3;
+    color: #ffffff;
+}
+
+.inspection-crew-unassigned {
+    background-color: #34404f;
+    color: #cbd5e1;
+}
+
+
+/* ENGINE STATUS */
+
+.inspection-engine-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.inspection-status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.inspection-engine-running {
+    color: #32b65a;
+}
+
+.inspection-engine-idle {
+    color: #e6a323;
+}
+
+.inspection-engine-maintenance {
+    color: #4199e1;
+}
+
+.inspection-engine-off {
+    color: #94a3b8;
+}
+
+/* INSPECTION STATUS BADGES */
+
+.inspection-status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.inspection-status-passed {
+    background-color: rgba(50, 182, 90, 0.12);
+    border-color: rgba(50, 182, 90, 0.3);
+    color: #32b65a;
+}
+
+.inspection-status-draft {
+    background-color: rgba(167, 139, 250, 0.12);
+    border-color: rgba(167, 139, 250, 0.3);
+    color: #a78bfa;
+}
+
+.inspection-status-failed {
+    background-color: rgba(239, 68, 68, 0.10);
+    border-color: rgba(239, 68, 68, 0.25);
+    color: #ef4444;
+}
+
+.inspection-status-critical {
+    background-color: rgba(239, 68, 68, 0.20);
+    border-color: #ef4444;
+    color: #fca5a5;
+}
+
+.inspection-status-missing {
+    background-color: rgba(148, 163, 184, 0.10);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #94a3b8;
+}
+
+
+/* Reserved for Step 139 */
+
+.inspection-status-grace {
+    background-color: rgba(230, 163, 35, 0.12);
+    border-color: rgba(230, 163, 35, 0.3);
+    color: #e6a323;
+}
+
+.inspection-status-violation {
+    background-color: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #ef4444;
+}
+
+
+/* ACTION BUTTONS */
+
+.inspection-action-button {
+    display: inline-block;
+    background-color: #253140;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.inspection-action-gold {
+    background-color: #ffc229;
+    color: #101925;
+    border-color: #ffc229;
+}
+
+.inspection-action-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.inspection-empty-state {
+    text-align: center;
+    color: #94a3b8;
+    padding: 40px 15px !important;
+}
+
+
+/* PAGINATION */
+
+.inspection-pagination-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #34404f;
+}
+
+.inspection-record-count {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.inspection-pagination {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.inspection-page-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 6px 11px;
+    border: 1px solid #34404f;
+    background-color: #1c2532;
+    color: #cbd5e1;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+a.inspection-page-link:hover {
+    color: #ffc229;
+    border-color: #ffc229;
+}
+
+.inspection-page-active {
+    background-color: #ffc229;
+    border-color: #ffc229;
+    color: #101925;
+}
+
+.inspection-page-disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.inspection-page-ellipsis {
+    color: #94a3b8;
+    padding: 0 4px;
+}
+
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 1400px) {
+
+    .inspection-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1000px) {
+
+    .inspection-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+
+    .inspection-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .inspection-summary-grid .summary-value {
+        font-size: 24px;
+    }
+
+    .inspection-page-header {
+        align-items: flex-start;
+    }
+
+    .inspection-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inspection-compliance-value {
+        font-size: 24px;
+    }
+
+    .inspection-pagination-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .inspection-compliance-legend {
+        gap: 12px;
+    }
+}

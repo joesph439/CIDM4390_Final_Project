@@ -607,9 +607,18 @@
 
     <div class="maintenance-details-actions">
 
-        <a asp-page="./Index" class="btn-cancel">
-            Back to Maintenance
-        </a>
+        @if (Model.ReturnTo == "History")
+        {
+            <a asp-page="./History" class="btn-cancel">
+                Back to History
+            </a>
+        }
+        else
+        {
+            <a asp-page="./Index" class="btn-cancel">
+                Back to Maintenance
+            </a>
+        }
 
         @if (Model.CanCancel)
         {

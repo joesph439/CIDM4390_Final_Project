@@ -17,6 +17,7 @@ builder.Services.AddSingleton<SimulationClock>();
 builder.Services.AddScoped<EngineHourService>();
 builder.Services.AddScoped<EngineControlService>();
 builder.Services.AddScoped<MaintenanceStatusService>();
+builder.Services.AddScoped<MaintenanceExpenseService>();
 builder.Services.AddHostedService<EngineSimulationService>();
 
 var app = builder.Build();

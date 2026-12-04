@@ -11,11 +11,14 @@ public class IndexModel : PageModel
 {
     private readonly ApplicationDbContext _context;
     private readonly MaintenanceStatusService _maintenanceStatusService;
-    public IndexModel(ApplicationDbContext context, MaintenanceStatusService maintenanceStatusService)
+    private readonly MaintenanceExpenseService _maintenanceExpenseService;
+    private readonly SimulationClock _simulationClock;
+    public IndexModel(ApplicationDbContext context, MaintenanceStatusService maintenanceStatusService, MaintenanceExpenseService maintenanceExpenseService, SimulationClock simulationClock)
     {
         _context = context;
-        _maintenanceStatusService =
-            maintenanceStatusService;
+        _maintenanceStatusService = maintenanceStatusService;
+        _maintenanceExpenseService = maintenanceExpenseService;
+        _simulationClock = simulationClock;
     }
 
     // Dashboard Summary Cards
@@ -28,6 +31,8 @@ public class IndexModel : PageModel
     public int CompletedMaintenance {get; set;}
     public int CancelledMaintenance {get; set;}
     public decimal TotalMaintenanceCost {get; set;}
+    public decimal MonthlyMaintenanceCost {get; set;}
+    public string CurrentExpenseMonth {get; set;} = string.Empty;
 
     // Search and Filters
 
@@ -44,6 +49,20 @@ public class IndexModel : PageModel
 
     public List<MaintenanceRow> MaintenanceList {get; set;} = new();
     public int MatchingRecords { get; set; }
+
+    // Maintenance Status Chart
+
+    public List<string> MaintenanceStatusLabels {get; set;} = new();
+    public List<int> MaintenanceStatusCounts  {get; set;} = new();
+
+    // Maintenance Type Chart
+    public List<string> MaintenanceTypeLabels {get; set;} = new();
+    public List<int> MaintenanceTypeCounts {get; set;} = new();
+
+
+    // Maintenance Cost Chart
+    public List<string> MaintenanceCostLabels  {get; set;} = new();
+    public List<decimal> MaintenanceCostValues {get; set;} = new();
     public class MaintenanceRow
     {
         public int MaintenanceID {get; set;}
@@ -70,6 +89,7 @@ public class IndexModel : PageModel
     public async Task OnGetAsync()
     {
         await LoadMaintenanceRecordsAsync();
+        await LoadMonthlyExpensesAsync();
     }
     private async Task LoadMaintenanceRecordsAsync()
     {
@@ -171,6 +191,10 @@ public class IndexModel : PageModel
 
         IEnumerable<MaintenanceRow> filteredRecords = dashboardRecords;
 
+        // Load Maintenance Dashboard Analytics
+
+        LoadMaintenanceAnalytics(dashboardRecords.ToList());
+
         // Search Filter
 
         if (!string.IsNullOrWhiteSpace(SearchString))
@@ -227,5 +251,59 @@ public class IndexModel : PageModel
             .ToList();
 
         MatchingRecords = MaintenanceList.Count;
+    }
+    private void LoadMaintenanceAnalytics(List<MaintenanceRow> records)
+    {
+        MaintenanceStatusLabels = new List<string>
+        {
+            "Scheduled",
+            "Upcoming",
+            "Overdue",
+            "In Progress",
+            "Completed",
+            "Cancelled"
+        };
+
+        MaintenanceStatusCounts = MaintenanceStatusLabels.Select(status => records.Count(record => record.DisplayStatus == status)).ToList();
+
+        MaintenanceTypeLabels = new List<string>
+        {
+            "Preventive",
+            "Corrective",
+            "Inspection"
+        };
+
+        MaintenanceTypeCounts = MaintenanceTypeLabels.Select(type => records.Count(record => record.MaintenanceType == type)).ToList();
+
+        var equipmentCosts = records
+
+        .Where(record => record.Status == "Completed" && record.ServiceCost.HasValue)
+
+        .GroupBy(record => new {record.EquipmentID, record.EquipmentNumber})
+
+        .Select(group => new
+        {
+            EquipmentNumber = group.Key.EquipmentNumber,
+
+            TotalCost = group.Sum(record => record.ServiceCost ?? 0m)
+        })
+
+        .Where(record => record.TotalCost > 0)
+
+        .OrderByDescending(record => record.TotalCost)
+
+        .ThenBy(record => record.EquipmentNumber).Take(5).ToList();
+
+        MaintenanceCostLabels = equipmentCosts.Select(record =>"#" + record.EquipmentNumber).ToList();
+
+        MaintenanceCostValues = equipmentCosts.Select(record => record.TotalCost).ToList();
+    }
+    private async Task LoadMonthlyExpensesAsync()
+    {
+    DateTime currentDate = _simulationClock.LocalNow;
+
+    CurrentExpenseMonth = currentDate.ToString("MMMM yyyy");
+
+    MonthlyMaintenanceCost = await _maintenanceExpenseService.GetMonthlyTotalAsync(currentDate.Year, currentDate.Month);
     }
 }

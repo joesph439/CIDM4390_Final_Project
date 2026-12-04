@@ -1,0 +1,643 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Inspections.IndexModel
+
+@{
+    ViewData["Title"] = "Inspections";
+}
+
+<div class="equipment-dashboard">
+    <div class="inspection-page-header">
+        <div>
+            <h1>Inspections</h1>
+
+            <p>
+                Monitor daily equipment inspections and compliance.
+            </p>
+
+            <div class="inspection-operational-date">
+                Operational Date: @Model.CurrentInspectionDate.ToString("MMMM dd, yyyy")
+            </div>
+
+        </div>
+
+        <div class="inspection-header-actions">
+
+            <button type="button" class="btn-cancel" disabled title="Inspection History will be available soon">
+                History
+            </button>
+
+            <button type="button" class="btn-gold" disabled title="Inspection creation will be available soon">
+                + New Inspection
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="inspection-summary-grid">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Total Equipment
+            </div>
+
+            <div class="summary-value">
+                @Model.TotalEquipment
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Inspected Today
+            </div>
+
+            <div class="summary-value inspection-green">
+                @Model.InspectedToday
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Without Valid Inspection
+            </div>
+
+            <div class="summary-value inspection-yellow">
+                @Model.NotInspected
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Failed Inspections
+            </div>
+
+            <div class="summary-value inspection-red">
+                @Model.FailedInspections
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Safety Defects
+            </div>
+
+            <div class="summary-value inspection-red">
+                @Model.SafetyDefects
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Draft Inspections
+            </div>
+
+            <div class="summary-value inspection-purple">
+
+                @Model.DraftInspections
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel inspection-compliance-panel">
+
+        <div class="inspection-compliance-header">
+
+            <div>
+
+                <h2>Daily Inspection Compliance</h2>
+
+                <p>
+                    @Model.InspectedToday of @Model.TotalEquipment equipment units have valid daily inspections.
+                </p>
+
+            </div>
+
+            <div class="inspection-compliance-value">
+                @Model.CompliancePercentage.ToString("N1")%
+            </div>
+
+        </div>
+
+
+        <div class="inspection-compliance-track" role="progressbar" aria-label="Daily inspection compliance" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Model.CompliancePercentage.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+
+            <div class="inspection-compliance-fill" style="width: @(Model.CompliancePercentage.ToString(System.Globalization.CultureInfo.InvariantCulture))%;">
+            </div>
+
+        </div>
+
+
+        <div class="inspection-compliance-legend">
+
+            <div class="inspection-legend-item">
+                <span class="inspection-legend-valid"></span>
+                Valid Inspection
+            </div>
+
+            <div class="inspection-legend-item">
+                <span class="inspection-legend-missing"></span>
+                Without Valid Inspection
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Daily Equipment Inspections</h2>
+        </div>
+
+
+        <!-- Search and Filters -->
+
+        <form method="get" class="inspection-filter-form">
+            <div class="inspection-filter-grid">
+                <div class="form-group">
+                    <label asp-for="SearchString">
+                        Search Equipment
+                    </label>
+
+                    <input asp-for="SearchString" class="form-control" placeholder="Equipment #, type, model..." />
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="ProjectFilter">
+                        Project
+                    </label>
+
+                    <select asp-for="ProjectFilter" class="form-select">
+
+                        <option value="">
+                            All Projects
+                        </option>
+
+                        <option value="0">
+                            Standby
+                        </option>
+
+                        @foreach (var project in Model.ProjectList)
+                        {
+                            <option value="@project.ProjectID">
+                                @project.ProjectName
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="CrewFilter">
+                        Crew
+                    </label>
+
+                    <select asp-for="CrewFilter"
+                            class="form-select">
+
+                        <option value="">All Crews</option>
+
+                        <option value="DIRT">DIRT</option>
+
+                        <option value="ASPHALT">ASPHALT</option>
+
+                        <option value="CONCRETE">CONCRETE</option>
+
+                        <option value="UTILITIES">UTILITIES</option>
+
+                        <option value="Unassigned">
+                            Unassigned
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="StatusFilter">
+                        Inspection Status
+                    </label>
+
+                    <select asp-for="StatusFilter" class="form-select">
+
+                        <option value="">
+                            All Statuses
+                        </option>
+
+                        <option value="Inspected">
+                            Inspected
+                        </option>
+
+                        <option value="Missing">
+                            Without Valid Inspection
+                        </option>
+
+                        <option value="Not Inspected">
+                            Not Inspected
+                        </option>
+
+                        <option value="Draft">
+                            Draft
+                        </option>
+
+                        <option value="Failed">
+                            Failed
+                        </option>
+
+                        <option value="Safety Defect">
+                            Safety Defect
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="inspection-filter-actions">
+
+                <div class="inspection-search-buttons">
+
+                    <button type="submit" class="btn-gold">
+                        Search
+                    </button>
+
+                    <a asp-page="./Index" class="btn-cancel">
+                        Clear
+                    </a>
+
+                </div>
+
+
+                <div class="inspection-page-size">
+
+                    <label asp-for="PageSize">
+                        Show:
+                    </label>
+
+                    <select asp-for="PageSize" class="form-select" onchange="this.form.submit()">
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+        </form>
+
+
+        <!-- Equipment Inspection Table -->
+
+        <div class="inspection-table-wrapper">
+
+            <table class="equipment-table inspection-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Equipment #</th>
+                        <th>Crew</th>
+                        <th>Equipment</th>
+                        <th>Project</th>
+                        <th>Engine Hours</th>
+                        <th>Engine Status</th>
+                        <th>Inspection Status</th>
+                        <th>Inspector</th>
+                        <th>Completed At</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @foreach (var item in Model.InspectionList)
+                    {
+                        string crewClass = item.CrewType.ToUpperInvariant() 
+                        switch
+                            {
+                                "DIRT" => "inspection-crew-dirt",
+                                "ASPHALT" => "inspection-crew-asphalt",
+                                "CONCRETE" => "inspection-crew-concrete",
+                                "UTILITIES" => "inspection-crew-utilities",
+                                _ => "inspection-crew-unassigned"
+                            };
+
+
+                        string engineClass = item.EngineStatus switch
+                            {
+                                "Running" => "inspection-engine-running",
+                                "Idle" => "inspection-engine-idle",
+                                "Maintenance" => "inspection-engine-maintenance",
+                                _ => "inspection-engine-off"
+                            };
+
+
+                        string inspectionClass = item.InspectionStatus switch
+                            {
+                                "Inspected" => "inspection-status-passed",
+                                "Draft" => "inspection-status-draft",
+                                "Failed" => "inspection-status-failed",
+                                "Safety Defect" => "inspection-status-critical",
+                                _ => "inspection-status-missing"
+                            };
+
+                        <tr>
+
+                            <!-- Equipment Number -->
+
+                            <td>
+
+                                <strong>
+                                    @item.EquipmentNumber
+                                </strong>
+
+                            </td>
+
+
+                            <!-- Crew Assignment -->
+
+                            <td>
+
+                                <span class="inspection-crew-badge @crewClass">
+                                    @item.CrewType
+                                </span>
+
+                            </td>
+
+
+                            <!-- Equipment Information -->
+
+                            <td>
+
+                                <div class="inspection-equipment-type">
+                                    @item.EquipmentType
+                                </div>
+
+                                <div class="inspection-muted">
+                                    @item.EquipmentModel
+                                </div>
+
+                            </td>
+
+
+                            <!-- Project Assignment -->
+
+                            <td>
+
+                                @if (item.HasAssignmentConflict)
+                                {
+                                    <span class="inspection-red">
+                                        Assignment Conflict
+                                    </span>
+                                }
+                                else
+                                {
+                                    @item.ProjectName
+                                }
+
+                            </td>
+
+
+                            <!-- Current Engine Hours -->
+
+                            <td class="inspection-number">
+                                @item.TotalEngineHours.ToString("N2")
+                            </td>
+
+
+                            <!-- Engine Status -->
+
+                            <td>
+
+                                <span class="inspection-engine-badge @engineClass">
+                                    <span class="inspection-status-dot"></span>
+                                    @item.EngineStatus
+                                </span>
+
+                            </td>
+
+
+                            <!-- Inspection Status -->
+
+                            <td>
+
+                                <span class="inspection-status-badge @inspectionClass">
+                                    @item.InspectionStatus
+                                </span>
+
+                            </td>
+
+
+                            <!-- Inspector -->
+
+                            <td>
+
+                                @if (!string.IsNullOrWhiteSpace(item.InspectorName))
+                                {
+                                    @item.InspectorName
+                                }
+                                else
+                                {
+                                    <span class="inspection-muted">
+                                        —
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <!-- Completion Timestamp -->
+
+                            <td>
+
+                                @if (item.CompletedAt.HasValue)
+                                {
+                                    var completedLocal = Model.ConvertToCentralTime(item.CompletedAt.Value);
+
+                                    <div>
+                                        @completedLocal.ToString("MM/dd/yyyy")
+                                    </div>
+
+                                    <div class="inspection-muted">
+                                        @completedLocal.ToString("hh:mm tt")
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="inspection-muted">
+                                        —
+                                    </span>
+                                }
+
+                            </td>
+
+
+                            <!-- Inspection Actions -->
+
+                            <td>
+
+                                @if (item.InspectionID.HasValue)
+                                {
+                                    <button type="button" class="inspection-action-button" disabled>
+                                        Details
+                                    </button>
+                                }
+                                else if (item.HasDraftInspection)
+                                {
+                                    <button type="button" class="inspection-action-button" disabled>
+                                        Continue
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="inspection-action-button inspection-action-gold" disabled>
+                                        Inspect
+                                    </button>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+
+                    @if (Model.InspectionList.Count == 0)
+                    {
+                        <tr>
+
+                            <td colspan="10" class="inspection-empty-state">
+                                No matching equipment found.
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="inspection-pagination-footer">
+
+                <div class="inspection-record-count">
+                    Showing @Model.FirstDisplayedRecord to @Model.LastDisplayedRecord of @Model.MatchingEquipment equipment units
+                </div>
+
+            @if (Model.TotalPages > 0)
+            {
+                <div class="inspection-pagination">
+
+                    <!-- Previous Page -->
+
+                    @if (Model.HasPreviousPage)
+                    {
+                        <a asp-page="./Index"
+                        asp-route-PageNumber="@(Model.PageNumber - 1)"
+                        asp-route-PageSize="@Model.PageSize"
+                        asp-route-SearchString="@Model.SearchString"
+                        asp-route-ProjectFilter="@Model.ProjectFilter"
+                        asp-route-CrewFilter="@Model.CrewFilter"
+                        asp-route-StatusFilter="@Model.StatusFilter"
+                        class="inspection-page-link">
+                            Previous
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="inspection-page-link inspection-page-disabled">
+                            Previous
+                        </span>
+                    }
+
+                    <!-- Page Numbers -->
+
+                    @for (int pageIndex = 1; pageIndex <= Model.TotalPages; pageIndex++)
+                    {
+                        if (pageIndex == 1 || pageIndex == Model.TotalPages || Math.Abs(pageIndex - Model.PageNumber) <= 2)
+                        {
+                            if (pageIndex == Model.PageNumber)
+                            {
+                                <span class="inspection-page-link inspection-page-active"aria-current="page">
+                                    @(pageIndex)
+                                </span>
+                            }
+                            else
+                            {
+                                <a asp-page="./Index"
+                                    asp-route-PageNumber="@(pageIndex)"
+                                    asp-route-PageSize="@Model.PageSize"
+                                    asp-route-SearchString="@Model.SearchString"
+                                    asp-route-ProjectFilter="@Model.ProjectFilter"
+                                    asp-route-CrewFilter="@Model.CrewFilter"
+                                    asp-route-StatusFilter="@Model.StatusFilter"
+                                    class="inspection-page-link">
+                                    @(pageIndex)
+                                </a>
+                            }
+                        }
+                        else if (pageIndex == Model.PageNumber - 3 || pageIndex == Model.PageNumber + 3)
+                        {
+                            <span class="inspection-page-ellipsis">
+                                ...
+                            </span>
+                        }
+                    }
+
+                    <!-- Next Page -->
+
+                    @if (Model.HasNextPage)
+                    {
+                        <a asp-page="./Index"
+                            asp-route-PageNumber="@(Model.PageNumber + 1)"
+                            asp-route-PageSize="@Model.PageSize"
+                            asp-route-SearchString="@Model.SearchString"
+                            asp-route-ProjectFilter="@Model.ProjectFilter"
+                            asp-route-CrewFilter="@Model.CrewFilter"
+                            asp-route-StatusFilter="@Model.StatusFilter"
+                            class="inspection-page-link">
+                                Next
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="inspection-page-link inspection-page-disabled">
+                            Next
+                        </span>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
