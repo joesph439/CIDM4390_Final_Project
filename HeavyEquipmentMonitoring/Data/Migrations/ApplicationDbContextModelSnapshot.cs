@@ -80,7 +80,7 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
 
                     b.Property<string>("CheckListItem")
                         .IsRequired()
-                        .HasMaxLength(150)
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("EquipmentID")
@@ -267,6 +267,9 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<double?>("EngineHourAdjustment")
+                        .HasColumnType("REAL");
+
                     b.Property<double?>("EngineHoursAtInspection")
                         .HasColumnType("REAL");
 
@@ -283,8 +286,44 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
+                    b.Property<double?>("PreviousEngineHours")
+                        .HasColumnType("REAL");
+
                     b.Property<int?>("ProjEquipID")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReviewStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReviewedByName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReviewedByUserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("SignatureConfirmed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SignatureInitials")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("SignedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SignedByName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("TEXT");
@@ -302,7 +341,11 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
 
                     b.HasIndex("CompletedAt");
 
+                    b.HasIndex("ReviewedByUserID");
+
                     b.HasIndex("ProjEquipID", "InspectionDate");
+
+                    b.HasIndex("ReviewStatus", "InspectionDate");
 
                     b.HasIndex("UserID", "InspectionDate");
 
@@ -885,6 +928,11 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.HasOne("HeavyEquipmentMonitoring.Models.ProjectEquipment", null)
                         .WithMany()
                         .HasForeignKey("ProjEquipID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserID")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)

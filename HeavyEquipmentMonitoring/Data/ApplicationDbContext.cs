@@ -174,5 +174,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         // Safety defect lookup
         modelBuilder.Entity<DailyInspection>().HasIndex(d => new{d.Severity, d.InspectionID});
+
+        // INSPECTION SUPERVISOR REVIEW
+        modelBuilder.Entity<Inspection>().HasOne<ApplicationUser>().WithMany().HasForeignKey(i => i.ReviewedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+        // INSPECTION REVIEW INDEXES
+        modelBuilder.Entity<Inspection>().HasIndex(i => i.ReviewedByUserID);
+
+        modelBuilder.Entity<Inspection>().HasIndex(i => new{i.ReviewStatus, i.InspectionDate});
     }
 }

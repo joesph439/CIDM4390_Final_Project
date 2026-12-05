@@ -4815,3 +4815,2196 @@ a.inspection-page-link:hover {
         gap: 12px;
     }
 }
+
+
+/* ========================================
+   DAILY EQUIPMENT INSPECTION
+   ======================================== */
+
+.daily-inspection-dashboard {
+    width: 100%;
+}
+
+.daily-inspection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.daily-inspection-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #f1f5f9;
+}
+
+.daily-inspection-header p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+.daily-inspection-header-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.daily-inspection-draft {
+    background: rgba(167, 139, 250, 0.15);
+    color: #a78bfa;
+    border: 1px solid #a78bfa;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* ========================================
+   INSPECTION PANELS
+   ======================================== */
+
+.daily-inspection-panel {
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.daily-inspection-panel-heading {
+    border-bottom: 1px solid #34404f;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+}
+
+.daily-inspection-panel h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #f1f5f9;
+    margin: 0;
+}
+
+
+/* ========================================
+   EQUIPMENT INFORMATION
+   ======================================== */
+
+.daily-inspection-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+}
+
+.daily-inspection-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.daily-inspection-info-item > span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.daily-inspection-info-item strong {
+    color: #f1f5f9;
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.daily-inspection-inspector {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-top: 1px solid #34404f;
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+.daily-inspection-authenticated {
+    color: #32b65a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* ========================================
+   CREW COLORS
+   ======================================== */
+
+.daily-inspection-crew {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 5px;
+    background: #34404f;
+    color: #f1f5f9;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.daily-crew-dirt {
+    background: #503a2c;
+}
+
+.daily-crew-asphalt,
+.daily-crew-ashp {
+    background: #b8bec5;
+    color: #111827;
+}
+
+.daily-crew-concrete,
+.daily-crew-conc {
+    background: #365a60;
+}
+
+.daily-crew-utilities {
+    background: #7652a3;
+}
+
+
+/* ========================================
+   ENGINE STATUS
+   ======================================== */
+
+.daily-inspection-engine {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 5px;
+    background: #34404f;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.daily-engine-running {
+    background: rgba(50, 182, 90, 0.15);
+    color: #32b65a;
+}
+
+.daily-engine-idle {
+    background: rgba(230, 163, 35, 0.15);
+    color: #e6a323;
+}
+
+.daily-engine-off {
+    background: rgba(120, 131, 145, 0.15);
+    color: #94a3b8;
+}
+
+.daily-engine-maintenance {
+    background: rgba(65, 153, 225, 0.15);
+    color: #4199e1;
+}
+
+
+/* ========================================
+   HOUR METER SUMMARY
+   ======================================== */
+
+.daily-hour-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.daily-hour-card {
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.daily-hour-card > span {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.daily-hour-card strong {
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.daily-hour-card small {
+    color: #788391;
+    font-size: 12px;
+}
+
+.daily-hour-gold {
+    color: #ffc229;
+}
+
+.daily-hour-adjustment {
+    color: #32b65a;
+}
+
+
+/* ========================================
+   HOUR METER INPUT
+   ======================================== */
+
+.daily-hour-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.daily-hour-input-group label {
+    color: #f1f5f9;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.daily-required {
+    color: #ef4444;
+}
+
+.daily-inspection-dashboard .daily-hour-input {
+    width: 100%;
+    min-height: 54px;
+    background: #0d1521;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    color: #f1f5f9;
+    font-size: 18px;
+    padding: 12px 16px;
+}
+
+.daily-inspection-dashboard .daily-hour-input:focus {
+    border-color: #ffc229;
+    box-shadow: 0 0 0 3px rgba(255, 194, 41, 0.12);
+    outline: none;
+}
+
+.daily-inspection-dashboard .daily-hour-input.daily-hour-valid {
+    border-color: #32b65a;
+}
+
+.daily-inspection-dashboard .daily-hour-input.daily-hour-invalid {
+    border-color: #ef4444;
+}
+
+.daily-hour-message {
+    color: #94a3b8;
+    font-size: 13px;
+    min-height: 20px;
+}
+
+.daily-hour-message.daily-message-valid {
+    color: #32b65a;
+}
+
+.daily-hour-message.daily-message-invalid {
+    color: #ef4444;
+}
+
+
+/* ========================================
+   PROJECTED ENGINE HOURS
+   ======================================== */
+
+.daily-hour-projected {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid #34404f;
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+.daily-hour-projected span {
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.daily-hour-projected strong {
+    color: #ffc229;
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.daily-hour-notice {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 16px;
+}
+
+
+/* ========================================
+   CHECKLIST PROGRESS
+   ======================================== */
+
+.daily-checklist-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.daily-checklist-heading > span {
+    color: #ffc229;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.daily-checklist-progress {
+    width: 100%;
+    height: 8px;
+    background: #34404f;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.daily-checklist-progress-fill {
+    height: 100%;
+    background: #32b65a;
+    border-radius: 10px;
+    transition: width 0.2s ease;
+}
+
+.daily-checklist-placeholder {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 1px solid #34404f;
+    padding: 20px 0;
+}
+
+.daily-checklist-placeholder:last-child {
+    border-bottom: none;
+}
+
+.daily-question-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    background: #34404f;
+    color: #f1f5f9;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.daily-checklist-placeholder p {
+    color: #f1f5f9;
+    margin: 4px 0 8px;
+    line-height: 1.6;
+}
+
+.daily-checklist-placeholder small {
+    color: #94a3b8;
+}
+
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
+@media (max-width: 992px) {
+
+    .daily-inspection-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .daily-inspection-header h1 {
+        font-size: 24px;
+    }
+
+    .daily-inspection-panel {
+        padding: 16px;
+    }
+
+    .daily-inspection-info-grid {
+        gap: 20px;
+    }
+
+    .daily-hour-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .daily-hour-card {
+        padding: 16px;
+    }
+
+    .daily-hour-card strong {
+        font-size: 26px;
+    }
+
+    .daily-inspection-header-actions {
+        width: 100%;
+    }
+
+    .daily-hour-projected strong {
+        font-size: 20px;
+    }
+
+}
+
+
+/* ========================================
+   INTERACTIVE INSPECTION CHECKLIST
+   ======================================== */
+
+.daily-response-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.daily-response-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px 12px;
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+}
+
+.daily-response-card span {
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.daily-response-card strong {
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.response-normal strong {
+    color: #32b65a;
+}
+
+.response-monitor strong {
+    color: #e6a323;
+}
+
+.response-attention strong {
+    color: #ef4444;
+}
+
+.response-na strong {
+    color: #94a3b8;
+}
+
+
+/* ========================================
+   QUESTION CARDS
+   ======================================== */
+
+.daily-question-card {
+    min-width: 0;
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-left: 4px solid #475569;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 0 0 18px;
+    transition: border-color 0.2s ease;
+}
+
+.daily-question-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    float: none;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 20px;
+}
+
+.daily-question-text {
+    color: #f1f5f9;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.daily-question-card.question-normal {
+    border-left-color: #32b65a;
+}
+
+.daily-question-card.question-monitor {
+    border-left-color: #e6a323;
+}
+
+.daily-question-card.question-attention {
+    border-left-color: #ef4444;
+}
+
+.daily-question-card.question-na {
+    border-left-color: #94a3b8;
+}
+
+
+/* ========================================
+   RESPONSE SELECTION BOXES
+   ======================================== */
+
+.daily-response-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.daily-response-option {
+    position: relative;
+    min-width: 0;
+}
+
+/* Visually hide radio input while
+   retaining keyboard accessibility */
+
+.daily-response-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.daily-response-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 8px;
+    background: #0d1521;
+    border: 2px solid #475569;
+    border-radius: 6px;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.daily-response-button:hover {
+    background: #253244;
+    border-color: #94a3b8;
+}
+
+.daily-response-input:focus-visible
++ .daily-response-button {
+    outline: 2px solid #ffc229;
+    outline-offset: 3px;
+}
+
+
+/* NORMAL */
+
+.daily-response-input:checked
++ .daily-response-normal {
+    background: rgba(50, 182, 90, 0.16);
+    border-color: #32b65a;
+    color: #32b65a;
+}
+
+
+/* MONITOR */
+
+.daily-response-input:checked
++ .daily-response-monitor {
+    background: rgba(230, 163, 35, 0.16);
+    border-color: #e6a323;
+    color: #e6a323;
+}
+
+
+/* ATTENTION */
+
+.daily-response-input:checked
++ .daily-response-attention {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+
+/* NOT APPLICABLE */
+
+.daily-response-input:checked
++ .daily-response-na {
+    background: rgba(148, 163, 184, 0.16);
+    border-color: #94a3b8;
+    color: #cbd5e1;
+}
+
+
+/* ========================================
+   QUESTION RESPONSE MESSAGES
+   ======================================== */
+
+.daily-question-message {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 5px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.question-message-monitor {
+    background: rgba(230, 163, 35, 0.08);
+    border-left: 3px solid #e6a323;
+    color: #e6a323;
+}
+
+.question-message-attention {
+    background: rgba(239, 68, 68, 0.08);
+    border-left: 3px solid #ef4444;
+    color: #ef4444;
+}
+
+
+/* ========================================
+   CHECKLIST FOOTER
+   ======================================== */
+
+.daily-checklist-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid #34404f;
+}
+
+.daily-checklist-footer span {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.daily-checklist-footer strong {
+    color: #ffc229;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* ========================================
+   CHECKLIST WARNINGS
+   ======================================== */
+
+.daily-checklist-warning {
+    background: rgba(230, 163, 35, 0.08);
+    border: 1px solid #e6a323;
+    border-left: 4px solid #e6a323;
+    border-radius: 7px;
+    padding: 18px;
+    margin-top: 20px;
+}
+
+.daily-checklist-warning strong {
+    color: #e6a323;
+    font-size: 15px;
+}
+
+.daily-checklist-warning p {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 8px 0 0;
+}
+
+.daily-checklist-complete {
+    background: rgba(50, 182, 90, 0.08);
+    border: 1px solid #32b65a;
+    border-radius: 7px;
+    padding: 16px;
+    margin-top: 20px;
+    color: #32b65a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.daily-inspection-dashboard [hidden] {
+    display: none !important;
+}
+
+
+/* ========================================
+   RESPONSIVE CHECKLIST
+   ======================================== */
+
+@media (max-width: 768px) {
+
+    .daily-response-options {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .daily-question-card {
+        padding: 16px;
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .daily-response-summary {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .daily-response-card {
+        padding: 14px 10px;
+    }
+
+    .daily-response-card strong {
+        font-size: 26px;
+    }
+
+    .daily-question-text {
+        font-size: 14px;
+    }
+
+    .daily-question-heading {
+        gap: 10px;
+    }
+
+    .daily-response-button {
+        min-height: 48px;
+        font-size: 13px;
+    }
+
+}
+
+/* ========================================
+   INSPECTION CONDITION DETAILS
+   ======================================== */
+
+.daily-condition-details {
+    border-top: 1px solid #34404f;
+    margin-top: 20px;
+    padding-top: 20px;
+}
+
+.daily-condition-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.daily-condition-group label {
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.daily-inspection-dashboard
+.daily-condition-notes {
+    width: 100%;
+    min-height: 120px;
+    padding: 14px;
+    background: #0d1521;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    color: #f1f5f9;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.daily-inspection-dashboard
+.daily-condition-notes:focus {
+    border-color: #ffc229;
+    box-shadow: 0 0 0 3px
+        rgba(255, 194, 41, 0.12);
+    outline: none;
+}
+
+.daily-condition-notes::placeholder {
+    color: #788391;
+}
+
+.daily-condition-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.daily-condition-help {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.daily-condition-count {
+    color: #94a3b8;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ========================================
+   DEFECT SEVERITY
+   ======================================== */
+
+.daily-severity-section {
+    margin-top: 24px;
+}
+
+.daily-severity-heading {
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.daily-severity-options {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.daily-severity-option {
+    position: relative;
+    min-width: 0;
+}
+
+.daily-severity-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.daily-severity-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px;
+    background: #0d1521;
+    border: 2px solid #475569;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.daily-severity-button:hover {
+    background: #253244;
+}
+
+.daily-severity-minor {
+    color: #e6a323;
+}
+
+.daily-severity-critical {
+    color: #ef4444;
+}
+
+.daily-severity-input:checked
++ .daily-severity-minor {
+    background: rgba(230, 163, 35, 0.16);
+    border-color: #e6a323;
+}
+
+.daily-severity-input:checked
++ .daily-severity-critical {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+}
+
+.daily-severity-input:focus-visible
++ .daily-severity-button {
+    outline: 2px solid #ffc229;
+    outline-offset: 3px;
+}
+
+.daily-severity-message {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.severity-message-minor {
+    color: #e6a323;
+}
+
+.severity-message-critical {
+    color: #ef4444;
+}
+
+
+/* CRITICAL SAFETY WARNING */
+
+.daily-critical-warning {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid #ef4444;
+    border-left: 4px solid #ef4444;
+    border-radius: 7px;
+    padding: 18px;
+    margin-top: 20px;
+}
+
+.daily-critical-warning strong {
+    display: block;
+    color: #ef4444;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.daily-critical-warning p {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 8px;
+}
+
+.daily-critical-warning p:last-child {
+    margin-bottom: 0;
+}
+
+/* RESPONSIVE CONDITION DETAILS */
+
+@media (max-width: 576px) {
+
+    .daily-condition-details {
+        margin-top: 16px;
+        padding-top: 16px;
+    }
+
+    .daily-condition-footer {
+        align-items: flex-start;
+    }
+
+    .daily-condition-count {
+        margin-left: auto;
+    }
+
+    .daily-severity-button {
+        min-height: 48px;
+        font-size: 13px;
+    }
+
+    .daily-critical-warning {
+        padding: 14px;
+    }
+
+}
+
+
+/* ========================================
+   GENERAL INSPECTION NOTES
+   ======================================== */
+
+.daily-section-description {
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.daily-general-notes-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.daily-general-notes-group label {
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.daily-inspection-dashboard
+.daily-general-notes {
+    width: 100%;
+    min-height: 140px;
+    background: #0d1521;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    padding: 14px;
+    color: #f1f5f9;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+}
+
+.daily-inspection-dashboard
+.daily-general-notes:focus {
+    border-color: #ffc229;
+    box-shadow: 0 0 0 3px
+        rgba(255, 194, 41, 0.12);
+    outline: none;
+}
+
+
+/* ========================================
+   AUTHENTICATED INSPECTOR
+   ======================================== */
+
+.daily-signature-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-left: 4px solid #32b65a;
+    border-radius: 7px;
+    margin-bottom: 24px;
+}
+
+.daily-signature-identity-label {
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.daily-signature-inspector {
+    color: #f1f5f9;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.daily-identity-verified {
+    color: #32b65a;
+    font-size: 13px;
+}
+
+
+/* ========================================
+   SIGNATURE INITIALS
+   ======================================== */
+
+.daily-signature-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.daily-signature-group label {
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.daily-inspection-dashboard
+.daily-signature-input {
+    width: 100%;
+    max-width: 320px;
+    min-height: 52px;
+    padding: 12px 16px;
+    background: #0d1521;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    color: #f1f5f9;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.daily-signature-input::placeholder {
+    font-size: 13px;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #788391;
+}
+
+.daily-inspection-dashboard
+.daily-signature-input:focus {
+    border-color: #ffc229;
+    box-shadow: 0 0 0 3px
+        rgba(255, 194, 41, 0.12);
+}
+
+.daily-inspection-dashboard
+.daily-signature-input.daily-signature-valid {
+    border-color: #32b65a;
+}
+
+.daily-inspection-dashboard
+.daily-signature-input.daily-signature-invalid {
+    border-color: #ef4444;
+}
+
+.daily-signature-help {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.signature-message-valid {
+    color: #32b65a;
+}
+
+.signature-message-invalid {
+    color: #ef4444;
+}
+
+
+/* ========================================
+   SIGNATURE PREVIEW
+   ======================================== */
+
+.daily-signature-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 180px;
+    padding: 24px;
+    background: #0d1521;
+    border: 1px dashed #475569;
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+.daily-signature-preview-text {
+    color: #ffc229;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 44px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+
+.daily-signature-line {
+    width: 100%;
+    max-width: 340px;
+    height: 1px;
+    background: #475569;
+}
+
+.daily-signature-preview-label {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.daily-signature-preview-name {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+
+/* ========================================
+   SIGNATURE CERTIFICATION
+   ======================================== */
+
+.daily-signature-certification {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.daily-signature-checkbox {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    accent-color: #ffc229;
+    cursor: pointer;
+}
+
+.daily-signature-certification label {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.7;
+    cursor: pointer;
+}
+
+
+/* ========================================
+   SIGNATURE STATUS
+   ======================================== */
+
+.daily-signature-status {
+    padding: 16px;
+    border: 1px solid #475569;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.signature-status-pending {
+    color: #e6a323;
+    background: rgba(230, 163, 35, 0.08);
+    border-color: #e6a323;
+}
+
+.signature-status-complete {
+    color: #32b65a;
+    background: rgba(50, 182, 90, 0.08);
+    border-color: #32b65a;
+}
+
+.daily-signature-notice {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ========================================
+   RESPONSIVE SIGNATURE
+   ======================================== */
+
+@media (max-width: 576px) {
+
+    .daily-inspection-dashboard
+    .daily-signature-input {
+        max-width: 100%;
+    }
+
+    .daily-signature-preview-text {
+        font-size: 32px;
+        letter-spacing: 2px;
+    }
+
+    .daily-signature-preview {
+        min-height: 150px;
+        padding: 18px;
+    }
+
+    .daily-signature-certification {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .daily-signature-certification label {
+        font-size: 13px;
+    }
+
+}
+
+/* ========================================
+   INSPECTION ACTION SUMMARY
+   ======================================== */
+
+.daily-action-summary {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.daily-action-summary-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 110px;
+    padding: 20px;
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 7px;
+    text-align: center;
+}
+
+.daily-action-summary-card span {
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.daily-action-summary-card strong {
+    color: #f1f5f9;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.daily-action-summary-card
+.daily-action-draft {
+    color: #e6a323;
+}
+
+#actionAnsweredCount {
+    color: #32b65a;
+}
+
+#actionUnansweredCount {
+    color: #ffc229;
+}
+
+
+/* ========================================
+   SAVE DRAFT NOTICE
+   ======================================== */
+
+.daily-action-notice {
+    padding: 20px;
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-left: 4px solid #ffc229;
+    border-radius: 7px;
+    margin-bottom: 24px;
+}
+
+.daily-action-notice strong {
+    display: block;
+    color: #ffc229;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.daily-action-notice p {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 8px;
+}
+
+.daily-action-notice p:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ========================================
+   INSPECTION ACTION BUTTONS
+   ======================================== */
+
+.daily-inspection-actions {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.daily-action-back,
+.daily-action-save,
+.daily-action-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 54px;
+    padding: 14px 20px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+
+/* BACK BUTTON */
+
+.daily-action-back {
+    background: #161e29;
+    border: 1px solid #475569;
+    color: #e2e8f0;
+}
+
+.daily-action-back:hover {
+    background: #253244;
+    color: #ffffff;
+    border-color: #64748b;
+}
+
+
+/* SAVE DRAFT BUTTON */
+
+.daily-action-save {
+    background: #ffc229;
+    border: 1px solid #ffc229;
+    color: #0d1521;
+    cursor: pointer;
+}
+
+.daily-action-save:hover {
+    background: #e6ad20;
+    border-color: #e6ad20;
+}
+
+.daily-action-save:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* SUBMIT INSPECTION BUTTON */
+
+.daily-action-submit {
+    background: #32b65a;
+    border: 1px solid #32b65a;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.daily-action-submit:hover:not(:disabled) {
+    background: #279749;
+    border-color: #279749;
+}
+
+.daily-action-submit:disabled {
+    background: #34404f;
+    border-color: #475569;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.daily-submit-notice {
+    margin-top: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* ========================================
+   KEYBOARD ACCESSIBILITY
+   ======================================== */
+
+.daily-action-back:focus-visible,
+.daily-action-save:focus-visible,
+.daily-action-submit:focus-visible {
+    outline: 2px solid #ffc229;
+    outline-offset: 3px;
+}
+
+
+/* ========================================
+   RESPONSIVE INSPECTION ACTIONS
+   ======================================== */
+
+@media (max-width: 576px) {
+
+    .daily-action-summary {
+        gap: 8px;
+    }
+
+    .daily-action-summary-card {
+        min-height: 95px;
+        padding: 10px;
+    }
+
+    .daily-action-summary-card span {
+        font-size: 11px;
+    }
+
+    .daily-action-summary-card strong {
+        font-size: 20px;
+    }
+
+    .daily-inspection-actions {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .daily-action-notice {
+        padding: 14px;
+    }
+
+}
+
+
+/* ========================================
+   INSPECTION DASHBOARD ACTIONS
+   ======================================== */
+
+.inspection-action-continue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 95px;
+    min-height: 36px;
+    padding: 8px 14px;
+    background: #ffc229;
+    border: 1px solid #ffc229;
+    border-radius: 5px;
+    color: #0d1521;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.inspection-action-continue:hover {
+    background: #e6ad20;
+    border-color: #e6ad20;
+    color: #0d1521;
+}
+
+.inspection-action-continue:focus-visible {
+    outline: 2px solid #ffc229;
+    outline-offset: 3px;
+}
+
+
+/* DRAFT OWNED BY ANOTHER EMPLOYEE */
+
+.inspection-action-locked {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid #475569;
+    border-radius: 5px;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* DUPLICATE DRAFT WARNING */
+
+.inspection-action-conflict {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 12px;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid #ef4444;
+    border-radius: 5px;
+    color: #ef4444;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* MULTIPLE ACTION BUTTONS */
+
+.inspection-action-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+
+/* ========================================
+   FINAL INSPECTION SUBMISSION
+   ======================================== */
+
+.daily-submission-requirements {
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.daily-submission-requirements h3 {
+    color: #e5e7eb;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.daily-requirement {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.daily-requirement::before {
+    content: "\25CB";
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.daily-requirement.requirement-complete {
+    color: #32b65a;
+}
+
+.daily-requirement.requirement-complete::before {
+    content: "\2713";
+}
+
+.daily-requirement.requirement-incomplete {
+    color: #e6a323;
+}
+
+.daily-action-submit {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 7px;
+    background: #238636;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.daily-action-submit:not(:disabled):hover {
+    background: #2ea043;
+}
+
+.daily-action-submit:disabled {
+    background: #34404f;
+    color: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+.daily-submit-notice {
+    margin-top: 12px;
+    text-align: center;
+    color: #e6a323;
+    font-size: 13px;
+}
+
+.daily-submit-notice.submission-ready {
+    color: #32b65a;
+}
+
+
+/* ========================================
+   SUPERVISOR INSPECTION REVIEW
+   ======================================== */
+
+.inspection-review-dashboard {
+    color: #e5e7eb;
+}
+
+.review-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.review-page-heading h1 {
+    color: #f3f4f6;
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.review-page-heading p {
+    color: #94a3b8;
+    margin: 0;
+}
+
+
+/* SUMMARY CARDS */
+
+.review-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.review-summary-card {
+    background: #1c2532;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+    padding: 22px;
+}
+
+.review-summary-card span {
+    display: block;
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.review-summary-card strong {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+
+/* TEXT COLORS */
+
+.review-monitor-text {
+    color: #e6a323;
+}
+
+.review-danger-text {
+    color: #ef4444;
+}
+
+.review-success-text {
+    color: #32b65a;
+}
+
+
+/* REVIEW PANELS */
+
+.review-panel {
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.review-panel h2 {
+    color: #f3f4f6;
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.review-section-description {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+
+/* EQUIPMENT INFORMATION */
+
+.review-information-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.review-information-item {
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.review-information-item span {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.review-information-item strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+
+/* STATUS BADGES */
+
+.review-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.review-pending,
+.review-monitor {
+    background: rgba(230, 163, 35, 0.15);
+    color: #e6a323;
+}
+
+.review-normal {
+    background: rgba(50, 182, 90, 0.15);
+    color: #32b65a;
+}
+
+.review-attention {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.review-na {
+    background: #34404f;
+    color: #cbd5e1;
+}
+
+
+/* CRITICAL SAFETY WARNING */
+
+.review-critical-warning {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid #ef4444;
+    border-left: 5px solid #ef4444;
+    border-radius: 7px;
+    padding: 22px;
+    margin-bottom: 24px;
+}
+
+.review-critical-warning h3 {
+    color: #ef4444;
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+.review-critical-warning p {
+    color: #e5e7eb;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+
+/* REPORTED DEFECTS */
+
+.review-defect-card {
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-left-width: 4px;
+    border-radius: 7px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+.review-defect-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.review-defect-heading strong {
+    font-size: 15px;
+    color: #f3f4f6;
+}
+
+.review-defect-response {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+}
+
+.review-defect-card p {
+    color: #cbd5e1;
+    margin-bottom: 0;
+}
+
+.review-defect-monitor {
+    border-color: #e6a323;
+}
+
+.review-defect-attention {
+    border-color: #e6a323;
+}
+
+.review-defect-critical {
+    border-color: #ef4444;
+}
+
+.review-badge.review-defect-monitor,
+.review-badge.review-defect-attention {
+    background: rgba(230, 163, 35, 0.15);
+    color: #e6a323;
+}
+
+.review-badge.review-defect-critical {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+
+/* CHECKLIST TABLE */
+
+.review-table-wrapper {
+    overflow-x: auto;
+}
+
+.review-checklist-table {
+    width: 100%;
+    min-width: 750px;
+}
+
+.review-checklist-table th,
+.review-checklist-table td {
+    padding: 15px 12px;
+    vertical-align: top;
+}
+
+.review-checklist-table td:nth-child(2) {
+    min-width: 220px;
+}
+
+.review-checklist-table td:last-child {
+    min-width: 200px;
+}
+
+.review-preserved-notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* GENERAL NOTES */
+
+.review-original-notes,
+.review-empty-message {
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    padding: 18px;
+    color: #cbd5e1;
+}
+
+
+/* ELECTRONIC SIGNATURE */
+
+.review-signature-preview {
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 7px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.review-signature-preview strong {
+    display: block;
+    color: #ffc229;
+    font-family: Georgia, serif;
+    font-size: 38px;
+    font-style: italic;
+    margin-bottom: 12px;
+}
+
+.review-signature-preview span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+
+/* SUPERVISOR REVIEW NOTES */
+
+.review-notes-group {
+    margin-top: 24px;
+}
+
+.review-notes-group label {
+    display: block;
+    color: #e5e7eb;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.review-notes-input {
+    width: 100%;
+    min-height: 140px;
+    background: #161e29;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    color: #e5e7eb;
+    padding: 14px;
+    resize: vertical;
+}
+
+.review-notes-input:focus {
+    background: #161e29;
+    color: #e5e7eb;
+    border-color: #ffc229;
+    box-shadow: none;
+}
+
+.review-notes-input::placeholder {
+    color: #788391;
+}
+
+.review-notes-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+
+/* REVIEW DECISION NOTICE */
+
+.review-decision-notice {
+    background: rgba(230, 163, 35, 0.06);
+    border-left: 4px solid #e6a323;
+    border-radius: 5px;
+    padding: 18px;
+    margin: 24px 0;
+}
+
+.review-decision-notice strong {
+    display: block;
+    color: #e6a323;
+    margin-bottom: 10px;
+}
+
+.review-decision-notice p {
+    color: #cbd5e1;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+
+/* REVIEW ACTION BUTTONS */
+
+.review-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.review-approve-button,
+.review-reject-button {
+    border: none;
+    border-radius: 6px;
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.review-approve-button {
+    background: #238636;
+}
+
+.review-approve-button:not(:disabled):hover {
+    background: #2ea043;
+}
+
+.review-reject-button {
+    background: #b91c1c;
+}
+
+.review-reject-button:not(:disabled):hover {
+    background: #dc2626;
+}
+
+.review-approve-button:disabled,
+.review-reject-button:disabled {
+    background: #34404f;
+    color: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+.review-action-message {
+    text-align: center;
+    font-size: 13px;
+    color: #e6a323;
+    margin-top: 14px;
+}
+
+
+/* BACK BUTTON */
+
+.review-back-button {
+    display: inline-block;
+    padding: 12px 22px;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    color: #cbd5e1;
+    text-decoration: none;
+}
+
+.review-back-button:hover {
+    background: #34404f;
+    color: #ffffff;
+}
+
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 992px) {
+
+    .review-information-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .review-summary-grid,
+    .review-information-grid,
+    .review-action-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .review-page-heading,
+    .review-defect-heading,
+    .review-notes-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .review-panel {
+        padding: 16px;
+    }
+
+}

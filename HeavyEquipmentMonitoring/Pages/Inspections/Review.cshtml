@@ -1,0 +1,545 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Inspections.ReviewModel
+
+@{
+    ViewData["Title"] = "Supervisor Inspection Review";
+}
+
+<div class="equipment-dashboard inspection-review-dashboard">
+
+    <!-- PAGE HEADER -->
+
+    <div class="review-page-heading">
+
+        <div>
+            <h1>Supervisor Inspection Review</h1>
+
+            <p>
+                Inspection #@Model.InspectionRecord.InspectionID
+            </p>
+        </div>
+
+        <span class="review-badge review-pending">
+            Pending Review
+        </span>
+
+    </div>
+
+
+    <!-- ERROR MESSAGE -->
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+    }
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="review-summary-grid">
+
+        <div class="review-summary-card">
+            <span>Monitor Responses</span>
+
+            <strong class="review-monitor-text">
+                @Model.MonitorCount
+            </strong>
+        </div>
+
+        <div class="review-summary-card">
+            <span>Attention Responses</span>
+
+            <strong class="review-danger-text">
+                @Model.AttentionCount
+            </strong>
+        </div>
+
+        <div class="review-summary-card">
+            <span>Critical Defects</span>
+
+            <strong class="@(Model.CriticalDefectCount > 0 ? "review-danger-text" : "review-success-text")">
+                @Model.CriticalDefectCount
+            </strong>
+        </div>
+
+    </div>
+
+
+    <!-- CRITICAL SAFETY WARNING -->
+
+    @if (!Model.CanApprove)
+    {
+        <div class="review-critical-warning" role="alert">
+
+            <h3>Critical Safety Defect</h3>
+
+            <p>
+                This inspection contains a critical safety defect. Do not operate unsafe equipment.
+            </p>
+
+            <p>
+                Approval is unavailable until corrective action and verification have been completed.
+            </p>
+
+        </div>
+    }
+
+
+    <!-- EQUIPMENT INFORMATION -->
+
+    <div class="dashboard-panel review-panel">
+
+        <h2>Equipment Information</h2>
+
+        <div class="review-information-grid">
+
+            <div class="review-information-item">
+                <span>Equipment Number</span>
+                <strong>@Model.EquipmentNumber</strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Equipment Type</span>
+                <strong>@Model.EquipmentType</strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Equipment Model</span>
+                <strong>@Model.EquipmentModel</strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Project</span>
+                <strong>@Model.ProjectName</strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Inspector</span>
+                <strong>@Model.InspectorName</strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Inspection Date</span>
+
+                <strong>
+                    @Model.InspectionRecord.InspectionDate.ToString("MM/dd/yyyy")
+                </strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Previous Engine Hours</span>
+
+                <strong>
+                    @(Model.InspectionRecord.PreviousEngineHours?.ToString("N4") ?? "Unavailable")
+                </strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Submitted Hour Meter</span>
+
+                <strong>
+                    @(Model.InspectionRecord.EngineHoursAtInspection?.ToString("N4") ?? "Unavailable")
+                </strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Hour Adjustment</span>
+
+                <strong class="review-success-text">
+                    @(Model.InspectionRecord.EngineHourAdjustment?.ToString("N4") ?? "Unavailable")
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORTED EQUIPMENT DEFECTS -->
+
+    <div class="dashboard-panel review-panel">
+
+        <h2>Reported Equipment Defects</h2>
+
+        @{
+            var reportedDefects = Model.Checklist
+                .Where(d => d.Status == "Monitor" || d.Status == "Attention")
+                .OrderByDescending(d => d.Severity == "Critical")
+                .ThenByDescending(d => d.Status == "Attention")
+                .ToList();
+        }
+
+        @if (reportedDefects.Count == 0)
+        {
+            <div class="review-empty-message">
+                No equipment defects were reported.
+            </div>
+        }
+        else
+        {
+            @foreach (var defect in reportedDefects)
+            {
+                string defectClass = defect.Severity == "Critical" ? "review-defect-critical" : defect.Status == "Attention" ? "review-defect-attention" : "review-defect-monitor";
+
+                <div class="review-defect-card @defectClass">
+
+                    <div class="review-defect-heading">
+
+                        <strong>
+                            @defect.CheckListItem
+                        </strong>
+
+                        <span class="review-badge @defectClass">
+                            @defect.Severity
+                        </span>
+
+                    </div>
+
+                    <div class="review-defect-response">
+                        Response: @defect.Status
+                    </div>
+
+                    <p class="review-preserved-notes">
+                        @(defect.Notes ?? "No description provided.")
+                    </p>
+
+                </div>
+            }
+        }
+
+    </div>
+
+
+    <!-- ORIGINAL INSPECTION CHECKLIST -->
+
+    <div class="dashboard-panel review-panel">
+
+        <h2>Original Inspection Checklist</h2>
+
+        <p class="review-section-description">
+            Original inspection responses are read-only.
+        </p>
+
+        <div class="review-table-wrapper">
+
+            <table class="equipment-table review-checklist-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Inspection Question</th>
+                        <th>Response</th>
+                        <th>Severity</th>
+                        <th>Condition Description</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @for (int i = 0; i < Model.Checklist.Count; i++)
+                    {
+                        var question = Model.Checklist[i];
+
+                        string responseClass = question.Status switch
+                        {
+                            "Normal" => "review-normal",
+                            "Monitor" => "review-monitor",
+                            "Attention" => "review-attention",
+                            "N/A" => "review-na",
+                            _ => "review-na"
+                        };
+
+                        <tr>
+
+                            <td>@(i + 1)</td>
+
+                            <td>@question.CheckListItem</td>
+
+                            <td>
+                                <span class="review-badge @responseClass">
+                                    @question.Status
+                                </span>
+                            </td>
+
+                            <td>@question.Severity</td>
+
+                            <td class="review-preserved-notes">
+                                @(question.Notes ?? "—")
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ORIGINAL GENERAL NOTES -->
+
+    <div class="dashboard-panel review-panel">
+
+        <h2>Operator General Notes</h2>
+
+        <div class="review-original-notes review-preserved-notes">
+            @(string.IsNullOrWhiteSpace(Model.InspectionRecord.Notes) ? "No additional notes were provided." : Model.InspectionRecord.Notes)
+        </div>
+
+    </div>
+
+
+    <!-- OPERATOR ELECTRONIC SIGNATURE -->
+
+    <div class="dashboard-panel review-panel">
+
+        <h2>Operator Electronic Signature</h2>
+
+        <p class="review-section-description">
+            Original signature information cannot be modified.
+        </p>
+
+        <div class="review-signature-preview">
+
+            <strong>
+                @(Model.InspectionRecord.SignatureInitials ?? "—")
+            </strong>
+
+            <span>Employee Signature Initials</span>
+
+        </div>
+
+        <div class="review-information-grid">
+
+            <div class="review-information-item">
+                <span>Signed By</span>
+                <strong>@Model.InspectorName</strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Employee User ID</span>
+                <strong>@Model.InspectionRecord.UserID</strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Signed At (UTC)</span>
+
+                <strong>
+                    @(Model.InspectionRecord.SignedAt?.ToString("MM/dd/yyyy HH:mm:ss") ?? "Unavailable")
+                </strong>
+            </div>
+
+            <div class="review-information-item">
+                <span>Certification Status</span>
+
+                <strong class="@(Model.InspectionRecord.SignatureConfirmed ? "review-success-text" : "review-danger-text")">
+                    @(Model.InspectionRecord.SignatureConfirmed ? "Confirmed" : "Not Confirmed")
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUPERVISOR REVIEW FORM -->
+
+    <div class="dashboard-panel review-panel">
+
+        <h2>Supervisor Review Decision</h2>
+
+        <div class="review-information-item">
+            <span>Reviewing Supervisor</span>
+            <strong>@Model.ReviewerName</strong>
+        </div>
+
+        <form method="post" asp-page="./Review" asp-page-handler="Review" asp-route-id="@Model.InspectionRecord.InspectionID" id="supervisorReviewForm">
+
+            <input type="hidden" asp-for="Input.InspectionID" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger">
+            </div>
+
+            <div class="review-notes-group">
+
+                <label for="supervisorReviewNotes">
+                    Supervisor Review Notes
+                    <span class="review-danger-text">*</span>
+                </label>
+
+                <textarea asp-for="Input.ReviewNotes"
+                          id="supervisorReviewNotes"
+                          class="form-control review-notes-input"
+                          rows="6"
+                          maxlength="2000"
+                          required
+                          placeholder="Describe your evaluation of the reported equipment conditions...">
+                </textarea>
+
+                <div class="review-notes-footer">
+
+                    <span>
+                        Review notes are required for both decisions.
+                    </span>
+
+                    <span id="reviewNotesCount">
+                        0 / 2000
+                    </span>
+
+                </div>
+
+                <span asp-validation-for="Input.ReviewNotes"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- REVIEW NOTICE -->
+
+            <div class="review-decision-notice">
+
+                <strong>Permanent Review Decision</strong>
+
+                <p>
+                    Your decision, review notes, authenticated user ID and review timestamp will be recorded.
+                </p>
+
+                <p>
+                    The original inspection responses, signature and equipment hour readings will remain unchanged.
+                </p>
+
+            </div>
+
+
+            <!-- REVIEW ACTIONS -->
+
+            <div class="review-action-grid">
+
+                <button type="submit" name="Input.Decision" value="Approved" id="approveInspectionButton" class="review-approve-button" disabled>
+                    Approve Inspection
+                </button>
+
+                <button type="submit" name="Input.Decision" value="Rejected" id="rejectInspectionButton" class="review-reject-button" disabled>
+                    Reject Inspection
+                </button>
+
+            </div>
+
+            <div id="reviewActionMessage" class="review-action-message" aria-live="polite">
+                Enter supervisor review notes to continue.
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- BACK BUTTON -->
+
+    <a asp-page="./Index" class="review-back-button">
+        Back to Inspections
+    </a>
+
+</div>
+
+@section Scripts
+{
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("supervisorReviewForm");
+
+            const reviewNotes = document.getElementById("supervisorReviewNotes");
+
+            const reviewNotesCount = document.getElementById("reviewNotesCount");
+
+            const approveButton = document.getElementById("approveInspectionButton");
+
+            const rejectButton = document.getElementById("rejectInspectionButton");
+
+            const actionMessage = document.getElementById("reviewActionMessage");
+
+            const canApprove = @(Model.CanApprove ? "true" : "false");
+
+
+            // VALIDATE REVIEW NOTES
+
+            function updateReviewActions() {
+
+                const validNotes = reviewNotes.value.trim().length > 0 && reviewNotes.value.length <= 2000;
+
+                reviewNotesCount.textContent = reviewNotes.value.length + " / 2000";
+
+                approveButton.disabled = !validNotes || !canApprove;
+
+                rejectButton.disabled = !validNotes;
+
+                if (!validNotes) {
+
+                    actionMessage.textContent ="Enter supervisor review notes to continue.";
+                }
+                else if (!canApprove) {
+
+                    actionMessage.textContent = "Approval unavailable due to a critical safety defect.";
+                }
+                else {
+
+                    actionMessage.textContent = "Review notes completed. Select a review decision.";
+                }
+
+                return validNotes;
+            }
+
+            // UPDATE WHEN NOTES CHANGE
+
+            reviewNotes.addEventListener("input", updateReviewActions);
+
+            // CONFIRM REVIEW DECISION
+
+            form.addEventListener("submit", function (event) {
+
+                if (!updateReviewActions()) {
+
+                    event.preventDefault();
+                    return;
+                }
+
+                const decision = event.submitter?.value;
+
+                if (decision !== "Approved" && decision !== "Rejected") {
+
+                    event.preventDefault();
+                    return;
+                }
+
+                if (decision === "Approved" && !canApprove) {
+
+                    event.preventDefault();
+                    return;
+                }
+
+                const message = decision === "Approved" ? "Approve this inspection? It will be marked as Passed." : "Reject this inspection? Reinspection will be required.";
+
+                if (!window.confirm(message + "\n\nThis review decision is permanent.")) {
+
+                    event.preventDefault();
+                }
+
+            });
+
+
+            // INITIALIZE REVIEW FORM
+
+            updateReviewActions();
+
+        });
+
+    </script>
+}

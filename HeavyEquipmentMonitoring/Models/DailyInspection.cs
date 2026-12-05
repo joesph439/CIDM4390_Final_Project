@@ -13,7 +13,7 @@ public class DailyInspection
     public string UserID {get; set;} = string.Empty;
 
     [Required]
-    [MaxLength(150)]
+    [MaxLength(500)]
     public string CheckListItem {get; set;} = string.Empty;
 
     [Required]

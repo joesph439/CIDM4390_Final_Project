@@ -13,6 +13,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddRazorPages();
+builder.Services.AddSingleton<InspectionChecklistService>();
 builder.Services.AddSingleton<SimulationClock>();
 builder.Services.AddScoped<EngineHourService>();
 builder.Services.AddScoped<EngineControlService>();
@@ -32,9 +33,7 @@ using (var scope = app.Services.CreateScope())
 
     var settings = await context.SimulationSettings.SingleAsync(s => s.SimulationSettingsID == 1);
 
-    DateTime startingTimeUtc = settings.SimulationTimeUtc.HasValue
-            ? DateTime.SpecifyKind(settings.SimulationTimeUtc.Value, DateTimeKind.Utc)
-            : DateTime.UtcNow;
+    DateTime startingTimeUtc = settings.SimulationTimeUtc.HasValue ? DateTime.SpecifyKind(settings.SimulationTimeUtc.Value, DateTimeKind.Utc) : DateTime.UtcNow;
 
     simulationClock.Initialize(startingTimeUtc, settings.SimulationSpeed);
 

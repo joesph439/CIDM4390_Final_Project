@@ -1,0 +1,138 @@
+
+@page
+@model HeavyEquipmentMonitoring.Pages.Inspections.CreateModel
+
+@{
+    ViewData["Title"] = "New Inspection";
+}
+
+<div class="equipment-dashboard">
+
+    <div class="inspection-page-header">
+
+        <div>
+
+            <h1>New Inspection</h1>
+
+            <p>Start a daily equipment inspection.</p>
+
+        </div>
+
+        <a asp-page="./Index"
+           class="btn-cancel">
+
+            Back to Inspections
+
+        </a>
+
+    </div>
+
+
+    <div class="dashboard-panel">
+
+        <h2>Inspection Information</h2>
+
+        <p>
+
+            Inspector: @Model.InspectorName
+
+        </p>
+
+        <p>
+
+            Operational Date:
+
+            @Model.CurrentInspectionDate.ToString("MMMM dd, yyyy")
+
+        </p>
+
+
+        <form method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger">
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label asp-for="Input.EquipmentID">
+
+                    Select Equipment
+
+                </label>
+
+                <select asp-for="Input.EquipmentID"
+                        class="form-select">
+
+                    <option value="0">
+
+                        Select Equipment
+
+                    </option>
+
+                    @foreach (var equipment in Model.EquipmentList)
+                    {
+                        <option value="@equipment.EquipmentID">
+
+                            #@equipment.EquipmentNumber -
+                            @equipment.EquipmentType -
+                            @equipment.EquipmentModel
+
+                        </option>
+                    }
+
+                </select>
+
+                <span asp-validation-for="Input.EquipmentID"
+                      class="text-danger">
+
+                </span>
+
+            </div>
+
+
+            <hr />
+
+
+            <h2>Inspection Checklist</h2>
+
+            <p>
+
+                The following checklist items will be
+                created when you start the inspection.
+
+            </p>
+
+
+            <ol>
+
+                @foreach (var item in Model.ChecklistItems)
+                {
+                    <li>@item</li>
+                }
+
+            </ol>
+
+
+            <button type="submit"
+                    class="btn-gold">
+
+                Start Inspection
+
+            </button>
+
+
+            <a asp-page="./Index"
+               class="btn-cancel">
+
+                Cancel
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>

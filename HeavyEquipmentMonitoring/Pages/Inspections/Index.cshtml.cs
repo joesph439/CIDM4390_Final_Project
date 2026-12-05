@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Services;
+using System.Security.Claims;
 
 namespace HeavyEquipmentMonitoring.Pages.Inspections;
 
@@ -85,6 +86,9 @@ public class IndexModel : PageModel
         public bool HasValidInspection {get; set;}
         public bool HasCriticalDefect {get; set;}
         public bool HasDraftInspection {get; set;}
+        public int? DraftInspectionID {get; set;}
+        public bool CanContinueDraft {get; set;}
+        public bool HasMultipleDrafts {get; set;}
     }
     public async Task OnGetAsync()
     {
@@ -112,8 +116,8 @@ public class IndexModel : PageModel
     private async Task LoadInspectionDashboardAsync()
     {
         DateTime dayStart = CurrentInspectionDate;
-
         DateTime dayEnd = dayStart.AddDays(1);
+        string? currentUserID = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         // Retrieve Active Equipment
 
@@ -181,7 +185,8 @@ public class IndexModel : PageModel
                     inspection.CompletedAt,
                     inspection.EngineHoursAtInspection,
                     inspection.HasCriticalDefect,
-                    InspectorName = inspector == null ? null: inspector.UserName ?? inspector.Email
+                    InspectorName = inspector == null ? null: inspector.UserName ?? inspector.Email,
+                    UserID = inspection.UserID,
                 }
             )
             .ToListAsync();
@@ -210,8 +215,18 @@ public class IndexModel : PageModel
                     .OrderByDescending(inspection => inspection.CompletedAt)
                     .ThenByDescending(inspection => inspection.InspectionID)
                     .FirstOrDefault();
+            
+            // IDENTIFY EXISTING DRAFT INSPECTIONS
 
-            bool hasDraftInspection = dailyInspections.Any(inspection => inspection.Status == "Draft");
+            var draftInspections = dailyInspections.Where(i => i.Status == "Draft").ToList();
+
+            bool hasDraftInspection = draftInspections.Count > 0;
+
+            bool hasMultipleDrafts = draftInspections.Count > 1;
+
+            var draftInspection = draftInspections.Count == 1 ? draftInspections[0] : null;
+
+            bool canContinueDraft = draftInspection != null && currentUserID != null && draftInspection.UserID == currentUserID;
 
             bool hasCriticalDefect = latestInspection?.HasCriticalDefect  == true;
 
@@ -235,7 +250,6 @@ public class IndexModel : PageModel
             {
                 inspectionStatus = "Draft";
             }
-
 
             dashboardRecords.Add(new InspectionDashboardRow
                 {
@@ -273,7 +287,13 @@ public class IndexModel : PageModel
 
                     HasCriticalDefect = hasCriticalDefect,
 
-                    HasDraftInspection = hasDraftInspection
+                    HasDraftInspection = hasDraftInspection,
+
+                    DraftInspectionID = draftInspection?.InspectionID,
+
+                    CanContinueDraft = canContinueDraft,
+
+                    HasMultipleDrafts = hasMultipleDrafts,
                 });
         }
 
@@ -382,15 +402,11 @@ public class IndexModel : PageModel
 
         TotalPages = (int)Math.Ceiling(MatchingEquipment / (double)PageSize);
 
-
         PageNumber = Math.Clamp(PageNumber, 1, Math.Max(1, TotalPages));
-
 
         InspectionList = sortedRecords.Skip((PageNumber - 1) * PageSize).Take(PageSize).ToList();
 
-
         FirstDisplayedRecord = MatchingEquipment == 0 ? 0 : (PageNumber - 1) * PageSize + 1;
-
 
         LastDisplayedRecord = Math.Min(PageNumber * PageSize, MatchingEquipment);
     }

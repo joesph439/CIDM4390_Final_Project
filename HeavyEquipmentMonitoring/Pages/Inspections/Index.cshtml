@@ -26,13 +26,23 @@
                 History
             </button>
 
-            <button type="button" class="btn-gold" disabled title="Inspection creation will be available soon">
+            <a asp-page="./Create" class="btn-gold">
                 + New Inspection
-            </button>
-
+            </a>
         </div>
-
     </div>
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="alert">
+            @successMessage
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+    }
 
     <div class="inspection-summary-grid">
 
@@ -502,30 +512,52 @@
 
                             </td>
 
-
-                            <!-- Inspection Actions -->
-
                             <td>
 
-                                @if (item.InspectionID.HasValue)
+                                @if (item.HasValidInspection && item.InspectionID.HasValue)
                                 {
-                                    <button type="button" class="inspection-action-button" disabled>
+                                    <button type="button" class="btn-details" disabled>
                                         Details
                                     </button>
                                 }
+                                else if (item.HasMultipleDrafts)
+                                {
+                                    <span class="inspection-action-conflict">
+                                        Draft Conflict
+                                    </span>
+                                }
+                                else if (item.CanContinueDraft && item.DraftInspectionID.HasValue)
+                                {
+                                    <a asp-page="./DailyInspection" asp-route-id="@item.DraftInspectionID" class="inspection-action-continue">
+                                        Continue
+                                    </a>
+                                }
                                 else if (item.HasDraftInspection)
                                 {
-                                    <button type="button" class="inspection-action-button" disabled>
-                                        Continue
-                                    </button>
+                                    <span class="inspection-action-locked">
+                                        Draft In Progress
+                                    </span>
+                                }
+                                else if (item.InspectionID.HasValue)
+                                {
+                                    <div class="inspection-action-group">
+
+                                        <button type="button" class="btn-details" disabled>
+                                            Details
+                                        </button>
+
+                                        <a asp-page="./Create" asp-route-equipmentID="@item.EquipmentID" class="btn-gold">
+                                            Reinspect
+                                        </a>
+
+                                    </div>
                                 }
                                 else
                                 {
-                                    <button type="button" class="inspection-action-button inspection-action-gold" disabled>
+                                    <a asp-page="./Create" asp-route-equipmentID="@item.EquipmentID" class="btn-gold">
                                         Inspect
-                                    </button>
+                                    </a>
                                 }
-
                             </td>
 
                         </tr>
