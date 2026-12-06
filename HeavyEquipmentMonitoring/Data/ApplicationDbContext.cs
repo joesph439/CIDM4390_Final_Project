@@ -19,6 +19,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Alert> Alert {get; set;}
     public DbSet<AlertRecipient> AlertRecipient {get; set;}
     public DbSet<SimulationSettings> SimulationSettings {get; set;}
+    public DbSet<RentalEquipment> RentalEquipment {get; set;}
+    public DbSet<SmallRental> SmallRental {get; set;}
+    public DbSet<SmallRentalAssignment> SmallRentalAssignment {get; set;}
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -182,5 +185,76 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Inspection>().HasIndex(i => i.ReviewedByUserID);
 
         modelBuilder.Entity<Inspection>().HasIndex(i => new{i.ReviewStatus, i.InspectionDate});
+
+        // RENTAL EQUIPMENT CONFIGURATION
+
+        modelBuilder.Entity<RentalEquipment>(entity =>
+        {
+            entity.HasKey(r => r.RentalEquipmentID);
+
+            entity.HasOne<Equipment>().WithMany().HasForeignKey(r => r.EquipmentID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.CreatedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.ReturnedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(r => r.EquipmentID).IsUnique().HasFilter("\"EndDate\" IS NULL");
+
+            entity.HasIndex(r => r.StartDate);
+
+            entity.HasIndex(r => r.EndDate);
+
+            entity.Property(r => r.RentalRate).HasPrecision(18, 2);
+        });
+
+        // SMALL RENTAL CONFIGURATION
+
+        modelBuilder.Entity<SmallRental>(entity =>
+        {
+            entity.HasKey(r => r.SmallRentalID);
+
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.CreatedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(r => r.ReturnedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(r => r.RentalNumber).IsUnique().HasFilter("\"EndDate\" IS NULL");
+
+            entity.HasIndex(r => r.StartDate);
+
+            entity.HasIndex(r => r.EndDate);
+
+            entity.Property(r => r.RentalRate).HasPrecision(18, 2);
+        });
+
+        // SMALL RENTAL ASSIGNMENT CONFIGURATION
+
+        modelBuilder.Entity<SmallRentalAssignment>(entity =>
+        {
+            entity.HasKey(a => a.SmallRentalAssignmentID);
+
+            entity.HasOne<SmallRental>().WithMany().HasForeignKey(a => a.SmallRentalID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<Project>().WithMany().HasForeignKey(a => a.ProjectID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(a => a.AssignedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(a => a.RemovedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(a => a.SmallRentalID).IsUnique().HasFilter("\"RemovedDate\" IS NULL");
+
+            entity.HasIndex(a => a.ProjectID);
+
+            entity.HasIndex(a => new {a.SmallRentalID, a.AssignedDate}); 
+        });
+
+        // EQUIPMENT OWNERSHIP CONFIGURATION
+
+        modelBuilder.Entity<Equipment>().Property(e => e.OwnershipType).HasDefaultValue("Owned");
+
+        modelBuilder.Entity<Equipment>().Property(e => e.IsReturnedRental).HasDefaultValue(false);
+
+        modelBuilder.Entity<Equipment>().HasIndex(e => e.OwnershipType);
+
+        modelBuilder.Entity<Equipment>().HasIndex(e => e.IsReturnedRental);
     }
 }

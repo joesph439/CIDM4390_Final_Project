@@ -1,0 +1,481 @@
+
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Rentals.EditHeavyModel
+
+@{
+    ViewData["Title"] = "Edit Heavy Rental";
+
+    var rental = Model.RentalRecord;
+    var equipment = Model.EquipmentRecord;
+}
+
+<div class="equipment-dashboard rental-create-dashboard rental-edit-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="rental-details-header">
+
+            <div>
+
+                <div class="rental-record-number">
+                    Edit Heavy Rental — Record #@rental.RentalEquipmentID
+                </div>
+
+                <div class="rental-details-title">
+
+                    <h1>
+                        @equipment.EquipmentNumber — @equipment.EquipmentType
+                    </h1>
+
+                    <span class="rental-detail-status rental-detail-active">
+                        @Model.RentalStatus
+                    </span>
+
+                </div>
+
+                <p>@equipment.EquipmentModel</p>
+
+            </div>
+
+            <div class="rental-header-actions">
+
+                <a asp-page="./HeavyDetails" asp-route-id="@rental.RentalEquipmentID" class="btn-cancel">
+                    Back to Details
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- ASSIGNMENT WARNING -->
+
+        @if (Model.HasAssignmentConflict)
+        {
+            <div class="rental-details-warning">
+                Multiple active project assignments detected. Please review the equipment assignments.
+            </div>
+        }
+
+        <!-- EDIT RENTAL FORM -->
+
+        <form method="post" asp-route-id="@rental.RentalEquipmentID" class="equipment-form rental-create-form">
+
+            <div asp-validation-summary="All" class="text-danger">
+            </div>
+
+            <!-- EQUIPMENT INFORMATION -->
+
+            <section class="dashboard-panel rental-form-panel">
+
+                <div class="panel-header">
+
+                    <h2>Equipment Information</h2>
+
+                    <span class="rental-locked-label">
+                        Read-only
+                    </span>
+
+                </div>
+
+                <div class="rental-form-content">
+
+                    <div class="rental-form-grid">
+
+                        <div class="rental-form-field">
+
+                            <label>Equipment Number</label>
+
+                            <input type="text" value="@equipment.EquipmentNumber" class="form-control rental-readonly" readonly />
+
+                        </div>
+
+                        <div class="rental-form-field">
+
+                            <label>Equipment Type</label>
+
+                            <input type="text" value="@equipment.EquipmentType" class="form-control rental-readonly" readonly />
+
+                        </div>
+
+                        <div class="rental-form-field">
+
+                            <label>Equipment Model</label>
+
+                            <input type="text" value="@equipment.EquipmentModel" class="form-control rental-readonly" readonly />
+
+                        </div>
+
+                        <div class="rental-form-field">
+
+                            <label>Ownership Type</label>
+
+                            <input type="text" value="@equipment.OwnershipType" class="form-control rental-readonly" readonly />
+
+                        </div>
+
+                    </div>
+
+                    <div class="rental-form-notice">
+                        Equipment identification is protected from rental editing.
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- RENTAL INFORMATION -->
+
+            <section class="dashboard-panel rental-form-panel">
+
+                <div class="panel-header">
+                    <h2>Rental Information</h2>
+                </div>
+
+                <div class="rental-form-content">
+
+                    <div class="rental-form-grid">
+
+                        <!-- RENTAL COMPANY -->
+
+                        <div class="rental-form-field">
+
+                            <label asp-for="Input.RentalCompany">
+                                Rental Company
+                                <span class="rental-required">*</span>
+
+                            </label>
+
+                            <input asp-for="Input.RentalCompany" class="form-control" maxlength="150" required />
+
+                            <span asp-validation-for="Input.RentalCompany" class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- AGREEMENT NUMBER -->
+
+                        <div class="rental-form-field">
+
+                            <label asp-for="Input.RentalAgreementNumber">
+                            </label>
+
+                            <input asp-for="Input.RentalAgreementNumber" class="form-control" maxlength="100" placeholder="Enter agreement number" />
+
+                            <span asp-validation-for="Input.RentalAgreementNumber" class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- RENTAL RATE -->
+
+                        <div class="rental-form-field">
+
+                            <label asp-for="Input.RentalRate">
+                            </label>
+
+                            <input asp-for="Input.RentalRate" asp-format="{0:F2}" type="number" min="0" max="9999999999999999.99" step="0.01" class="form-control" placeholder="0.00" />
+
+                            <span asp-validation-for="Input.RentalRate" class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- RATE TYPE -->
+
+                        <div class="rental-form-field">
+
+                            <label asp-for="Input.RateType">
+                            </label>
+
+                            <select asp-for="Input.RateType" class="form-select">
+
+                                <option value="">
+                                    Select rate type
+                                </option>
+
+                                @foreach (var rateType in Model.RateTypes)
+                                {
+                                    <option value="@rateType">
+                                        @rateType
+                                    </option>
+                                }
+
+                            </select>
+
+                            <span asp-validation-for="Input.RateType" class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- START DATE -->
+
+                        <div class="rental-form-field">
+
+                            <label>Start Date and Time</label>
+
+                            <input type="text" value="@Model.FormatDateTime(rental.StartDate)" class="form-control rental-readonly" readonly />
+
+                            <small class="rental-field-help">
+                                Original rental commencement.
+                            </small>
+
+                        </div>
+
+                        <!-- END DATE -->
+
+                        <div class="rental-form-field">
+
+                            <label>End Date and Time</label>
+
+                            <input type="text" value="Not returned" class="form-control rental-readonly" readonly />
+
+                            <small class="rental-field-help">
+                                Recorded when the rental is returned.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ENGINE HOURS -->
+
+            <section class="dashboard-panel rental-details-panel">
+
+                <div class="panel-header">
+
+                    <h2>Engine Hours</h2>
+
+                    <span class="rental-locked-label">
+                        Read-only
+                    </span>
+
+                </div>
+
+                <div class="rental-engine-hours-grid">
+
+                    <div class="rental-engine-hour-card">
+
+                        <span>Starting Engine Hours</span>
+
+                        <strong>
+                            @Model.FormatEngineHours(rental.StartingEngineHours)
+                        </strong>
+
+                        <small>At rental commencement</small>
+
+                    </div>
+
+                    <div class="rental-engine-hour-card">
+
+                        <span>Current Engine Hours</span>
+
+                        <strong class="rental-hours-current">
+                            @Model.FormatEngineHours(equipment.TotalEngineHours)
+                        </strong>
+
+                        <small>Latest recorded engine hours</small>
+
+                    </div>
+
+                    <div class="rental-engine-hour-card">
+
+                        <span>Rental Hours Used</span>
+
+                        <strong class="rental-hours-used">
+                            @Model.FormatEngineHours(Model.RentalHoursUsed)
+                        </strong>
+
+                        <small>Accumulated during rental</small>
+                    </div>
+
+                </div>
+
+                @if (!Model.RentalHoursUsed.HasValue)
+                {
+                    <div class="rental-details-content">
+
+                        <div class="rental-details-warning">
+                            Invalid engine-hour information detected. Rental hours used cannot be calculated.
+                        </div>
+
+                    </div>
+                }
+
+            </section>
+
+            <!-- CURRENT OPERATIONAL STATUS -->
+
+            <section class="dashboard-panel rental-form-panel">
+
+                <div class="panel-header">
+
+                    <h2>Current Operational Status</h2>
+
+                    <span class="rental-locked-label">
+                        Read-only
+                    </span>
+
+                </div>
+
+                <div class="rental-form-content">
+
+                    <div class="rental-edit-operational-grid">
+
+                        <!-- ENGINE STATUS -->
+
+                        <div class="rental-edit-operational-card">
+
+                            <span>Engine Status</span>
+
+                            <strong class="rental-engine-status rental-engine-@(equipment.EngineStatus.ToLowerInvariant())">
+                                @equipment.EngineStatus
+                            </strong>
+
+                        </div>
+
+                        <!-- CURRENT PROJECT -->
+
+                        <div class="rental-edit-operational-card">
+
+                            <span>Current Project</span>
+
+                            <strong>
+                                @Model.CurrentProjectName
+                            </strong>
+
+                        </div>
+
+                        <!-- CURRENT CREW -->
+
+                        <div class="rental-edit-operational-card">
+
+                            <span>Current Crew</span>
+
+                            @if (Model.CurrentCrewType == "—")
+                            {
+                                <strong>—</strong>
+                            }
+                            else
+                            {
+                                <strong class="rental-crew-badge rental-crew-@(Model.CurrentCrewType.ToLowerInvariant())">
+                                    @Model.CurrentCrewType
+                                </strong>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    <div class="rental-form-notice">
+                        Project and crew assignments must be managed through the project assignment functionality.
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- RENTAL NOTES -->
+
+            <section class="dashboard-panel rental-form-panel">
+
+                <div class="panel-header">
+                    <h2>Rental Notes</h2>
+                </div>
+
+                <div class="rental-form-content">
+
+                    <div class="rental-form-field">
+
+                        <label asp-for="Input.Notes">
+                        </label>
+
+                        <textarea asp-for="Input.Notes" class="form-control rental-notes" maxlength="2000" rows="5" placeholder="Enter rental notes...">
+                        </textarea>
+
+                        <small class="rental-field-help">
+                            Optional — maximum 2,000 characters.
+                        </small>
+
+                        <span asp-validation-for="Input.Notes" class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SAVE AND CANCEL -->
+
+            <div class="rental-create-actions">
+
+                <a asp-page="./HeavyDetails" asp-route-id="@rental.RentalEquipmentID"
+                   class="btn-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-gold">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+        <!-- RETURN RENTAL SECTION -->
+
+        <section class="dashboard-panel rental-return-panel">
+
+            <div class="panel-header">
+                <h2>Return Rental</h2>
+            </div>
+
+            <div class="rental-return-content">
+
+                <p>
+                    Return this equipment to the rental company and preserve its permanent rental history.
+                </p>
+
+                <h3>Return Requirements</h3>
+
+                <ul class="rental-return-requirements">
+
+                    <li>Equipment engine must be off.</li>
+
+                    <li>No active operator sessions.</li>
+
+                    <li>Equipment must be removed from its project.</li>
+
+                    <li>Final engine hours must be recorded.</li>
+
+                </ul>
+
+                <div class="rental-return-notice">
+                    Return functionality will be available once the Return Rental module is implemented.
+                </div>
+
+                <div class="rental-return-actions">
+
+                    <button type="button" class="btn-return-rental" disabled>
+                        Return Rental
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

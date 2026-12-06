@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Services;
 using System.Security.Claims;
+using HeavyEquipmentMonitoring.Models;
 
 namespace HeavyEquipmentMonitoring.Pages.Inspections;
 
@@ -24,6 +25,7 @@ public class IndexModel : PageModel
     public int SafetyDefects {get; set;}
     public int DraftInspections {get; set;}
     public double CompliancePercentage {get; set;}
+    public int PendingReviewInspections {get; set;}
 
     // SEARCH AND FILTERS
 
@@ -89,6 +91,11 @@ public class IndexModel : PageModel
         public int? DraftInspectionID {get; set;}
         public bool CanContinueDraft {get; set;}
         public bool HasMultipleDrafts {get; set;}
+        public bool HasPendingReview {get; set;}
+        public bool CanReviewInspection {get; set;}
+        public int? PendingReviewInspectionID {get; set;}
+        public bool CanViewDetails {get; set;}
+        
     }
     public async Task OnGetAsync()
     {
@@ -118,6 +125,14 @@ public class IndexModel : PageModel
         DateTime dayStart = CurrentInspectionDate;
         DateTime dayEnd = dayStart.AddDays(1);
         string? currentUserID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        bool isSupervisor = User.IsInRole("Supervisor");
+        bool isAdmin = User.IsInRole("Admin");
+        var supervisorProjectIDs = new HashSet<int>();
+
+        if (isSupervisor && currentUserID != null)
+        {
+            supervisorProjectIDs = (await _context.ProjectUser.AsNoTracking().Where(p => p.UserID == currentUserID).Select(p => p.ProjectID).ToListAsync()).ToHashSet();
+        }
 
         // Retrieve Active Equipment
 
@@ -187,6 +202,9 @@ public class IndexModel : PageModel
                     inspection.HasCriticalDefect,
                     InspectorName = inspector == null ? null: inspector.UserName ?? inspector.Email,
                     UserID = inspection.UserID,
+                    inspection.ProjEquipID,
+                    inspection.ReviewStatus,
+                    
                 }
             )
             .ToListAsync();
@@ -211,10 +229,27 @@ public class IndexModel : PageModel
             // Most Recent Submitted Inspection
 
             var latestInspection = dailyInspections
-                    .Where(inspection => inspection.CompletedAt.HasValue&& (inspection.Status == "Passed"|| inspection.Status == "Failed"))
+                    .Where(inspection => inspection.CompletedAt.HasValue&& (inspection.Status == "Passed"|| inspection.Status == "Failed" || inspection.Status == "Pending Review"))
                     .OrderByDescending(inspection => inspection.CompletedAt)
                     .ThenByDescending(inspection => inspection.InspectionID)
                     .FirstOrDefault();
+            var pendingReviewInspection = dailyInspections
+                    .Where(inspection =>inspection.Status == "Pending Review" && inspection.Status == "Pending" && inspection.CompletedAt != null)
+                    .OrderByDescending(inspection => inspection.CompletedAt)
+                    .ThenByDescending(inspection => inspection.InspectionID)
+                    .FirstOrDefault();
+
+            bool hasPendingReview = pendingReviewInspection != null;
+            bool canReviewInspection = false;
+
+            if (isSupervisor && currentUserID != null && pendingReviewInspection != null && pendingReviewInspection.UserID != currentUserID &&  pendingReviewInspection.ProjEquipID.HasValue)
+                {
+                    int? inspectionProjectID = await _context.ProjectEquipment.AsNoTracking().Where(p => p.ProjEquipID == pendingReviewInspection.ProjEquipID.Value && p.EquipmentID == pendingReviewInspection.EquipmentID)
+                        .Select(p => (int?)p.ProjectID)
+                        .FirstOrDefaultAsync();
+
+                    canReviewInspection = inspectionProjectID.HasValue && supervisorProjectIDs.Contains( inspectionProjectID.Value);
+                }
             
             // IDENTIFY EXISTING DRAFT INSPECTIONS
 
@@ -228,15 +263,20 @@ public class IndexModel : PageModel
 
             bool canContinueDraft = draftInspection != null && currentUserID != null && draftInspection.UserID == currentUserID;
 
-            bool hasCriticalDefect = latestInspection?.HasCriticalDefect  == true;
+            bool hasCriticalDefect = latestInspection?.HasCriticalDefect == true || pendingReviewInspection?.HasCriticalDefect == true;
 
-            bool hasValidInspection = latestInspection != null && latestInspection.Status == "Passed" && !hasCriticalDefect;
+            bool hasValidInspection = latestInspection != null && latestInspection.Status == "Passed" && !hasCriticalDefect && !hasPendingReview;
 
-            string inspectionStatus = "Not Inspected";
+            string inspectionStatus;
+            
 
             if (hasCriticalDefect)
             {
                 inspectionStatus = "Safety Defect";
+            }
+            else if (hasPendingReview)
+            {
+                inspectionStatus = "Pending Review";
             }
             else if (hasValidInspection)
             {
@@ -249,6 +289,37 @@ public class IndexModel : PageModel
             else if (hasDraftInspection)
             {
                 inspectionStatus = "Draft";
+            }
+            else
+            {
+                inspectionStatus = "Not Inspected";
+            }
+
+            // DETERMINE WHETHER THE USER CAN VIEW INSPECTION DETAILS
+
+            bool canViewDetails = false;
+
+            if (latestInspection != null && latestInspection.CompletedAt.HasValue && !string.IsNullOrWhiteSpace(currentUserID))
+            {
+                // ADMIN OR ORIGINAL INSPECTOR
+
+                if (isAdmin || latestInspection.UserID == currentUserID)
+                {
+                    canViewDetails = true;
+                }
+
+                // SUPERVISOR ASSIGNED TO THE INSPECTION'S PROJECT
+
+                else if (isSupervisor && latestInspection.ProjEquipID.HasValue)
+                {
+                    int? detailsProjectID = await _context.ProjectEquipment.AsNoTracking().Where(p =>
+                        p.ProjEquipID == latestInspection.ProjEquipID.Value &&
+                        p.EquipmentID == equipment.EquipmentID)
+                    .Select(p => (int?)p.ProjectID)
+                    .FirstOrDefaultAsync();
+
+                    canViewDetails = detailsProjectID.HasValue && supervisorProjectIDs.Contains(detailsProjectID.Value);
+                }
             }
 
             dashboardRecords.Add(new InspectionDashboardRow
@@ -285,6 +356,8 @@ public class IndexModel : PageModel
 
                     HasValidInspection = hasValidInspection,
 
+                    CanViewDetails = canViewDetails,
+
                     HasCriticalDefect = hasCriticalDefect,
 
                     HasDraftInspection = hasDraftInspection,
@@ -294,6 +367,13 @@ public class IndexModel : PageModel
                     CanContinueDraft = canContinueDraft,
 
                     HasMultipleDrafts = hasMultipleDrafts,
+
+                    HasPendingReview = hasPendingReview,
+
+                    CanReviewInspection = canReviewInspection,
+
+                    PendingReviewInspectionID = pendingReviewInspection?.InspectionID,
+                    
                 });
         }
 
@@ -313,6 +393,8 @@ public class IndexModel : PageModel
         DraftInspections = dashboardRecords.Count(record => record.InspectionStatus == "Draft");
 
         CompliancePercentage = TotalEquipment == 0 ? 0 : Math.Round((double)InspectedToday / TotalEquipment * 100, 1);
+
+        PendingReviewInspections = dashboardRecords.Count(r => r.HasPendingReview);
 
         // Apply Search Filters
 
@@ -372,8 +454,18 @@ public class IndexModel : PageModel
                 filteredRecords = filteredRecords.Where(record => string.Equals(record.InspectionStatus, StatusFilter, StringComparison.OrdinalIgnoreCase));
             }
         }
-
-
+        
+        if (!string.IsNullOrWhiteSpace(StatusFilter))
+        {
+            if (StatusFilter == "Pending Review")
+            {
+                filteredRecords = filteredRecords.Where(r => r.HasPendingReview).ToList();
+            }
+            else
+            {
+                filteredRecords = filteredRecords.Where(r => r.InspectionStatus == StatusFilter).ToList();
+            }
+        }
         // Validate Page Size
 
         if (PageSize != 25 && PageSize != 50 && PageSize != 100)

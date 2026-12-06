@@ -157,6 +157,11 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.Property<bool>("IsOutOfService")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsReturnedRental")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false);
+
                     b.Property<bool>("IsSold")
                         .HasColumnType("INTEGER");
 
@@ -172,6 +177,13 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.Property<DateTime?>("OutOfServiceDate")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("OwnershipType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("Owned");
+
                     b.Property<DateTime?>("SoldDate")
                         .HasColumnType("TEXT");
 
@@ -179,6 +191,10 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                         .HasColumnType("REAL");
 
                     b.HasKey("EquipmentID");
+
+                    b.HasIndex("IsReturnedRental");
+
+                    b.HasIndex("OwnershipType");
 
                     b.ToTable("Equipment");
                 });
@@ -527,6 +543,86 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.ToTable("ProjectUser");
                 });
 
+            modelBuilder.Entity("HeavyEquipmentMonitoring.Models.RentalEquipment", b =>
+                {
+                    b.Property<int>("RentalEquipmentID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EquipmentID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RateType")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RentalAgreementNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RentalCompany")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("RentalRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReturnCondition")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReturnNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReturnedByUserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("ReturningEngineHours")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("StartingEngineHours")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("RentalEquipmentID");
+
+                    b.HasIndex("CreatedByUserID");
+
+                    b.HasIndex("EndDate");
+
+                    b.HasIndex("EquipmentID")
+                        .IsUnique()
+                        .HasFilter("\"EndDate\" IS NULL");
+
+                    b.HasIndex("ReturnedByUserID");
+
+                    b.HasIndex("StartDate");
+
+                    b.ToTable("RentalEquipment");
+                });
+
             modelBuilder.Entity("HeavyEquipmentMonitoring.Models.SimulationSettings", b =>
                 {
                     b.Property<int>("SimulationSettingsID")
@@ -624,6 +720,143 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                             WorkTuesday = true,
                             WorkWednesday = true
                         });
+                });
+
+            modelBuilder.Entity("HeavyEquipmentMonitoring.Models.SmallRental", b =>
+                {
+                    b.Property<int>("SmallRentalID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EquipmentModel")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EquipmentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RateType")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RentalAgreementNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RentalCompany")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RentalNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("RentalRate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReturnCondition")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReturnNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReturnedByUserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("SmallRentalID");
+
+                    b.HasIndex("CreatedByUserID");
+
+                    b.HasIndex("EndDate");
+
+                    b.HasIndex("RentalNumber")
+                        .IsUnique()
+                        .HasFilter("\"EndDate\" IS NULL");
+
+                    b.HasIndex("ReturnedByUserID");
+
+                    b.HasIndex("StartDate");
+
+                    b.ToTable("SmallRental");
+                });
+
+            modelBuilder.Entity("HeavyEquipmentMonitoring.Models.SmallRentalAssignment", b =>
+                {
+                    b.Property<int>("SmallRentalAssignmentID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AssignedByUserID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("AssignedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CrewType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProjectID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RemovedByUserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("RemovedDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SmallRentalID")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("SmallRentalAssignmentID");
+
+                    b.HasIndex("AssignedByUserID");
+
+                    b.HasIndex("ProjectID");
+
+                    b.HasIndex("RemovedByUserID");
+
+                    b.HasIndex("SmallRentalID")
+                        .IsUnique()
+                        .HasFilter("\"RemovedDate\" IS NULL");
+
+                    b.HasIndex("SmallRentalID", "AssignedDate");
+
+                    b.ToTable("SmallRentalAssignment");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -992,6 +1225,66 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                         .WithMany()
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HeavyEquipmentMonitoring.Models.RentalEquipment", b =>
+                {
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.Equipment", null)
+                        .WithMany()
+                        .HasForeignKey("EquipmentID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReturnedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("HeavyEquipmentMonitoring.Models.SmallRental", b =>
+                {
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReturnedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("HeavyEquipmentMonitoring.Models.SmallRentalAssignment", b =>
+                {
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("RemovedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.SmallRental", null)
+                        .WithMany()
+                        .HasForeignKey("SmallRentalID")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

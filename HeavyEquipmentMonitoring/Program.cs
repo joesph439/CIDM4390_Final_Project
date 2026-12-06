@@ -11,7 +11,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<ApplicationDbContext>();
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>{options.SignIn.RequireConfirmedAccount = true;}).AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddRazorPages();
 builder.Services.AddSingleton<InspectionChecklistService>();
 builder.Services.AddSingleton<SimulationClock>();
@@ -19,9 +19,24 @@ builder.Services.AddScoped<EngineHourService>();
 builder.Services.AddScoped<EngineControlService>();
 builder.Services.AddScoped<MaintenanceStatusService>();
 builder.Services.AddScoped<MaintenanceExpenseService>();
+builder.Services.AddScoped<RentalStatusService>();
 builder.Services.AddHostedService<EngineSimulationService>();
 
 var app = builder.Build();
+
+// Initialize Identity roles
+
+using (var scope = app.Services.CreateScope())
+{
+    await RoleSeeder.SeedRolesAsync(scope.ServiceProvider);
+
+    if (app.Environment.IsDevelopment())
+    {
+        await RoleSeeder.SeedAdminAsync(scope.ServiceProvider, app.Configuration["AdminSetup:Email"]);
+    }
+}
+
+// Initialize the shared simulation clock
 
 // Initialize the shared simulation clock
 
@@ -56,6 +71,8 @@ else
 app.UseHttpsRedirection();
 
 app.UseRouting();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

@@ -1,0 +1,340 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Projects.RemoveSmallRentalModel
+
+@{
+    ViewData["Title"] = "Remove Small Rental";
+
+    var rental = Model.RentalRecord;
+
+    var assignment = Model.AssignmentRecord;
+}
+
+<div class="equipment-dashboard rental-details-dashboard rental-edit-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="rental-details-header">
+
+            <div>
+
+                <div class="rental-record-number">
+                    Assignment Record #@assignment.SmallRentalAssignmentID
+                </div>
+
+                <div class="rental-details-title">
+                    <h1>Remove Small Rental</h1>
+                </div>
+
+                <p>
+                    @rental.RentalNumber — @rental.EquipmentType
+                </p>
+
+            </div>
+
+            <div class="rental-header-actions">
+
+                <a asp-page="./Details" asp-route-id="@Model.ProjectID" class="btn-cancel">
+                    Back to Project
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- REMOVAL WARNING -->
+
+        @if (!Model.CanRemove)
+        {
+            <div class="rental-details-warning">
+
+                @Model.RemovalBlockedReason
+
+            </div>
+        }
+
+        <!-- RENTAL INFORMATION -->
+
+        <div class="rental-details-information-grid">
+
+            <section class="dashboard-panel rental-details-panel">
+
+                <div class="panel-header">
+
+                    <h2>Rental Information</h2>
+
+                </div>
+
+                <div class="rental-details-fields">
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Number</span>
+
+                        <strong>@rental.RentalNumber</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Equipment Type</span>
+
+                        <strong>@rental.EquipmentType</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Equipment Model</span>
+
+                        <strong>
+                            @(rental.EquipmentModel ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Serial Number</span>
+
+                        <strong>
+                            @(rental.SerialNumber ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Company</span>
+
+                        <strong>@rental.RentalCompany</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Status</span>
+
+                        <strong>
+
+                            @(rental.EndDate.HasValue ? "Returned" : "Active")
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CURRENT ASSIGNMENT -->
+
+            <section class="dashboard-panel rental-details-panel">
+
+                <div class="panel-header">
+
+                    <h2>Current Project Assignment</h2>
+
+                </div>
+
+                <div class="rental-details-fields">
+
+                    <div class="rental-detail-field">
+
+                        <span>Project</span>
+
+                        <strong>@Model.ProjectName</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Project Status</span>
+
+                        <strong>@Model.ProjectStatus</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Crew</span>
+
+                        <strong class="rental-crew-badge rental-crew-@(assignment.CrewType.ToLowerInvariant())">
+
+                            @assignment.CrewType
+
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Assigned Date</span>
+
+                        <strong>
+
+                            @Model.FormatDateTime(assignment.AssignedDate)
+
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Assigned By</span>
+
+                        <strong>@Model.AssignedByName</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Assignment Status</span>
+
+                        <strong>
+
+                            @(assignment.RemovedDate.HasValue ? "Removed" : "Active")
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- REMOVAL CONFIRMATION -->
+
+        <section class="dashboard-panel rental-return-panel">
+
+            <div class="panel-header">
+
+                <h2>Confirm Removal</h2>
+
+            </div>
+
+            <div class="rental-return-content">
+
+                <p>
+
+                    You are about to remove this small rental from its current project.
+
+                </p>
+
+                <h3>What happens after removal?</h3>
+
+                <ul class="rental-return-requirements">
+
+                    <li>
+                        The rental becomes unassigned.
+                    </li>
+
+                    <li>
+                        The rental agreement remains active.
+                    </li>
+
+                    <li>
+                        Previous assignment history is preserved.
+                    </li>
+
+                    <li>
+                        The removal date and employee are recorded.
+                    </li>
+
+                    <li>
+                        The rental becomes available for reassignment.
+                    </li>
+
+                </ul>
+
+                <div class="rental-return-notice">
+
+                    Removing equipment from a project does not return it to the rental company.
+
+                </div>
+
+                <form method="post" asp-route-id="@assignment.SmallRentalAssignmentID">
+
+                    <div asp-validation-summary="All" class="text-danger">
+                    </div>
+
+                    @if (Model.CanRemove)
+                    {
+                        <div class="small-removal-confirmation">
+
+                            <input asp-for="ConfirmRemoval" id="confirmRemoval" class="form-check-input" />
+
+                            <label for="confirmRemoval">
+                                I confirm that this small rental should be removed from the project.
+                            </label>
+
+                        </div>
+
+                        <span asp-validation-for="ConfirmRemoval" class="text-danger">
+                        </span>
+                    }
+
+                    <div class="rental-return-actions">
+
+                        <a asp-page="./Details" asp-route-id="@Model.ProjectID" class="btn-cancel">
+                            Cancel
+                        </a>
+
+                        @if (Model.CanRemove)
+                        {
+                            <button type="submit" id="removeRentalButton" class="btn-return-rental" disabled="@(!Model.ConfirmRemoval)">
+                                Remove Small Rental
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button"  class="btn-return-rental" disabled>
+                                Remove Small Rental
+
+                            </button>
+                        }
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded",
+            function () {
+
+                const confirmation = document.getElementById("confirmRemoval");
+
+                const removeButton = document.getElementById("removeRentalButton");
+
+                if (!confirmation || !removeButton) {
+                    return;
+                }
+
+                function updateRemoveButton() {
+
+                    removeButton.disabled = !confirmation.checked;
+                }
+
+                confirmation.addEventListener("change", updateRemoveButton);
+
+                updateRemoveButton();
+            });
+
+    </script>
+}

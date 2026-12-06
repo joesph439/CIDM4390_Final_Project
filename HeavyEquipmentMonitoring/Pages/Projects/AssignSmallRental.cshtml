@@ -1,0 +1,465 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Projects.AssignSmallRentalModel
+
+@{
+    ViewData["Title"] = "Assign Small Rental";
+}
+
+<div class="equipment-dashboard rental-create-dashboard small-assignment-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="rental-page-header">
+
+            <div>
+                <h1>Assign Small Rental</h1>
+
+                <p>
+                    Assign rental equipment to a project.
+                </p>
+            </div>
+
+            <a asp-page="./Details" asp-route-id="@Model.ProjectID" class="btn-cancel">
+                Back to Project
+            </a>
+
+        </div>
+
+        <!-- ASSIGNMENT FORM -->
+
+        <form method="post" asp-route-id="@Model.ProjectID" class="equipment-form rental-create-form">
+
+            <div asp-validation-summary="All" class="text-danger">
+            </div>
+
+            <!-- PROJECT INFORMATION -->
+
+            <section class="dashboard-panel rental-form-panel">
+
+                <div class="panel-header">
+
+                    <h2>Project Information</h2>
+
+                    <span class="rental-locked-label">
+                        Read-only
+                    </span>
+
+                </div>
+
+                <div class="rental-form-content">
+
+                    <div class="rental-form-grid">
+
+                        <div class="rental-form-field">
+
+                            <label for="projectName">
+                                Project Name
+                            </label>
+
+                            <input id="projectName" type="text" value="@Model.ProjectName" class="form-control rental-readonly" readonly />
+                        </div>
+
+                        <div class="rental-form-field">
+
+                            <label for="projectStatus">
+                                Project Status
+                            </label>
+
+                            <input id="projectStatus" type="text" value="Active" class="form-control rental-readonly" readonly />
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SMALL RENTAL SELECTION -->
+
+            <section class="dashboard-panel rental-form-panel">
+
+                <div class="panel-header">
+                    <h2>Small Rental Selection</h2>
+                </div>
+
+                <div class="rental-form-content">
+
+                    <div class="small-assignment-available">
+
+                        <span>
+                            Available Small Rentals
+                        </span>
+
+                        <strong>
+                            @Model.AvailableRentals.Count
+                        </strong>
+
+                    </div>
+
+                    @if (Model.AvailableRentals.Any())
+                    {
+                        <div class="rental-form-field">
+
+                            <label asp-for="Input.SmallRentalID">
+
+                                Small Rental
+
+                                <span class="rental-required">*</span>
+
+                            </label>
+
+                            <select asp-for="Input.SmallRentalID" id="smallRentalSelect" class="form-select" required>
+
+                                <option value="">
+                                    Select small rental
+                                </option>
+
+                                @foreach (var rental in Model.AvailableRentals)
+                                {
+                                    <option value="@rental.SmallRentalID"
+                                            data-number="@rental.RentalNumber"
+                                            data-type="@rental.EquipmentType"
+                                            data-model="@(rental.EquipmentModel ?? "Not specified")"
+                                            data-company="@rental.RentalCompany"
+                                            data-serial="@(rental.SerialNumber ?? "Not specified")">
+
+                                        @rental.RentalNumber — @rental.EquipmentType —  @rental.RentalCompany
+                                    </option>
+                                }
+
+                            </select>
+
+                            <span asp-validation-for="Input.SmallRentalID" class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- SELECTED RENTAL PREVIEW -->
+
+                        <div id="selectedRentalPreview" class="small-assignment-preview" hidden>
+
+                            <div class="small-assignment-preview-header">
+                                Selected Rental Information
+                            </div>
+
+                            <div class="small-assignment-detail">
+
+                                <span>Rental Number</span>
+
+                                <strong id="previewRentalNumber">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="small-assignment-detail">
+
+                                <span>Equipment Type</span>
+
+                                <strong id="previewEquipmentType">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="small-assignment-detail">
+
+                                <span>Equipment Model</span>
+
+                                <strong id="previewEquipmentModel">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="small-assignment-detail">
+
+                                <span>Serial Number</span>
+
+                                <strong id="previewSerialNumber">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="small-assignment-detail">
+
+                                <span>Rental Company</span>
+
+                                <strong id="previewRentalCompany">
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <div class="small-assignment-detail">
+
+                                <span>Assignment Status</span>
+
+                                <strong class="small-assignment-unassigned">
+                                    Unassigned
+                                </strong>
+
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="small-assignment-empty">
+
+                            <h3>No Available Small Rentals</h3>
+
+                            <p>
+                                All active small rentals are currently assigned, or no active small rentals exist.
+                            </p>
+
+                            <a asp-page="/Rentals/Index" class="btn-cancel">
+                                View Rental Inventory
+                            </a>
+
+                        </div>
+                    }
+
+                    <div class="rental-form-notice">
+                        Only active and unassigned small rentals are available for assignment.
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CREW ASSIGNMENT -->
+
+            <section class="dashboard-panel rental-form-panel">
+
+                <div class="panel-header">
+                    <h2>Crew Assignment</h2>
+                </div>
+
+                <div class="rental-form-content">
+
+                    <p class="small-assignment-help">
+                        Select the crew responsible for this rental equipment.
+                    </p>
+
+                    <div class="small-assignment-crew-grid" role="group" aria-label="Crew selection">
+
+                        @foreach (var crew in Model.CrewTypes)
+                        {
+                            <label class="small-assignment-crew-option">
+
+                                <input asp-for="Input.CrewType" type="radio" value="@crew" id="crew-@crew" required />
+
+                                <span class="small-assignment-crew-box small-assignment-crew-@(crew.ToLowerInvariant())">
+                                    @crew
+                                </span>
+
+                            </label>
+                        }
+
+                    </div>
+
+                    <span asp-validation-for="Input.CrewType" class="text-danger">
+                    </span>
+
+                    <div class="small-assignment-selected-crew">
+                        Selected Crew:
+
+                        <strong id="selectedCrewText">
+                            Not selected
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ASSIGNMENT SUMMARY -->
+
+            <section class="dashboard-panel rental-form-panel">
+
+                <div class="panel-header">
+
+                    <h2>Assignment Summary</h2>
+
+                </div>
+
+                <div class="rental-form-content">
+
+                    <div class="small-assignment-preview">
+
+                        <div class="small-assignment-detail">
+
+                            <span>Project</span>
+
+                            <strong>
+                                @Model.ProjectName
+                            </strong>
+
+                        </div>
+
+                        <div class="small-assignment-detail">
+
+                            <span>Rental Number</span>
+
+                            <strong id="summaryRentalNumber">
+                                Not selected
+                            </strong>
+
+                        </div>
+
+                        <div class="small-assignment-detail">
+
+                            <span>Assigned Crew</span>
+
+                            <strong id="summaryCrew">
+                                Not selected
+                            </strong>
+
+                        </div>
+
+                        <div class="small-assignment-detail">
+
+                            <span>Assignment Date</span>
+
+                            <strong>
+                                Automatic — Simulation Clock
+                            </strong>
+
+                        </div>
+
+                        <div class="small-assignment-detail">
+
+                            <span>Assigned By</span>
+
+                            <strong>
+                                @(User.Identity?.Name ?? "Current user")
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="rental-form-notice">
+                        The assignment timestamp and responsible employee will be automatically recorded when the assignment is saved.
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PAGE ACTIONS -->
+
+            <div class="rental-create-actions">
+
+                <a asp-page="./Details" asp-route-id="@Model.ProjectID" class="btn-cancel">
+                    Cancel
+                </a>
+
+                @if (Model.AvailableRentals.Any())
+                {
+                    <button type="submit" class="btn-gold">
+                        Assign Small Rental
+                    </button>
+                }
+                else
+                {
+                    <button type="submit" class="btn-gold" disabled>
+                        Assign Small Rental
+                    </button>
+                }
+
+            </div>
+        </form>
+    </main>
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const rentalSelect = document.getElementById("smallRentalSelect");
+
+            const rentalPreview = document.getElementById("selectedRentalPreview");
+
+            const crewInputs = document.querySelectorAll( 'input[name="Input.CrewType"]');
+
+            // UPDATE SELECTED RENTAL INFORMATION
+
+            function updateRentalPreview() {
+
+                if (!rentalSelect || !rentalPreview) {
+                    return;
+                }
+
+                const selectedOption = rentalSelect.options[rentalSelect.selectedIndex];
+
+                if (!selectedOption || !selectedOption.value) {
+
+                    rentalPreview.hidden = true;
+
+                    document.getElementById("summaryRentalNumber").textContent = "Not selected";
+
+                    return;
+                }
+
+                rentalPreview.hidden = false;
+
+                document.getElementById("previewRentalNumber").textContent = selectedOption.dataset.number || "—";
+
+                document.getElementById("previewEquipmentType").textContent = selectedOption.dataset.type || "—";
+
+                document.getElementById("previewEquipmentModel").textContent = selectedOption.dataset.model || "—";
+
+                document.getElementById("previewSerialNumber").textContent = selectedOption.dataset.serial || "—";
+
+                document.getElementById("previewRentalCompany").textContent = selectedOption.dataset.company || "—";
+
+                document.getElementById("summaryRentalNumber").textContent = selectedOption.dataset.number || "—";
+            }
+
+            // UPDATE SELECTED CREW
+
+            function updateCrewPreview() {
+
+                const selectedCrew = document.querySelector('input[name="Input.CrewType"]:checked');
+
+                const crewName = selectedCrew ? selectedCrew.value : "Not selected";
+
+                document.getElementById("selectedCrewText").textContent = crewName;
+
+                document.getElementById("summaryCrew").textContent = crewName;
+            }
+
+            // RENTAL SELECTION EVENT
+
+            if (rentalSelect) {
+
+                rentalSelect.addEventListener("change", updateRentalPreview);
+            }
+
+            // CREW SELECTION EVENTS
+
+            crewInputs.forEach(function (input) {
+
+                input.addEventListener("change", updateCrewPreview);
+            });
+
+            // RESTORE PREVIEWS AFTER VALIDATION ERRORS
+
+            updateRentalPreview();
+
+            updateCrewPreview();
+        });
+
+    </script>
+}

@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace HeavyEquipmentMonitoring.Models;
 
 public class Equipment
@@ -21,4 +23,11 @@ public class Equipment
     public bool IsManualOverride {get; set;} = false;
     public DateTime? ManualOverrideAt {get; set;}
     public DateTime? NextEngineTransitionAt {get; set;}
+
+    // EQUIPMENT OWNERSHIP
+
+    [Required]
+    [MaxLength(20)]
+    public string OwnershipType {get; set;} = "Owned";
+    public bool IsReturnedRental {get; set;} = false;
 }

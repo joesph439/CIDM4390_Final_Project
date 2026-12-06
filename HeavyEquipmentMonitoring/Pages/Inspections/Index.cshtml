@@ -118,9 +118,19 @@
             </div>
 
             <div class="summary-value inspection-purple">
-
                 @Model.DraftInspections
+            </div>
 
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Pending Review
+            </div>
+
+            <div class="summary-value inspection-orange">
+                @Model.PendingReviewInspections
             </div>
 
         </div>
@@ -284,6 +294,10 @@
                             Safety Defect
                         </option>
 
+                        <option value="Pending Review">
+                            Pending Review
+                        </option>
+
                     </select>
 
                 </div>
@@ -379,6 +393,7 @@
                                 "Draft" => "inspection-status-draft",
                                 "Failed" => "inspection-status-failed",
                                 "Safety Defect" => "inspection-status-critical",
+                                "Pending Review" => "inspection-status-pending-review",
                                 _ => "inspection-status-missing"
                             };
 
@@ -514,11 +529,46 @@
 
                             <td>
 
-                                @if (item.HasValidInspection && item.InspectionID.HasValue)
+                                @if (item.HasPendingReview)
                                 {
-                                    <button type="button" class="btn-details" disabled>
-                                        Details
-                                    </button>
+                                    <div class="inspection-action-group">
+
+                                    @if (item.CanReviewInspection && item.PendingReviewInspectionID.HasValue)
+                                    {
+                                        <a asp-page="./Review" asp-route-id="@item.PendingReviewInspectionID" class="inspection-action-review">
+                                            Review
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="inspection-action-awaiting" disabled title="Awaiting supervisor review">
+                                            Awaiting Review
+                                        </button>
+                                    }
+
+                                    @if (item.CanViewDetails && item.InspectionID.HasValue)
+                                    {
+                                        <a asp-page="./Details" asp-route-id="@item.InspectionID" class="btn-details">
+                                            Details
+                                        </a>
+                                    }
+
+                                    </div>
+                                }
+                                else if (item.HasValidInspection && item.InspectionID.HasValue)
+                                {
+                                    @if (item.CanViewDetails)
+                                    {
+                                        <a asp-page="./Details" asp-route-id="@item.InspectionID" class="btn-details">
+                                            Details
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn-details" disabled title="You do not have permission to view this inspection">
+                                            Details
+                                        </button>
+                                    }
                                 }
                                 else if (item.HasMultipleDrafts)
                                 {
@@ -542,13 +592,22 @@
                                 {
                                     <div class="inspection-action-group">
 
-                                        <button type="button" class="btn-details" disabled>
+                                    @if (item.CanViewDetails)
+                                    {
+                                        <a asp-page="./Details" asp-route-id="@item.InspectionID" class="btn-details">
+                                            Details
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn-details" disabled title="You do not have permission to view this inspection">
                                             Details
                                         </button>
+                                    }
 
-                                        <a asp-page="./Create" asp-route-equipmentID="@item.EquipmentID" class="btn-gold">
-                                            Reinspect
-                                        </a>
+                                    <a asp-page="./Create" asp-route-equipmentID="@item.EquipmentID" class="btn-gold">
+                                        Reinspect
+                                    </a>
 
                                     </div>
                                 }
@@ -559,10 +618,8 @@
                                     </a>
                                 }
                             </td>
-
                         </tr>
                     }
-
 
                     @if (Model.InspectionList.Count == 0)
                     {
