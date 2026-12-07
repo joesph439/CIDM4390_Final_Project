@@ -1,16 +1,16 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HeavyEquipmentMonitoring.Pages.Projects;
 
+[Authorize]
 public class IndexModel : PageModel
 {
     private readonly ApplicationDbContext _context;
-
     public IndexModel(ApplicationDbContext context)
     {
         _context = context;
@@ -35,7 +35,8 @@ public class IndexModel : PageModel
     public int CompletedProjects {get; set;}
     public int AssignedEquipment {get; set;}
     public int MatchingProjects {get; set;}
-
+    public int CurrentProjects => UpcomingProjects + ActiveProjects;
+    public bool CanManageProjects => User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Office Staff");
     public async Task OnGetAsync()
     {
         // Retrieve all projects
@@ -52,9 +53,11 @@ public class IndexModel : PageModel
 
         CompletedProjects = await query.CountAsync(p => p.ProjectStatus == "Completed");
 
+        query = query.Where(p => p.ProjectStatus == "Upcoming" || p.ProjectStatus == "Active");
+
         // Retrieve current equipment assignments
 
-        var activeAssignments = _context.ProjectEquipment.AsNoTracking().Where(pe => pe.RemovedDate == null);
+        var activeAssignments = _context.ProjectEquipment.AsNoTracking().Where(pe => pe.RemovedDate == null && _context.Project.Any(p => p.ProjectID == pe.ProjectID && p.ProjectStatus == "Active"));
 
         AssignedEquipment = await activeAssignments.Select(pe => pe.EquipmentID).Distinct().CountAsync();
 
@@ -68,18 +71,20 @@ public class IndexModel : PageModel
         }
 
         // Filter by project status
+        // Only allow current project status filters.
 
-        if (!string.IsNullOrWhiteSpace(StatusFilter) && StatusFilter != "All")
+        if (StatusFilter == "Upcoming" || StatusFilter == "Active")
         {
-            query = query.Where(p => p.ProjectStatus == StatusFilter);
+            query = query.Where( p => p.ProjectStatus == StatusFilter);
+        }
+        else
+        {
+            StatusFilter = "All";
         }
 
         // Retrieve matching projects
 
-        ProjectList = await query
-            .OrderByDescending(p => p.StartDate)
-            .ThenBy(p => p.ProjectName)
-            .ToListAsync();
+        ProjectList = await query.OrderByDescending(p => p.StartDate).ThenBy(p => p.ProjectName).ToListAsync();
 
         MatchingProjects = ProjectList.Count;
 

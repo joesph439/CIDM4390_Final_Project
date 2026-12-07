@@ -3,12 +3,15 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace HeavyEquipmentMonitoring.Pages.Projects;
 
+[Authorize]
 public class DetailsModel : PageModel
 {
     private readonly ApplicationDbContext _context;
+    private static readonly TimeZoneInfo CentralTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central Standard Time");
     
     // Most Used Equipment Chart
     public List<string> TopEquipmentLabels {get; set;} = new();
@@ -25,6 +28,11 @@ public class DetailsModel : PageModel
 
     public Project Project {get; set;} = new();
     public List<ProjectEquipmentRow> EquipmentList {get; set;} = new();
+
+    // Small Rental Equipment
+    public List<SmallRentalRow> SmallRentalList {get; set;} = new();
+    public int AssignedSmallRentals{get; set;}
+    public bool CanManageSmallRentals {get; private set;}
 
     // Project summary counts
 
@@ -48,6 +56,21 @@ public class DetailsModel : PageModel
         public string EngineStatus {get; set;} = string.Empty;
         public DateTime AssignedDate {get; set;}
     }
+    // Small Rental Equipment table structure
+
+    public class SmallRentalRow
+    {
+    public int SmallRentalAssignmentID { get; set; }
+    public int SmallRentalID {get; set;}
+    public string RentalNumber {get; set;} = string.Empty;
+    public string EquipmentType {get; set;} = string.Empty;
+    public string? EquipmentModel {get; set;}
+    public string? SerialNumber {get; set;}
+    public string RentalCompany {get; set;} = string.Empty;
+    public string CrewType {get; set;} = string.Empty;
+    public DateTime AssignedDate {get; set;}
+    public DateTime RentalStartDate {get; set;}
+    }
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
@@ -60,10 +83,20 @@ public class DetailsModel : PageModel
             return NotFound();
         }
 
+        // Completed projects use the historical dashboard.
+
+        if (project.ProjectStatus == "Completed")
+        {
+            return RedirectToPage("./ArchiveDetails", new { id = project.ProjectID });
+        }
+
         Project = project;
 
+        // Small Rental management permissions
+
+        CanManageSmallRentals = Project.ProjectStatus == "Active"&& (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Office Staff"));
+
         // Retrieve equipment currently assigned
-        // to the selected project
 
         EquipmentList = await
             (from pe in _context.ProjectEquipment.AsNoTracking()
@@ -76,6 +109,7 @@ public class DetailsModel : PageModel
                    && pe.RemovedDate == null
                    && !e.IsSold
                    && !e.IsOutOfService
+                   && !e.IsReturnedRental
 
              orderby pe.CrewType, e.EquipmentNumber
 
@@ -109,11 +143,56 @@ public class DetailsModel : PageModel
         MaintenanceEquipment = EquipmentList.Count(e => e.EngineStatus == "Maintenance");
         OffEquipment = EquipmentList.Count(e => e.EngineStatus == "Off");
 
+        await LoadSmallRentalsAsync(Project.ProjectID);
         await LoadEquipmentAnalyticsAsync(Project.ProjectID);
         await LoadCrewAnalyticsAsync(Project.ProjectID);
 
         return Page();
     }
+
+
+    private async Task LoadSmallRentalsAsync(int projectID)
+    {
+        SmallRentalList = await
+        (
+            from assignment in _context.SmallRentalAssignment.AsNoTracking()
+
+            join rental in _context.SmallRental.AsNoTracking()
+
+                on assignment.SmallRentalID equals rental.SmallRentalID
+
+            where assignment.ProjectID == projectID && assignment.RemovedDate == null && rental.EndDate == null
+
+            orderby assignment.CrewType, rental.RentalNumber
+
+            select new SmallRentalRow
+            {
+                SmallRentalAssignmentID = assignment.SmallRentalAssignmentID,
+
+                SmallRentalID = rental.SmallRentalID,
+
+                RentalNumber = rental.RentalNumber,
+
+                EquipmentType = rental.EquipmentType,
+
+                EquipmentModel = rental.EquipmentModel,
+
+                SerialNumber = rental.SerialNumber,
+
+                RentalCompany = rental.RentalCompany,
+
+                CrewType = assignment.CrewType,
+
+                AssignedDate = assignment.AssignedDate,
+
+                RentalStartDate = rental.StartDate
+            }
+
+        ).ToListAsync();
+
+        AssignedSmallRentals = SmallRentalList.Count;
+    }
+
 
     private async Task LoadEquipmentAnalyticsAsync(int projectID)
     {
@@ -201,5 +280,23 @@ public class DetailsModel : PageModel
                 .Where(c => c.CrewType == crew)
                 .Sum(c => c.TotalEngineSeconds) / 3600.0)
             .ToList();
+    }
+
+    // Format UTC timestamps as Central Time
+
+    public string FormatDateTime(DateTime? value)
+    {
+        if (!value.HasValue)
+        {
+            return "—";
+        }
+
+        DateTime utc = DateTime.SpecifyKind(value.Value, DateTimeKind.Utc);
+
+        DateTime central = TimeZoneInfo.ConvertTimeFromUtc(utc, CentralTimeZone);
+
+        string abbreviation = CentralTimeZone.IsDaylightSavingTime(new DateTimeOffset(utc)) ? "CDT" : "CST";
+
+        return $"{central:MM/dd/yyyy hh:mm:ss tt} {abbreviation}";
     }
 }

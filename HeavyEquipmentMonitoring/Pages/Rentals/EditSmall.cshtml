@@ -58,6 +58,19 @@
             </div>
         }
 
+        @if (!Model.CanManageRental)
+        {
+            <div class="rental-view-only-notice">
+
+                <strong>View-Only Access</strong>
+
+                <p>
+                    You can view rental information, but your assigned role does not permit you to edit or return rental equipment.
+                </p>
+
+            </div>
+        }
+
         <!-- EDIT RENTAL FORM -->
 
         <form method="post" asp-route-id="@rental.SmallRentalID" class="equipment-form rental-create-form">
@@ -88,7 +101,7 @@
 
                             </label>
 
-                            <input asp-for="Input.RentalNumber" class="form-control" maxlength="50" placeholder="Enter rental number" required />
+                            <input asp-for="Input.RentalNumber" class="form-control" maxlength="50" placeholder="Enter rental number" disabled="@(!Model.CanManageRental)" required />
 
                             <span asp-validation-for="Input.RentalNumber" class="text-danger">
                             </span>
@@ -355,7 +368,7 @@
 
                         </label>
 
-                        <textarea asp-for="Input.Notes" class="form-control rental-notes" maxlength="2000" rows="5" placeholder="Enter rental notes..." required></textarea>
+                        <textarea asp-for="Input.Notes" class="form-control rental-notes" maxlength="2000" rows="5" placeholder="Enter rental notes..." disabled="@(!Model.CanManageRental)" required></textarea>
 
                         <small class="rental-field-help">
                             Required — maximum 2,000 characters.
@@ -376,58 +389,304 @@
             <div class="rental-create-actions">
 
                 <a asp-page="./SmallDetails" asp-route-id="@rental.SmallRentalID" class="btn-cancel">
-                    Cancel
+                    @(Model.CanManageRental ? "Cancel" : "Back to Details")
                 </a>
 
-                <button type="submit" class="btn-gold">
-                    Save Changes
-                </button>
+                @if (Model.CanManageRental)
+                {
+                    <button type="submit" class="btn-gold">
+                        Save Changes
+                    </button>
+                }
 
             </div>
-
         </form>
 
-        <!-- RETURN RENTAL SECTION -->
+        
+<!-- RETURN RENTAL SECTION -->
 
-        <section class="dashboard-panel rental-return-panel">
+<section class="dashboard-panel rental-return-panel">
 
-            <div class="panel-header">
+    <div class="panel-header">
 
-                <h2>Return Rental</h2>
+        <h2>Return Rental</h2>
+
+    </div>
+
+    <div class="rental-return-content">
+
+        <p>
+            Return this equipment to the rental company and preserve its permanent rental history.
+        </p>
+
+        <!-- RENTAL INFORMATION -->
+
+        <div class="rental-return-record-grid">
+
+            <div class="rental-return-record-card">
+
+                <span>Rental Number</span>
+
+                <strong>@rental.RentalNumber</strong>
+
+                <small>@rental.EquipmentType</small>
 
             </div>
 
-            <div class="rental-return-content">
+            <div class="rental-return-record-card">
+
+                <span>Rental Company</span>
+
+                <strong>@rental.RentalCompany</strong>
+
+                <small>
+                    @(rental.RentalAgreementNumber ?? "No agreement number")
+                </small>
+
+            </div>
+
+            <div class="rental-return-record-card">
+
+                <span>Current Project</span>
+
+                <strong>@Model.CurrentProjectName</strong>
+
+            </div>
+
+            <div class="rental-return-record-card">
+
+                <span>Current Crew</span>
+
+                @if (Model.CurrentCrewType == "—")
+                {
+                    <strong>—</strong>
+                }
+                else
+                {
+                    <strong class="rental-crew-badge rental-crew-@(Model.CurrentCrewType.ToLowerInvariant())">
+                        @Model.CurrentCrewType
+                    </strong>
+                }
+
+            </div>
+
+        </div>
+
+        <!-- RETURN REQUIREMENTS -->
+
+        <div class="rental-return-checklist">
+
+            <h3>Return Requirements</h3>
+
+            <!-- ACTIVE RENTAL -->
+
+            <div class="rental-return-check-row">
+
+                <span>Rental agreement is active</span>
+
+                <strong class="@(Model.IsRentalActive ? "rental-check-passed" : "rental-check-failed")">
+                    @(Model.IsRentalActive ? "Satisfied" : "Blocked")
+                </strong>
+
+            </div>
+
+            <!-- PROJECT ASSIGNMENT -->
+
+            <div class="rental-return-check-row">
+
+                <span>Equipment removed from project</span>
+
+                <strong class="@(Model.ActiveAssignmentCount == 0 ? "rental-check-passed" : "rental-check-failed")">
+
+                    @(Model.ActiveAssignmentCount == 0 ? "Satisfied" : $"{Model.ActiveAssignmentCount} Assigned")
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- RETURN ELIGIBILITY -->
+
+        @if (!Model.CanReturnRental)
+        {
+            <div class="rental-return-blocked">
+
+                <h4>Rental Return Blocked</h4>
+
+                <p>@Model.ReturnBlockedReason</p>
+
+            </div>
+        }
+        else
+        {
+            <div class="rental-return-ready">
+
+                <h4>Operational Requirements Satisfied</h4>
 
                 <p>
-                    Return this equipment to the rental company and preserve its permanent rental history.
+                    The rental meets the operational requirements for return.
                 </p>
 
-                <h3>Return Requirements</h3>
+            </div>
+        }
 
-                <ul class="rental-return-requirements">
+        <!-- EMPLOYEE PERMISSIONS -->
 
-                    <li>
-                        Equipment must be removed from its project.
-                    </li>
+        @if (!Model.CanManageRental)
+        {
+            <div class="rental-view-only-notice">
 
-                    <li>
-                        Return condition must be recorded.
-                    </li>
+                <strong>View-Only Access</strong>
 
-                </ul>
+                <p>
+                    Your assigned role does not permit you to return rental equipment.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <!-- SEPARATE RETURN FORM -->
+
+            <form method="post" asp-page-handler="Return" asp-route-id="@rental.SmallRentalID" id="smallRentalReturnForm">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger">
+                </div>
+
+                <div class="rental-return-form-fields">
+
+                    <!-- RETURN CONDITION -->
+
+                    <div class="rental-form-field">
+
+                        <label asp-for="ReturnInput.ReturnCondition">
+
+                            Return Condition
+
+                            <span class="rental-required">*</span>
+
+                        </label>
+
+                        <select asp-for="ReturnInput.ReturnCondition" class="form-select" disabled="@(!Model.CanReturnRental)" required>
+
+                            <option value="">
+                                Select return condition
+                            </option>
+
+                            @foreach (var condition in Model.ReturnConditions)
+                            {
+                                <option value="@condition">
+                                    @condition
+                                </option>
+                            }
+
+                        </select>
+
+                        <span asp-validation-for="ReturnInput.ReturnCondition" class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- RETURN NOTES -->
+
+                    <div class="rental-form-field">
+
+                        <label asp-for="ReturnInput.ReturnNotes">
+
+                            Return Notes
+
+                        </label>
+
+                        <textarea asp-for="ReturnInput.ReturnNotes" class="form-control rental-notes" maxlength="2000" rows="5" disabled="@(!Model.CanReturnRental)" placeholder="Document equipment condition or additional return information...">
+                        </textarea>
+
+                        <small class="rental-field-help">
+
+                            Optional — maximum 2,000 characters.
+
+                        </small>
+
+                        <span asp-validation-for="ReturnInput.ReturnNotes" class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- RETURN RECORD INFORMATION -->
+
+                <div class="rental-return-record-grid">
+
+                    <div class="rental-return-record-card">
+
+                        <span>Return Date and Time</span>
+
+                        <strong>Automatically Recorded</strong>
+
+                        <small>
+                            Simulation Clock — Central Time display
+                        </small>
+
+                    </div>
+
+                    <div class="rental-return-record-card">
+
+                        <span>Returned By</span>
+
+                        <strong>
+                            @(User.Identity?.Name ?? "Current Employee")
+                        </strong>
+
+                        <small>Authenticated employee</small>
+
+                    </div>
+
+                </div>
+
+                <!-- PERMANENT HISTORY NOTICE -->
 
                 <div class="rental-return-notice">
-                    Return functionality will be available once the Return Rental module is implemented.
-                </div>
 
-                <div class="rental-return-actions">
-
-                    <button type="button" class="btn-return-rental" disabled>
-                        Return Rental
-                    </button>
+                    Returning this equipment will close the rental agreement and remove it from the active rental inventory.
+                    Original rental information, notes, and project assignment history will be preserved.
+                    Unsaved changes in the rental edit form will not be included in this return.
 
                 </div>
+
+                <!-- RETURN CONFIRMATION -->
+
+                <div class="rental-return-confirmation">
+
+                    <input asp-for="ReturnInput.ConfirmReturn" type="checkbox" disabled="@(!Model.CanReturnRental)" />
+
+                    <label asp-for="ReturnInput.ConfirmReturn">
+
+                        I confirm that this equipment is being returned to the rental company.
+
+                    </label>
+
+                </div>
+
+                <span asp-validation-for="ReturnInput.ConfirmReturn" class="text-danger">
+                </span>
+
+                        <!-- RETURN ACTIONS -->
+
+                        <div class="rental-return-actions">
+
+                            <a asp-page="./SmallDetails" asp-route-id="@rental.SmallRentalID" class="btn-cancel">
+                                Cancel
+                            </a>
+
+                            <button type="submit" id="returnRentalButton" class="btn-return-rental" disabled>
+                                Return Rental
+                            </button>
+
+                        </div>
+
+                    </form>
+                }
 
             </div>
 
@@ -437,6 +696,66 @@
 
 </div>
 
+
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const returnForm = document.getElementById("smallRentalReturnForm");
+
+            const returnCondition = document.getElementById("ReturnInput_ReturnCondition");
+
+            const confirmReturn = document.getElementById("ReturnInput_ConfirmReturn");
+
+            const returnButton = document.getElementById("returnRentalButton");
+
+            const canReturnRental =
+                @(Model.CanReturnRental && Model.CanManageRental ? "true" : "false");
+
+            if (!returnForm
+                || !returnCondition
+                || !confirmReturn
+                || !returnButton) {
+
+                return;
+
+            }
+
+            function updateReturnButton() {
+
+                const conditionSelected = returnCondition.value.trim() !== "";
+
+                const returnConfirmed = confirmReturn.checked;
+
+                returnButton.disabled = !canReturnRental || !conditionSelected || !returnConfirmed;
+
+            }
+
+            returnCondition.addEventListener("change", updateReturnButton);
+
+            confirmReturn.addEventListener("change", updateReturnButton);
+
+            returnForm.addEventListener("submit", function (event) {
+
+                updateReturnButton();
+
+                if (returnButton.disabled) {
+
+                    event.preventDefault();
+
+                }
+
+            });
+
+            updateReturnButton();
+
+        });
+
+    </script>
+
 }
+

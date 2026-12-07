@@ -1,4 +1,3 @@
-
 @page
 @model HeavyEquipmentMonitoring.Pages.Projects.IndexModel
 
@@ -76,10 +75,9 @@
                     <select asp-for="StatusFilter"
                             class="form-select">
 
-                        <option value="All">All Statuses</option>
+                        <option value="All">All Current Projects</option>
                         <option value="Upcoming">Upcoming</option>
                         <option value="Active">Active</option>
-                        <option value="Completed">Completed</option>
 
                     </select>
 
@@ -109,20 +107,27 @@
 
         <div class="panel-header">
 
-            <h2>Project Inventory</h2>
+            <h2>Current Projects</h2>
 
-            <div class="panel-actions">
+            <div class="panel-actions project-panel-actions">
 
-                <a asp-page="./Create" class="btn-gold">
-                    Create Project
+                <a asp-page="./Archive" class="btn-project-archive">
+                    Project Archive
                 </a>
+
+                @if (Model.CanManageProjects)
+                {
+                    <a asp-page="./Create" class="btn-gold">
+                        Create Project
+                    </a>
+                }
 
             </div>
 
         </div>
 
         <div class="search-result-info">
-            Showing @Model.MatchingProjects of @Model.TotalProjects projects
+            Showing @Model.MatchingProjects of @Model.CurrentProjects current projects
         </div>
 
         <div class="table-responsive">
@@ -172,28 +177,25 @@
 
                                 <div class="equipment-actions">
 
-                                    <a asp-page="./Details"
-                                       asp-route-id="@project.ProjectID"
-                                       class="btn-details">
+                                    <a asp-page="./Details" asp-route-id="@project.ProjectID" class="btn-details">
                                         Details
                                     </a>
 
-                                    @if (project.ProjectStatus != "Completed")
+                                    @if (Model.CanManageProjects)
                                     {
-                                        <a asp-page="./Edit"
-                                           asp-route-id="@project.ProjectID"
-                                           class="btn-edit">
-                                            Edit
-                                        </a>
-                                    }
+                                        @if (project.ProjectStatus == "Upcoming" || project.ProjectStatus == "Active")
+                                        {
+                                            <a asp-page="./Edit" asp-route-id="@project.ProjectID" class="btn-edit">
+                                                Edit
+                                            </a>
+                                        }
 
-                                    @if (project.ProjectStatus == "Active")
-                                    {
-                                        <a asp-page="./Complete"
-                                           asp-route-id="@project.ProjectID"
-                                           class="btn-complete">
-                                            Complete
-                                        </a>
+                                        @if (project.ProjectStatus == "Active")
+                                        {
+                                            <a asp-page="./Complete" asp-route-id="@project.ProjectID" class="btn-complete">
+                                                Complete
+                                            </a>
+                                        }
                                     }
 
                                 </div>
@@ -211,6 +213,12 @@
                                 @if (Model.TotalProjects == 0)
                                 {
                                     <span>No projects have been created yet.</span>
+                                }
+                                else if (Model.CurrentProjects == 0)
+                                {
+                                    <span>
+                                    No upcoming or active projects. View the Project Archive for completed projects.
+                                    </span>
                                 }
                                 else
                                 {

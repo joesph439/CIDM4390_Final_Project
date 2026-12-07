@@ -9535,3 +9535,1750 @@ a.inspection-page-link:hover {
     }
 
 }
+
+/* =========================================
+   PROJECT SMALL RENTAL EQUIPMENT
+   ========================================= */
+
+/* SUMMARY CARD */
+
+.small-rental-card {
+    border-top: 3px solid #a78bfa;
+}
+
+.small-rental-card .summary-value {
+    color: #a78bfa;
+}
+
+/* SMALL RENTAL TABLE */
+
+.project-small-rental-panel {
+    margin-top: 25px;
+    min-width: 0;
+}
+
+.project-small-rental-panel .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.project-small-rental-table {
+    width: 100%;
+    min-width: 1100px;
+}
+
+.project-small-rental-table th {
+    white-space: nowrap;
+    padding: 16px 14px;
+}
+
+.project-small-rental-table td {
+    padding: 18px 14px;
+    vertical-align: middle;
+}
+
+.project-small-rental-table td:nth-child(6) {
+    white-space: nowrap;
+}
+
+/* TABLE ACTIONS */
+
+.project-small-rental-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.project-small-rental-actions a {
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+/* EMPTY TABLE */
+
+.project-small-rental-table
+.project-small-rental-empty {
+    padding: 35px 20px;
+    color: #aeb8c5;
+    text-align: center;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 700px) {
+
+    .project-small-rental-panel .panel-header {
+        align-items: flex-start;
+    }
+
+}
+
+/* =========================================
+   PROJECT COMPLETION ASSIGNMENT VALIDATION
+   ========================================= */
+
+.completion-assignment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.completion-assignment-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 7px;
+    padding: 22px;
+}
+
+.completion-assignment-label {
+    color: #aeb8c5;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.completion-assignment-count {
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.completion-count-ready {
+    color: #32b65a;
+}
+
+.completion-count-blocked {
+    color: #ef6666;
+}
+
+.completion-requirement-ready {
+    color: #32b65a;
+    font-size: 14px;
+}
+
+.completion-requirement-blocked {
+    color: #ef6666;
+    font-size: 14px;
+}
+
+/* COMPLETION REQUIREMENTS */
+
+.completion-requirements {
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 7px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.completion-requirements h3 {
+    color: #f1f5f9;
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.completion-requirement-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #34404f;
+}
+
+.completion-requirement-row:last-child {
+    border-bottom: none;
+}
+
+.completion-requirement-row > span {
+    color: #d1d5db;
+}
+
+/* VIEW-ONLY PERMISSIONS */
+
+.completion-permission-notice {
+    background: #172535;
+    border: 1px solid #36536f;
+    border-radius: 7px;
+    padding: 18px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.completion-permission-notice strong {
+    color: #8ec5f4;
+}
+
+.completion-permission-notice p {
+    color: #aeb8c5;
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 700px) {
+
+    .completion-assignment-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .completion-requirement-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+}
+
+
+/* =========================================
+   HEAVY RENTAL RETURN FORM
+   ========================================= */
+
+.rental-return-panel {
+    margin-top: 25px;
+}
+
+.rental-return-content {
+    padding: 25px;
+}
+
+.rental-return-content > p {
+    color: #aeb8c5;
+    margin-bottom: 25px;
+}
+
+/* RETURN REQUIREMENTS */
+
+.rental-return-checklist {
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 7px;
+    padding: 22px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.rental-return-checklist h3 {
+    color: #f1f5f9;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.rental-return-check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 0;
+    border-bottom: 1px solid #34404f;
+}
+
+.rental-return-check-row:last-child {
+    border-bottom: none;
+}
+
+.rental-return-check-row > span {
+    color: #d1d5db;
+    font-size: 14px;
+}
+
+.rental-check-passed {
+    color: #32b65a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.rental-check-failed {
+    color: #ef6666;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* RETURN ELIGIBILITY */
+
+.rental-return-ready {
+    background: #173326;
+    border: 1px solid #326345;
+    border-radius: 7px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.rental-return-ready h4 {
+    color: #32b65a;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.rental-return-ready p {
+    color: #c1d9c9;
+    margin-bottom: 0;
+}
+
+.rental-return-blocked {
+    background: #302027;
+    border: 1px solid #75404a;
+    border-radius: 7px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.rental-return-blocked h4 {
+    color: #ef9999;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.rental-return-blocked p {
+    color: #e3b8b8;
+    margin-bottom: 0;
+}
+
+/* RETURN FORM FIELDS */
+
+.rental-return-form-fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.rental-return-form-fields select {
+    max-width: 450px;
+}
+
+.rental-return-form-fields textarea {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* RETURN RECORD INFORMATION */
+
+.rental-return-record-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.rental-return-record-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 7px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.rental-return-record-card > span {
+    color: #aeb8c5;
+    font-size: 13px;
+}
+
+.rental-return-record-card > strong {
+    color: #f1f5f9;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.rental-return-record-card > small {
+    color: #788391;
+    font-size: 12px;
+}
+
+/* RETURN CONFIRMATION */
+
+.rental-return-confirmation {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #111a27;
+    border: 1px solid #75404a;
+    border-radius: 7px;
+    padding: 20px;
+    margin-top: 25px;
+    margin-bottom: 10px;
+}
+
+.rental-return-confirmation input[type="checkbox"] {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    accent-color: #ffc229;
+    cursor: pointer;
+}
+
+.rental-return-confirmation label {
+    color: #f1f5f9;
+    font-size: 14px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+/* RETURN ACTION BUTTONS */
+
+.rental-return-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.btn-return-rental {
+    background: #b93b3b;
+    color: #ffffff;
+    border: 1px solid #b93b3b;
+    border-radius: 6px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.btn-return-rental:hover:not(:disabled) {
+    background: #d04444;
+    border-color: #d04444;
+}
+
+.btn-return-rental:disabled {
+    background: #34404f;
+    border-color: #34404f;
+    color: #aeb8c5;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+/* VIEW-ONLY ACCESS */
+
+.rental-view-only-notice {
+    background: #172535;
+    border: 1px solid #36536f;
+    border-radius: 7px;
+    padding: 18px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.rental-view-only-notice strong {
+    color: #8ec5f4;
+}
+
+.rental-view-only-notice p {
+    color: #aeb8c5;
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+/* DISABLED EDITABLE FIELDS */
+
+.rental-edit-dashboard .form-control:disabled,
+.rental-edit-dashboard .form-select:disabled {
+    background-color: #161e29;
+    color: #aeb8c5;
+    border-color: #34404f;
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 700px) {
+
+    .rental-return-content {
+        padding: 15px;
+    }
+
+    .rental-return-record-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rental-return-check-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .rental-return-form-fields select {
+        max-width: 100%;
+    }
+
+    .rental-return-confirmation {
+        align-items: flex-start;
+    }
+
+}
+
+/* =========================================
+   RENTAL HISTORY DASHBOARD
+   ========================================= */
+
+.rental-history-dashboard {
+    min-width: 0;
+}
+
+.rental-history-dashboard .dashboard-main {
+    min-width: 0;
+}
+
+/* SUMMARY CARDS */
+
+.rental-history-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.rental-history-summary .summary-card {
+    padding: 24px;
+}
+
+.rental-history-summary h3 {
+    font-size: 14px;
+    color: #aeb8c5;
+    margin-bottom: 12px;
+}
+
+.rental-history-count {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.rental-history-total-card {
+    border-top: 3px solid #ffc229;
+}
+
+.rental-history-total-card .rental-history-count {
+    color: #ffc229;
+}
+
+.rental-history-heavy-card {
+    border-top: 3px solid #4199e1;
+}
+
+.rental-history-heavy-card .rental-history-count {
+    color: #4199e1;
+}
+
+.rental-history-small-card {
+    border-top: 3px solid #a78bfa;
+}
+
+.rental-history-small-card .rental-history-count {
+    color: #a78bfa;
+}
+
+/* SEARCH AND FILTERS */
+
+.rental-history-filter-panel {
+    margin-bottom: 25px;
+}
+
+.rental-history-filter-form {
+    padding: 22px;
+}
+
+.rental-history-filter-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(240px, 2fr)
+        repeat(3, minmax(150px, 1fr));
+    gap: 18px;
+    align-items: end;
+}
+
+.rental-history-filter-grid .rental-form-field {
+    min-width: 0;
+}
+
+.rental-history-filter-grid .form-control,
+.rental-history-filter-grid .form-select {
+    width: 100%;
+    min-height: 42px;
+}
+
+.rental-history-filter-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.rental-history-result-count {
+    color: #aeb8c5;
+    font-size: 13px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #34404f;
+}
+
+.rental-history-result-count strong {
+    color: #ffc229;
+}
+
+/* HISTORY TABLES */
+
+.rental-history-panel {
+    margin-bottom: 25px;
+    min-width: 0;
+}
+
+.rental-history-panel .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.rental-history-table-count {
+    color: #aeb8c5;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.rental-history-panel .rental-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.rental-history-table {
+    width: 100%;
+}
+
+.rental-history-heavy-table {
+    min-width: 1900px;
+}
+
+.rental-history-small-table {
+    min-width: 1500px;
+}
+
+.rental-history-table th {
+    white-space: nowrap;
+    padding: 16px;
+    font-size: 13px;
+}
+
+.rental-history-table td {
+    padding: 18px 16px;
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.rental-history-table tbody tr:hover {
+    background-color: #202c3a;
+}
+
+.rental-history-number {
+    color: #ffc229;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rental-history-date {
+    white-space: nowrap;
+    color: #d1d5db;
+    font-size: 13px;
+}
+
+.rental-history-duration {
+    white-space: nowrap;
+    color: #aeb8c5;
+}
+
+.rental-history-hours {
+    color: #4199e1;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rental-history-data-warning {
+    display: block;
+    color: #ef6666;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+/* RETURN CONDITION BADGES */
+
+.rental-history-condition {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rental-condition-good {
+    background: #173326;
+    color: #32b65a;
+    border: 1px solid #326345;
+}
+
+.rental-condition-fair {
+    background: #45371c;
+    color: #e6a323;
+    border: 1px solid #806326;
+}
+
+.rental-condition-damaged {
+    background: #45252a;
+    color: #ef6666;
+    border: 1px solid #75404a;
+}
+
+.rental-condition-mechanical {
+    background: #49301f;
+    color: #fb923c;
+    border: 1px solid #80532f;
+}
+
+.rental-condition-unknown {
+    background: #34404f;
+    color: #aeb8c5;
+    border: 1px solid #4b5563;
+}
+
+/* EMPTY STATE */
+
+.rental-history-table .rental-history-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #aeb8c5;
+}
+
+/* PERMANENT HISTORY NOTICE */
+
+.rental-history-notice {
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-left: 4px solid #788391;
+    border-radius: 6px;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+.rental-history-notice strong {
+    color: #d1d5db;
+    font-size: 15px;
+}
+
+.rental-history-notice p {
+    color: #aeb8c5;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+
+    .rental-history-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .rental-history-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .rental-history-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .rental-history-filter-form {
+        padding: 15px;
+    }
+
+    .rental-history-summary .summary-card {
+        padding: 18px;
+    }
+
+    .rental-history-count {
+        font-size: 28px;
+    }
+
+}
+
+/* =========================================
+   PROJECT ARCHIVE DASHBOARD
+   ========================================= */
+
+.project-archive-dashboard,
+.project-archive-dashboard .dashboard-main {
+    min-width: 0;
+}
+
+/* PAGE HEADER */
+
+.project-archive-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.project-archive-header h1 {
+    color: #f3f4f6;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.project-archive-header p {
+    color: #aeb8c5;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* SUMMARY CARDS */
+
+.project-archive-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.project-archive-summary .summary-card {
+    padding: 24px;
+}
+
+.project-archive-summary h3 {
+    color: #aeb8c5;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.project-archive-count {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* COMPLETED PROJECT CARD */
+
+.project-archive-completed-card {
+    border-top: 3px solid #ffc229;
+}
+
+.project-archive-completed-card .project-archive-count {
+    color: #ffc229;
+}
+
+/* HEAVY RENTAL CARD */
+
+.project-archive-heavy-card {
+    border-top: 3px solid #4199e1;
+}
+
+.project-archive-heavy-card .project-archive-count {
+    color: #4199e1;
+}
+
+/* SMALL RENTAL CARD */
+
+.project-archive-small-card {
+    border-top: 3px solid #a78bfa;
+}
+
+.project-archive-small-card .project-archive-count {
+    color: #a78bfa;
+}
+
+/* SEARCH PANEL */
+
+.project-archive-search-panel {
+    margin-bottom: 25px;
+}
+
+.project-archive-search-form {
+    padding: 22px;
+}
+
+.project-archive-search-row {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.project-archive-search-field {
+    flex: 1;
+    min-width: 220px;
+}
+
+.project-archive-search-field label {
+    display: block;
+    color: #d1d5db;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.project-archive-search-field .form-control {
+    width: 100%;
+    min-height: 42px;
+}
+
+.project-archive-search-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.project-archive-result-count {
+    border-top: 1px solid #34404f;
+    padding-top: 16px;
+    margin-top: 20px;
+    color: #aeb8c5;
+    font-size: 13px;
+}
+
+.project-archive-result-count strong {
+    color: #ffc229;
+}
+
+/* COMPLETED PROJECTS TABLE */
+
+.project-archive-table-panel {
+    min-width: 0;
+    margin-bottom: 25px;
+}
+
+.project-archive-table-panel .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.project-archive-record-count {
+    color: #aeb8c5;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.project-archive-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.project-archive-table {
+    width: 100%;
+    min-width: 950px;
+}
+
+.project-archive-table th {
+    padding: 16px 20px;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.project-archive-table td {
+    padding: 20px;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.project-archive-table tbody tr:hover {
+    background-color: #202c3a;
+}
+
+/* PROJECT NAME */
+
+.project-archive-name {
+    display: block;
+    color: #ffc229;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.project-archive-id {
+    display: block;
+    color: #788391;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* PROJECT DURATION */
+
+.project-archive-duration {
+    color: #d1d5db;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* COMPLETED STATUS */
+
+.project-archive-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #173326;
+    color: #32b65a;
+    border: 1px solid #326345;
+    border-radius: 5px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* TEMPORARY DISABLED DETAILS BUTTON */
+
+.project-archive-details-pending {
+    display: inline-block;
+    background: #253040;
+    border: 1px solid #34404f;
+    color: #788391;
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: not-allowed;
+}
+
+/* DATA INTEGRITY WARNING */
+
+.project-archive-warning {
+    display: block;
+    color: #ef6666;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+/* EMPTY STATE */
+
+.project-archive-table .project-archive-empty {
+    text-align: center;
+    padding: 45px 20px;
+    color: #aeb8c5;
+}
+
+.project-archive-empty strong {
+    color: #d1d5db;
+    font-size: 15px;
+}
+
+.project-archive-empty p {
+    font-size: 13px;
+    margin: 10px 0 15px;
+}
+
+/* PERMANENT HISTORY NOTICE */
+
+.project-archive-notice {
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-left: 4px solid #788391;
+    border-radius: 6px;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+.project-archive-notice strong {
+    color: #d1d5db;
+    font-size: 15px;
+}
+
+.project-archive-notice p {
+    color: #aeb8c5;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+
+    .project-archive-summary {
+        gap: 12px;
+    }
+
+    .project-archive-summary .summary-card {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .project-archive-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .project-archive-header {
+        align-items: flex-start;
+    }
+
+    .project-archive-search-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .project-archive-search-field {
+        min-width: 0;
+    }
+
+    .project-archive-search-form {
+        padding: 15px;
+    }
+
+    .project-archive-count {
+        font-size: 28px;
+    }
+
+}
+
+
+/* =========================================
+   ARCHIVE DETAILS DASHBOARD
+   ========================================= */
+
+.archive-details-dashboard,
+.archive-details-dashboard .dashboard-main {
+    min-width: 0;
+}
+
+.archive-project-reference {
+    display: block;
+    color: #aeb8c5;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+/* PROJECT INFORMATION */
+
+.archive-project-information {
+    margin-bottom: 25px;
+}
+
+.archive-project-information-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding: 22px;
+}
+
+.archive-information-card {
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    padding: 20px;
+}
+
+.archive-information-card span {
+    display: block;
+    color: #aeb8c5;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.archive-information-card strong {
+    color: #f3f4f6;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* SUMMARY CARDS */
+
+.archive-details-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.archive-details-summary .summary-card {
+    padding: 22px;
+}
+
+.archive-details-summary h3 {
+    color: #aeb8c5;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.archive-summary-value {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* OWNED EQUIPMENT */
+
+.archive-owned-card {
+    border-top: 3px solid #ffc229;
+}
+
+.archive-owned-card .archive-summary-value {
+    color: #ffc229;
+}
+
+/* HEAVY RENTALS */
+
+.archive-heavy-card {
+    border-top: 3px solid #4199e1;
+}
+
+.archive-heavy-card .archive-summary-value {
+    color: #4199e1;
+}
+
+/* SMALL RENTALS */
+
+.archive-small-card {
+    border-top: 3px solid #a78bfa;
+}
+
+.archive-small-card .archive-summary-value {
+    color: #a78bfa;
+}
+
+/* PROJECT ENGINE HOURS */
+
+.archive-hours-card {
+    border-top: 3px solid #32b65a;
+}
+
+.archive-hours-card .archive-summary-value {
+    color: #32b65a;
+}
+
+/* ANALYTICS */
+
+.archive-analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.archive-analytics-grid .dashboard-panel {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.archive-chart-container {
+    position: relative;
+    height: 310px;
+    padding: 20px;
+}
+
+.archive-chart-empty {
+    min-height: 310px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    text-align: center;
+    color: #aeb8c5;
+    font-size: 14px;
+}
+
+/* HISTORICAL TABLES */
+
+.archive-history-panel {
+    min-width: 0;
+    margin-bottom: 25px;
+}
+
+.archive-history-panel .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.archive-record-count {
+    color: #aeb8c5;
+    font-size: 13px;
+}
+
+.archive-history-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.archive-history-table {
+    width: 100%;
+}
+
+.archive-owned-table {
+    min-width: 1500px;
+}
+
+.archive-heavy-table {
+    min-width: 1850px;
+}
+
+.archive-small-table {
+    min-width: 1800px;
+}
+
+.archive-history-table th {
+    padding: 16px 18px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.archive-history-table td {
+    padding: 18px;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.archive-history-table tbody tr:hover {
+    background-color: #202c3a;
+}
+
+.archive-equipment-number {
+    display: block;
+    color: #ffc229;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.archive-assignment-id {
+    display: block;
+    color: #788391;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.archive-engine-hours {
+    color: #4199e1;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* HISTORICAL CREW BADGES */
+
+.archive-crew-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 85px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.archive-crew-dirt {
+    background: #503a2c;
+    color: #ffffff;
+}
+
+.archive-crew-asphalt {
+    background: #b8bec5;
+    color: #111827;
+}
+
+.archive-crew-concrete {
+    background: #365a60;
+    color: #ffffff;
+}
+
+.archive-crew-utilities {
+    background: #7652a3;
+    color: #ffffff;
+}
+
+.archive-crew-unknown {
+    background: #4b5563;
+    color: #ffffff;
+}
+
+/* HISTORICAL STATUS BADGES */
+
+.archive-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.archive-status-active {
+    background: #173326;
+    border: 1px solid #326345;
+    color: #32b65a;
+}
+
+.archive-status-returned {
+    background: #253040;
+    border: 1px solid #465365;
+    color: #c5ced8;
+}
+
+.archive-status-owned {
+    background: #20364b;
+    border: 1px solid #355574;
+    color: #8ec5f4;
+}
+
+.archive-status-sold {
+    background: #3b2930;
+    border: 1px solid #70404b;
+    color: #ef9292;
+}
+
+.archive-status-outofservice {
+    background: #3d3020;
+    border: 1px solid #745a32;
+    color: #ffc229;
+}
+
+.archive-status-unknown {
+    background: #343b45;
+    color: #d1d5db;
+}
+
+/* DATA INTEGRITY WARNINGS */
+
+.archive-details-warning {
+    background: #302027;
+    border: 1px solid #70404b;
+    border-left: 4px solid #ef6666;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+.archive-details-warning strong {
+    display: block;
+    color: #ef9292;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.archive-details-warning p {
+    color: #e5b8b8;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 6px 0;
+}
+
+.archive-row-warning {
+    display: block;
+    color: #ef6666;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.archive-unavailable {
+    color: #788391;
+    font-size: 12px;
+}
+
+/* EMPTY TABLE STATE */
+
+.archive-history-table .archive-history-empty {
+    text-align: center;
+    color: #aeb8c5;
+    padding: 40px 20px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+
+    .archive-details-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .archive-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .archive-project-information-grid {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .archive-details-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .archive-summary-value {
+        font-size: 26px;
+    }
+
+    .archive-chart-container {
+        height: 280px;
+        padding: 12px;
+    }
+
+}
+/* =========================================
+   PROJECT ARCHIVE NAVIGATION
+   ========================================= */
+
+.project-panel-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-project-archive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #253040;
+    color: #8ec5f4;
+    border: 1px solid #465365;
+    border-radius: 5px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.btn-project-archive:hover {
+    background: #35465a;
+    color: #ffffff;
+    border-color: #4199e1;
+    text-decoration: none;
+}
+
+.archive-completion-success {
+    background: #173326;
+    border: 1px solid #326345;
+    border-left: 4px solid #32b65a;
+    border-radius: 6px;
+    padding: 18px 20px;
+    margin-bottom: 25px;
+    color: #8ed6a4;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+@media (max-width: 700px) {
+
+    .project-panel-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+}
+
+/* =========================================
+   PROJECT EQUIPMENT REMOVAL
+   ========================================= */
+
+/* VIEW-ONLY EMPLOYEE ACCESS */
+
+.project-removal-view-only {
+    background: #172b3e;
+    border: 1px solid #355574;
+    border-left: 4px solid #4199e1;
+    border-radius: 6px;
+    padding: 18px 20px;
+    margin-bottom: 25px;
+}
+
+.project-removal-view-only strong {
+    color: #8ec5f4;
+    font-size: 15px;
+}
+
+.project-removal-view-only p {
+    color: #c5ced8;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 8px 0 0;
+}
+
+/* FIELD NOTES */
+
+.project-removal-field-note {
+    display: block;
+    color: #aeb8c5;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+/* RENTAL ASSIGNMENT TRANSITION */
+
+.rental-unassigned-text {
+    color: #4199e1;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.removal-active-rental {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #173326;
+    border: 1px solid #326345;
+    color: #32b65a;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* REMOVAL REQUIREMENTS */
+
+.project-removal-requirements {
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    padding: 20px;
+    margin: 25px 0;
+}
+
+.project-removal-requirements h3 {
+    color: #f3f4f6;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.project-removal-check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #34404f;
+}
+
+.project-removal-check-row span {
+    color: #c5ced8;
+    font-size: 14px;
+}
+
+.project-removal-check-row strong {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.removal-check-passed {
+    color: #32b65a;
+}
+
+.removal-check-failed {
+    color: #ef6666;
+}
+
+.removal-overall-check {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.removal-overall-check span {
+    font-weight: 600;
+}
+
+/* REMOVAL READY */
+
+.project-removal-ready {
+    background: #173326;
+    border: 1px solid #326345;
+    border-left: 4px solid #32b65a;
+    border-radius: 6px;
+    padding: 18px 20px;
+    margin: 20px 0;
+}
+
+.project-removal-ready strong {
+    color: #32b65a;
+    font-size: 15px;
+}
+
+.project-removal-ready p {
+    color: #b7d9c2;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 8px 0 0;
+}
+
+/* DISABLED REMOVAL BUTTON */
+
+.project-removal-dashboard .btn-danger-custom:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* RESPONSIVE REMOVAL PAGE */
+
+@media (max-width: 700px) {
+
+    .project-removal-requirements {
+        padding: 15px;
+    }
+
+    .project-removal-check-row span {
+        font-size: 12px;
+    }
+
+    .project-removal-check-row strong {
+        font-size: 12px;
+    }
+
+    .project-removal-dashboard .removal-transition {
+        flex-direction: column;
+    }
+
+    .project-removal-dashboard .removal-arrow {
+        transform: rotate(90deg);
+    }
+
+}

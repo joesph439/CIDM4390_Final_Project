@@ -5,32 +5,63 @@
     ViewData["Title"] = "Remove Equipment from Project";
 }
 
-<div class="equipment-dashboard">
+<div class="equipment-dashboard project-removal-dashboard">
 
     <section class="dashboard-panel equipment-form">
+
+        <!-- PAGE HEADER -->
 
         <div class="panel-header">
 
             <h2>Equipment Removal</h2>
 
             <span class="equipment-status status-@(Model.Project.ProjectStatus.ToLowerInvariant())">
+
                 @Model.Project.ProjectStatus
+
             </span>
 
         </div>
 
         <div class="form-content">
 
+            <!-- PAGE DESCRIPTION -->
+
             <p class="form-description">
-                Review the equipment information before
-                returning it to standby.
+
+                @if (Model.IsRentalEquipment)
+                {
+                    <span>
+                        Review the rental equipment information before removing it from the current project. The rental agreement will remain active.
+                    </span>
+                }
+                else
+                {
+                    <span>
+                        Review the equipment information before returning it to standby.
+                    </span>
+                }
+
             </p>
 
-            <form method="post"
-                  asp-route-id="@Model.Assignment.ProjEquipID">
+            <!-- EMPLOYEE PERMISSIONS -->
 
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger">
+            @if (!Model.CanManageEquipment)
+            {
+                <div class="project-removal-view-only">
+
+                    <strong>View-Only Access</strong>
+
+                    <p>
+                        You may review this equipment assignment, but your employee role does not permit equipment removal.
+                    </p>
+
+                </div>
+            }
+
+            <form method="post" asp-route-id="@Model.Assignment.ProjEquipID">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger">
                 </div>
 
                 <!-- EQUIPMENT INFORMATION -->
@@ -41,9 +72,7 @@
 
                         <label>Current Project</label>
 
-                        <input class="form-control"
-                               value="@Model.Project.ProjectName"
-                               readonly />
+                        <input class="form-control" value="@Model.Project.ProjectName" readonly />
 
                     </div>
 
@@ -51,9 +80,7 @@
 
                         <label>Equipment Number</label>
 
-                        <input class="form-control"
-                               value="@Model.Equipment.EquipmentNumber"
-                               readonly />
+                        <input class="form-control" value="@Model.Equipment.EquipmentNumber" readonly />
 
                     </div>
 
@@ -61,9 +88,7 @@
 
                         <label>Equipment Type</label>
 
-                        <input class="form-control"
-                               value="@Model.Equipment.EquipmentType"
-                               readonly />
+                        <input class="form-control" value="@Model.Equipment.EquipmentType" readonly />
 
                     </div>
 
@@ -71,9 +96,17 @@
 
                         <label>Equipment Model</label>
 
-                        <input class="form-control"
-                               value="@Model.Equipment.EquipmentModel"
-                               readonly />
+                        <input class="form-control" value="@Model.Equipment.EquipmentModel" readonly />
+
+                    </div>
+
+                    <!-- EQUIPMENT OWNERSHIP -->
+
+                    <div class="form-group">
+
+                        <label>Ownership Type</label>
+
+                        <input class="form-control" value="@(Model.IsRentalEquipment ? "Heavy Rental" : "Company Owned")" readonly />
 
                     </div>
 
@@ -81,9 +114,7 @@
 
                         <label>Total Engine Hours</label>
 
-                        <input class="form-control"
-                               value="@Model.Equipment.TotalEngineHours.ToString("N1")"
-                               readonly />
+                        <input class="form-control" value="@Model.Equipment.TotalEngineHours.ToString("N2")" readonly />
 
                     </div>
 
@@ -91,9 +122,15 @@
 
                         <label>Engine Status</label>
 
-                        <input class="form-control"
-                               value="@Model.Equipment.EngineStatus"
-                               readonly />
+                        <input class="form-control" value="@Model.Equipment.EngineStatus" readonly />
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Assignment ID</label>
+
+                        <input class="form-control" value="@Model.Assignment.ProjEquipID" readonly />
 
                     </div>
 
@@ -101,9 +138,7 @@
 
                         <label>Assigned Date</label>
 
-                        <input class="form-control"
-                               value="@Model.Assignment.AssignedDate.ToString("MM/dd/yyyy")"
-                               readonly />
+                        <input class="form-control" value="@Model.FormatDateTime(Model.Assignment.AssignedDate)" readonly />
 
                     </div>
 
@@ -111,9 +146,13 @@
 
                         <label>Removal Date</label>
 
-                        <input class="form-control"
-                               value="Automatically recorded"
-                               readonly />
+                        <input class="form-control" value="Automatically recorded" readonly />
+
+                        <small class="project-removal-field-note">
+
+                            Recorded using the simulation clock.
+
+                        </small>
 
                     </div>
 
@@ -137,18 +176,22 @@
 
                 </div>
 
-                <!-- ASSIGNMENT CHANGE -->
+                <!-- ASSIGNMENT TRANSITION -->
 
                 <div class="removal-transition">
 
                     <div class="removal-location">
 
                         <span class="removal-location-label">
+
                             Current Assignment
+
                         </span>
 
                         <strong>
+
                             @Model.Project.ProjectName
+
                         </strong>
 
                         <span class="crew-badge crew-@(Model.Assignment.CrewType.ToLowerInvariant())">
@@ -160,22 +203,126 @@
                     </div>
 
                     <div class="removal-arrow">
+
                         &rarr;
+
                     </div>
 
                     <div class="removal-location">
 
                         <span class="removal-location-label">
+
                             New Assignment
+
                         </span>
 
-                        <strong class="standby-text">
-                            Standby
+                        @if (Model.IsRentalEquipment)
+                        {
+                            <strong class="rental-unassigned-text">
+
+                                Unassigned
+
+                            </strong>
+
+                            <span class="removal-active-rental">
+
+                                Active Rental
+
+                            </span>
+                        }
+                        else
+                        {
+                            <strong class="standby-text">
+
+                                Standby
+
+                            </strong>
+
+                            <span class="unassigned-crew">
+
+                                Unassigned
+
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+                <!-- REMOVAL REQUIREMENTS -->
+
+                <div class="project-removal-requirements">
+
+                    <h3>Removal Requirements</h3>
+
+                    <!-- PROJECT STATUS -->
+
+                    <div class="project-removal-check-row">
+
+                        <span>Project is active</span>
+
+                        <strong class="@(Model.Project.ProjectStatus == "Active" ? "removal-check-passed" : "removal-check-failed")">
+
+                            @(Model.Project.ProjectStatus == "Active" ? "Passed" : "Blocked")
+
                         </strong>
 
-                        <span class="unassigned-crew">
-                            Unassigned
-                        </span>
+                    </div>
+
+                    <!-- EQUIPMENT AVAILABILITY -->
+
+                    <div class="project-removal-check-row">
+
+                        <span>Equipment is not archived</span>
+
+                        <strong class="@(!Model.Equipment.IsSold && !Model.Equipment.IsOutOfService ? "removal-check-passed" : "removal-check-failed")">
+
+                            @(!Model.Equipment.IsSold && !Model.Equipment.IsOutOfService ? "Passed" : "Blocked")
+
+                        </strong>
+
+                    </div>
+
+                    <!-- RENTAL STATUS -->
+
+                    @if (Model.IsRentalEquipment)
+                    {
+                        <div class="project-removal-check-row">
+
+                            <span>Equipment has not been returned</span>
+
+                            <strong class="@(!Model.Equipment.IsReturnedRental ? "removal-check-passed" : "removal-check-failed")">
+
+                                @(!Model.Equipment.IsReturnedRental ? "Passed" : "Blocked")
+
+                            </strong>
+
+                        </div>
+                    }
+
+                    <!-- ENGINE STATUS -->
+
+                    <div class="project-removal-check-row">
+
+                        <span>Equipment engine is Off</span>
+
+                        <strong class="@(Model.Equipment.EngineStatus == "Off" && !Model.Equipment.EngineStartedAt.HasValue ? "removal-check-passed" : "removal-check-failed")">
+
+                            @(Model.Equipment.EngineStatus == "Off" && !Model.Equipment.EngineStartedAt.HasValue ? "Passed" : "Blocked")
+
+                        </strong>
+
+                    </div>
+
+                    <!-- OVERALL VALIDATION -->
+
+                    <div class="project-removal-check-row removal-overall-check">
+
+                        <span>All operational requirements</span>
+
+                        <strong class="@(Model.CanRemove ? "removal-check-passed" : "removal-check-failed")">
+                            @(Model.CanRemove ? "Passed" : "Blocked")
+                        </strong>
 
                     </div>
 
@@ -187,17 +334,33 @@
 
                     <strong>Confirm Equipment Removal</strong>
 
-                    <p>
-                        This equipment will be removed from
-                        @Model.Project.ProjectName and returned
-                        to standby.
-                    </p>
+                    @if (Model.IsRentalEquipment)
+                    {
+                        <p>
+                            This rental equipment will be removed from @Model.Project.ProjectName and become unassigned.
+                        </p>
+
+                        <p>
+                            The rental agreement will remain active. This operation does not return the equipment to the rental company.
+                        </p>
+
+                        <p>
+                            The equipment will remain available in the active rental inventory, subject to normal operational requirements.
+                        </p>
+                    }
+                    else
+                    {
+                        <p>
+                            This equipment will be removed from @Model.Project.ProjectName and returned to standby.
+                        </p>
+
+                        <p>
+                            The equipment will remain in the company inventory.
+                        </p>
+                    }
 
                     <p>
-                        All previous project and crew assignment
-                        records will be preserved.
-                        The equipment will remain in the
-                        company inventory.
+                        All previous project assignments, crew assignments, and recorded engine hours will be preserved.
                     </p>
 
                 </div>
@@ -208,9 +371,25 @@
                 {
                     <div class="removal-blocked">
 
-                        <strong>Equipment Removal Unavailable</strong>
+                        <strong>
+
+                            Equipment Removal Unavailable
+
+                        </strong>
 
                         <p>@Model.RemovalBlockReason</p>
+
+                    </div>
+                }
+                else if (Model.CanManageEquipment)
+                {
+                    <div class="project-removal-ready">
+
+                        <strong>Ready for Removal</strong>
+
+                        <p>
+                            All operational removal requirements have been satisfied.
+                        </p>
 
                     </div>
                 }
@@ -219,20 +398,15 @@
 
                 <div class="form-actions">
 
-                    <button type="submit"
-                            class="btn-danger-custom"
-                            disabled="@(!Model.CanRemove)">
+                    @if (Model.CanManageEquipment)
+                    {
+                        <button type="submit" class="btn-danger-custom" disabled="@(!Model.CanRemove)">
+                            Remove Equipment
+                        </button>
+                    }
 
-                        Remove Equipment
-
-                    </button>
-
-                    <a asp-page="./Details"
-                       asp-route-id="@Model.Project.ProjectID"
-                       class="btn-cancel">
-
-                        Cancel
-
+                    <a asp-page="./Details" asp-route-id="@Model.Project.ProjectID" class="btn-cancel">
+                        @(Model.CanManageEquipment ? "Cancel" : "Back to Project")
                     </a>
 
                 </div>

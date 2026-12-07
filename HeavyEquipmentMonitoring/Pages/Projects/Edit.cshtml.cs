@@ -4,19 +4,27 @@ using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Models;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Authorization;
+using HeavyEquipmentMonitoring.Services;
 
 namespace HeavyEquipmentMonitoring.Pages.Projects;
 
+[Authorize]
 public class EditModel : PageModel
 {
     private readonly ApplicationDbContext _context;
-    public EditModel(ApplicationDbContext context)
+    private readonly SimulationClock _simulationClock;
+
+    public EditModel(ApplicationDbContext context, SimulationClock simulationClock)
     {
         _context = context;
+        _simulationClock = simulationClock;
     }
 
     public int ProjectID {get; set;}
     public string CurrentStatus {get; set;} = string.Empty;
+    public bool CanManageProject => User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Office Staff");
+
     [BindProperty]
     public ProjectInput Input {get; set;} = new();
     public class ProjectInput
@@ -37,11 +45,21 @@ public class EditModel : PageModel
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
+        if (!CanManageProject)
+        {
+            return Forbid();
+        
+        }
         var project = await _context.Project.AsNoTracking().FirstOrDefaultAsync(p => p.ProjectID == id);
 
-        if (project == null || project.ProjectStatus == "Completed")
+        if (project == null)
         {
             return NotFound();
+        }
+
+        if (project.ProjectStatus == "Completed")
+        {
+            return RedirectToPage("./ArchiveDetails", new { id = project.ProjectID });
         }
 
         ProjectID = project.ProjectID;
@@ -126,7 +144,7 @@ public class EditModel : PageModel
 
         // Validate active project start date
 
-        if (Input.ProjectStatus == "Active" && Input.StartDate!.Value.Date > DateTime.Today)
+        if (Input.ProjectStatus == "Active" && Input.StartDate!.Value.Date > _simulationClock.LocalNow.Date)
         {
             ModelState.AddModelError(
                 "Input.StartDate",
@@ -137,13 +155,25 @@ public class EditModel : PageModel
 
         // Prevent start date from conflicting with assignment history
 
-        bool conflictingAssignment = await _context.ProjectEquipment.AnyAsync(pe => pe.ProjectID == id && pe.AssignedDate < Input.StartDate!.Value.Date);
+        var centralTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central Standard Time");
+
+        DateTime projectStartLocal = DateTime.SpecifyKind(Input.StartDate!.Value.Date, DateTimeKind.Unspecified);
+
+        DateTime projectStartUtc = TimeZoneInfo.ConvertTimeToUtc( projectStartLocal, centralTimeZone);
+
+        // Check historical heavy equipment assignments.
+
+        bool conflictingHeavyAssignment = await _context.ProjectEquipment.AnyAsync(pe => pe.ProjectID == id && pe.AssignedDate < projectStartUtc);
+
+        // Check historical small rental assignments.
+
+        bool conflictingSmallAssignment = await _context.SmallRentalAssignment.AnyAsync(a => a.ProjectID == id && a.AssignedDate < projectStartUtc);
+
+        bool conflictingAssignment = conflictingHeavyAssignment || conflictingSmallAssignment;
 
         if (conflictingAssignment)
         {
-            ModelState.AddModelError(
-                "Input.StartDate",
-                "The start date cannot be later than an existing equipment assignment.");
+            ModelState.AddModelError( "Input.StartDate", "The start date cannot be later than an existing equipment or rental assignment.");
 
             return Page();
         }

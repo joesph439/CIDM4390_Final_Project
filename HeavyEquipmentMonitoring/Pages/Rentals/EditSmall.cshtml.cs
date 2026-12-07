@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HeavyEquipmentMonitoring.Pages.Rentals;
 
-[Authorize(Roles = "Admin,Supervisor,Office Staff")]
+[Authorize]
 public class EditSmallModel : PageModel
 {
     private readonly ApplicationDbContext _context;
@@ -24,12 +24,14 @@ public class EditSmallModel : PageModel
         _clock = clock;
         _rentalStatusService = rentalStatusService;
     }
+    private bool HasManagementPermission()
+    {
+        return User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Office Staff");
+    }
 
     // EXISTING RENTAL RECORD
 
     public SmallRental RentalRecord {get; private set;} = null!;
-
-    [BindProperty]
     public SmallRentalEditInput Input {get; set;} = new();
 
     public List<string> RateTypes {get;} = new()
@@ -42,11 +44,36 @@ public class EditSmallModel : PageModel
     public string CurrentProjectName {get; private set;} = "Unassigned";
     public string CurrentCrewType {get; private set;}  = "—";
     public bool HasAssignmentConflict {get; private set;}
+    public bool CanManageRental {get; private set;}
+
+    // RETURN REQUIREMENTS
+
+    public bool IsRentalActive { get; private set;}
+    public int ActiveAssignmentCount {get; private set;}
+    public bool CanReturnRental {get; private set;}
+    public string ReturnBlockedReason {get; private set;} = string.Empty;
+
+    // RETURN CONDITION OPTIONS
+    public List<string> ReturnConditions {get;} = new()
+    {
+        "Good Condition",
+        "Fair Condition",
+        "Damaged",
+        "Mechanical Issues"
+    };
+
+    // RETURN FORM INPUT
+    public SmallRentalReturnInput ReturnInput {get; set;} = new();
 
     // LOAD EDIT PAGE
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
+        if (!HasManagementPermission())
+        {
+            return Forbid();
+        }
+
         if (!await LoadRentalAsync(id))
         {
             return NotFound();
@@ -61,32 +88,210 @@ public class EditSmallModel : PageModel
 
         // POPULATE EXISTING RENTAL INFORMATION
 
-        Input = new SmallRentalEditInput
-        {
-            RentalNumber = RentalRecord.RentalNumber,
-
-            EquipmentType = RentalRecord.EquipmentType,
-
-            EquipmentModel = RentalRecord.EquipmentModel,
-
-            SerialNumber = RentalRecord.SerialNumber,
-
-            RentalCompany = RentalRecord.RentalCompany,
-
-            RentalAgreementNumber = RentalRecord.RentalAgreementNumber,
-
-            RentalRate = RentalRecord.RentalRate,
-
-            RateType = RentalRecord.RateType,
-
-            Notes = RentalRecord.Notes ?? string.Empty
-        };
+        PopulateEditInput();
 
         return Page();
     }
 
-    // SAVE RENTAL CHANGES
+    // PROCESS SMALL RENTAL RETURN
 
+    public async Task<IActionResult> OnPostReturnAsync(int id)
+    {
+        // VERIFY EMPLOYEE PERMISSIONS
+
+        if (!HasManagementPermission())
+        {
+            return Forbid();
+        }
+
+        string? userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userID))
+        {
+            return Challenge();
+        }
+
+        // LOAD RENTAL INFORMATION
+
+        if (!await LoadRentalAsync(id))
+        {
+            return NotFound();
+        }
+
+        PopulateEditInput();
+
+        // PREVENT DUPLICATE RETURNS
+
+        if (RentalRecord.EndDate.HasValue)
+        {
+            return RedirectToPage("./SmallDetails", new { id });
+        }
+
+        // BIND RETURN FORM ONLY
+
+        if (!await TryUpdateModelAsync( ReturnInput, nameof(ReturnInput)) || !ModelState.IsValid)
+        {
+            return Page();
+        }
+
+        // NORMALIZE RETURN INFORMATION
+
+        ReturnInput.ReturnCondition = ReturnInput.ReturnCondition.Trim();
+
+        ReturnInput.ReturnNotes = NormalizeOptional(ReturnInput.ReturnNotes);
+
+        // VALIDATE RETURN CONDITION
+
+        if (!ReturnConditions.Contains( ReturnInput.ReturnCondition))
+        {
+            ModelState.AddModelError( "ReturnInput.ReturnCondition", "Select a valid return condition.");
+        }
+
+        // VALIDATE EMPLOYEE CONFIRMATION
+
+        if (!ReturnInput.ConfirmReturn)
+        {
+            ModelState.AddModelError("ReturnInput.ConfirmReturn", "You must confirm the rental return.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return Page();
+        }
+
+        // VALIDATE RETURN REQUIREMENTS
+
+        if (!CanReturnRental)
+        {
+            ModelState.AddModelError(string.Empty, ReturnBlockedReason);
+
+            return Page();
+        }
+
+        try
+        {
+            // BEGIN RETURN TRANSACTION
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            // RELOAD CURRENT DATABASE INFORMATION
+
+            if (!await LoadRentalAsync(id))
+            {
+                return NotFound();
+            }
+
+            PopulateEditInput();
+
+            // REVALIDATE RETURN REQUIREMENTS
+
+            if (!CanReturnRental)
+            {
+                ModelState.AddModelError(string.Empty, ReturnBlockedReason);
+
+                return Page();
+            }
+
+        // CAPTURE SIMULATED RETURN TIMESTAMP
+
+        DateTime now = _clock.UtcNowSeconds;
+
+        // VALIDATE RENTAL TIMESTAMPS
+
+        if (RentalRecord.StartDate == default
+            || now < RentalRecord.StartDate
+            || now < RentalRecord.CreatedAt
+            || (RentalRecord.UpdatedAt.HasValue && now < RentalRecord.UpdatedAt.Value))
+        {
+            ModelState.AddModelError(string.Empty, "The rental timestamps are invalid " + "or later than the simulation clock.");
+
+            return Page();
+        }
+
+        // VERIFY PROJECT ASSIGNMENT HISTORY
+
+        bool invalidAssignmentHistory = await _context.SmallRentalAssignment.AnyAsync(a => a.SmallRentalID == id
+                    && (a.AssignedDate < RentalRecord.StartDate
+                        || a.AssignedDate < RentalRecord.CreatedAt
+                        || a.AssignedDate > now
+                        || (a.RemovedDate.HasValue  && (a.RemovedDate.Value > now
+                        || a.RemovedDate.Value < a.AssignedDate
+                            )
+                        )
+                    ));
+
+        if (invalidAssignmentHistory)
+        {
+            ModelState.AddModelError( string.Empty, "The rental contains invalid project " + "assignment timestamps.");
+
+            return Page();
+        }
+
+        // CLOSE SMALL RENTAL AGREEMENT
+
+        int updatedRentalRows = await _context.SmallRental
+                .Where(r =>
+                    r.SmallRentalID == id
+                    && r.EndDate == null
+                    && r.UpdatedAt == RentalRecord.UpdatedAt
+                    && !_context.SmallRentalAssignment.Any(a => a.SmallRentalID == r.SmallRentalID && a.RemovedDate == null))
+
+                .ExecuteUpdateAsync(setters => setters
+
+                    .SetProperty( r => r.EndDate, (DateTime?)now)
+
+                    .SetProperty( r => r.ReturnCondition, ReturnInput.ReturnCondition)
+
+                    .SetProperty( r => r.ReturnNotes, ReturnInput.ReturnNotes)
+
+                    .SetProperty( r => r.ReturnedByUserID, userID)
+
+                    .SetProperty( r => r.UpdatedAt, (DateTime?)now)
+                );
+
+            if (updatedRentalRows != 1)
+            {
+                await transaction.RollbackAsync();
+
+                ModelState.AddModelError(string.Empty, "The rental was changed, assigned, " + "or returned by another employee. " + "Reload the page before continuing.");
+
+                return Page();
+            }
+
+            // COMMIT RENTAL RETURN
+
+            await transaction.CommitAsync();
+        }
+        catch (Exception ex) when (ex is DbUpdateException || ex is System.Data.Common.DbException)
+        {
+            _context.ChangeTracker.Clear();
+
+            if (!await LoadRentalAsync(id))
+            {
+                return NotFound();
+            }
+
+            if (RentalRecord.EndDate.HasValue)
+            {
+                return RedirectToPage("./SmallDetails", new { id });
+            }
+
+            PopulateEditInput();
+
+            ModelState.AddModelError(string.Empty, "The rental return could not be completed. " + "Please refresh the page and try again.");
+
+            return Page();
+        }
+
+        // SUCCESS NOTIFICATION
+
+        TempData["SuccessMessage"] = $"Small rental {RentalRecord.RentalNumber} " + "was successfully returned to the rental company.";
+
+        return RedirectToPage("./Index");
+    }
+
+
+    // SAVE RENTAL CHANGES
     public async Task<IActionResult> OnPostAsync(int id)
     {
         string? userID = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -108,7 +313,7 @@ public class EditSmallModel : PageModel
             return RedirectToPage("./SmallDetails", new { id });
         }
 
-        if (!ModelState.IsValid)
+        if (!await TryUpdateModelAsync(Input, nameof(Input)) || !ModelState.IsValid)
         {
             return Page();
         }
@@ -305,6 +510,12 @@ public class EditSmallModel : PageModel
 
         // LOAD CURRENT PROJECT ASSIGNMENT
 
+        CurrentProjectName = "Unassigned";
+
+        CurrentCrewType = "—";
+
+        HasAssignmentConflict = false;
+
         var assignments = await (
 
             from assignment in _context.SmallRentalAssignment.AsNoTracking()
@@ -339,6 +550,7 @@ public class EditSmallModel : PageModel
             CurrentCrewType = assignments[0].CrewType;
         }
 
+        await LoadReturnRequirementsAsync();
         return true;
     }
 
@@ -410,5 +622,93 @@ public class EditSmallModel : PageModel
         [MaxLength(2000)]
         [Display(Name = "Rental Notes")]
         public string Notes {get; set;} = string.Empty;
+    }
+    // RETURN RENTAL INPUT MODEL
+
+    public class SmallRentalReturnInput
+    {
+        [Required(ErrorMessage = "Select a return condition.")]
+        [MaxLength(100)]
+        [Display(Name = "Return Condition")]
+        public string ReturnCondition {get; set;} = string.Empty;
+
+        [MaxLength(2000)]
+        [Display(Name = "Return Notes")]
+        public string? ReturnNotes {get; set;}
+
+        [Display(Name = "Confirm Rental Return")]
+        public bool ConfirmReturn {get; set;}
+    }
+
+    private void PopulateEditInput()
+    {
+        Input = new SmallRentalEditInput
+        {
+        RentalNumber = RentalRecord.RentalNumber,
+
+        EquipmentType = RentalRecord.EquipmentType,
+
+        EquipmentModel = RentalRecord.EquipmentModel,
+
+        SerialNumber = RentalRecord.SerialNumber,
+
+        RentalCompany = RentalRecord.RentalCompany,
+
+        RentalAgreementNumber = RentalRecord.RentalAgreementNumber,
+
+        RentalRate = RentalRecord.RentalRate,
+
+        RateType = RentalRecord.RateType,
+
+        Notes = RentalRecord.Notes ?? string.Empty
+        };
+    }
+
+
+    // VALIDATE SMALL RENTAL RETURN REQUIREMENTS
+
+    private async Task LoadReturnRequirementsAsync()
+    {
+        CanManageRental = HasManagementPermission();
+
+        IsRentalActive = _rentalStatusService.IsActive(RentalRecord.EndDate);
+
+        // CHECK ACTIVE PROJECT ASSIGNMENTS
+
+        ActiveAssignmentCount = await _context.SmallRentalAssignment.CountAsync(a =>a.SmallRentalID == RentalRecord.SmallRentalID && a.RemovedDate == null);
+
+        // RESET RETURN VALIDATION
+
+        CanReturnRental = false;
+
+        ReturnBlockedReason = string.Empty;
+
+        // VALIDATE RENTAL STATUS
+
+        if (!IsRentalActive)
+        {
+            ReturnBlockedReason = "This rental agreement has already been closed.";
+        }
+
+        // VALIDATE ASSIGNMENT CONFLICTS
+
+        else if (ActiveAssignmentCount > 1)
+        {
+            ReturnBlockedReason = "Multiple active project assignments were " + "detected. Resolve the assignment conflict " + "before returning this rental.";
+        }
+
+        // VALIDATE PROJECT ASSIGNMENT
+
+        else if (ActiveAssignmentCount > 0)
+        {
+            ReturnBlockedReason = "The rental must be removed from its project " + "before being returned to the rental company.";
+        }
+
+        // ALL OPERATIONAL REQUIREMENTS SATISFIED
+
+        else
+        {
+            CanReturnRental = true;
+        }
     }
 }

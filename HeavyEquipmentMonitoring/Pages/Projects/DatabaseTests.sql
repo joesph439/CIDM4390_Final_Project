@@ -1,12 +1,30 @@
 SELECT
-    sr.RentalNumber,
-    sra.SmallRentalAssignmentID,
-    sra.ProjectID,
-    sra.CrewType,
-    sra.AssignedDate,
-    sra.RemovedDate
-FROM SmallRental sr
-LEFT JOIN SmallRentalAssignment sra
-    ON sr.SmallRentalID = sra.SmallRentalID
-    AND sra.RemovedDate IS NULL
-WHERE sr.RentalNumber = 'SR-1001';
+    r.RentalEquipmentID,
+    e.EquipmentNumber,
+    e.OwnershipType,
+    e.IsReturnedRental,
+    e.EngineStatus,
+    r.RentalCompany,
+    r.StartDate,
+    r.EndDate,
+    ROUND(r.StartingEngineHours, 2)
+        AS StartingHours,
+    ROUND(r.ReturningEngineHours, 2)
+        AS ReturningHours,
+    ROUND(
+        r.ReturningEngineHours -
+        r.StartingEngineHours, 2
+    ) AS RentalHoursUsed,
+    r.ReturnCondition,
+    r.ReturnNotes,
+    u.UserName AS ReturnedBy
+
+FROM RentalEquipment r
+
+INNER JOIN Equipment e
+    ON r.EquipmentID = e.EquipmentID
+
+LEFT JOIN AspNetUsers u
+    ON r.ReturnedByUserID = u.Id
+
+WHERE e.EquipmentNumber = 'R-9001';

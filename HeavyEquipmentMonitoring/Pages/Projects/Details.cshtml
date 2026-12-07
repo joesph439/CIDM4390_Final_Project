@@ -8,6 +8,12 @@
 <div class="equipment-dashboard">
 
     <!-- PROJECT INFORMATION -->
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="rental-success-message" role="status">
+            @successMessage
+        </div>
+    }
 
     <section class="dashboard-panel project-header">
 
@@ -74,7 +80,13 @@
             <div class="summary-value">@Model.OffEquipment</div>
         </div>
 
+        <div class="summary-card small-rental-card">
+            <div class="summary-label">Small Rentals</div>
+            <div class="summary-value">@Model.AssignedSmallRentals</div>
+        </div>
+
     </div>
+
 
     <!-- PROJECT ANALYTICS -->
 
@@ -125,7 +137,7 @@
             <div class="panel-header">
                 <h2>Engine Hours by Crew</h2>
             </div>
-                <div class="chart-container">
+            <div class="chart-container">
 
                 @if (Model.CrewEngineHours.Any(h => h > 0))
                 {
@@ -139,7 +151,6 @@
                     </p>
                 }
 
-                </div>
             </div>
         </section>
 
@@ -157,9 +168,7 @@
 
                 @if (Model.Project.ProjectStatus == "Active")
                 {
-                    <a asp-page="./AssignEquipment"
-                       asp-route-id="@Model.Project.ProjectID"
-                       class="btn-gold">
+                    <a asp-page="./AssignEquipment" asp-route-id="@Model.Project.ProjectID" class="btn-gold">
                         Assign Equipment
                     </a>
                 }
@@ -286,6 +295,150 @@
         </div>
 
     </section>
+
+    <!-- ASSIGNED SMALL RENTAL EQUIPMENT -->
+
+    <section class="dashboard-panel project-small-rental-panel">
+
+        <div class="panel-header">
+
+            <h2>
+                Small Rental Equipment (@Model.AssignedSmallRentals)
+            </h2>
+
+            @if (Model.CanManageSmallRentals)
+            {
+                <a asp-page="./AssignSmallRental" asp-route-id="@Model.Project.ProjectID" class="btn-gold">
+                    + Add Small Rental
+                </a>
+            }
+
+        </div>
+
+        <div class="rental-table-wrapper">
+
+            <table class="equipment-table project-small-rental-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Rental Number</th>
+
+                        <th>Crew</th>
+
+                        <th>Equipment Type</th>
+
+                        <th>Equipment Model</th>
+
+                        <th>Rental Company</th>
+
+                        <th>Assigned Date</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model.SmallRentalList.Any())
+                    {
+                        @foreach (var rental in Model.SmallRentalList)
+                        {
+                            <tr>
+
+                                <!-- RENTAL NUMBER -->
+
+                                <td>
+                                    @rental.RentalNumber
+                                </td>
+
+                                <!-- CREW TYPE -->
+
+                                <td>
+
+                                    <span class="rental-crew-badge rental-crew-@(rental.CrewType.ToLowerInvariant())">
+                                        @rental.CrewType
+                                    </span>
+
+                                </td>
+
+                                <!-- EQUIPMENT TYPE -->
+
+                                <td>
+                                    @rental.EquipmentType
+                                </td>
+
+                                <!-- EQUIPMENT MODEL -->
+
+                                <td>
+                                    @(rental.EquipmentModel ?? "—")
+                                </td>
+
+                                <!-- RENTAL COMPANY -->
+
+                                <td>
+                                    @rental.RentalCompany
+                                </td>
+
+                                <!-- ASSIGNED DATE -->
+
+                                <td>
+
+                                    @Model.FormatDateTime( rental.AssignedDate)
+
+                                </td>
+
+                                <!-- ACTIONS -->
+
+                                <td>
+
+                                    <div class="project-small-rental-actions">
+
+                                        <!-- ALL USERS -->
+
+                                        <a asp-page="/Rentals/SmallDetails" asp-route-id="@rental.SmallRentalID" class="btn-details">
+                                            Details
+                                        </a>
+
+                                        <!-- AUTHORIZED USERS ONLY -->
+
+                                        @if (Model.CanManageSmallRentals)
+                                        {
+                                            <a asp-page="./TransferSmallRental" asp-route-id="@rental.SmallRentalAssignmentID" class="btn-edit">
+                                                Transfer
+                                            </a>
+
+                                            <a asp-page="./RemoveSmallRental" asp-route-id="@rental.SmallRentalAssignmentID" class="btn-archive">
+                                                Remove
+                                            </a>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="7" class="project-small-rental-empty">
+                                No small rental equipment is currently assigned to this project.
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </section>
+
 
     <!-- PAGE ACTIONS -->
 

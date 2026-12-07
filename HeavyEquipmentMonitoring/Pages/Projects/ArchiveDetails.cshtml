@@ -1,0 +1,974 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Projects.ArchiveDetailsModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Archived Project Details";
+}
+
+<div class="equipment-dashboard archive-details-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PROJECT HEADER -->
+
+        <div class="project-archive-header">
+
+            <div>
+
+                <span class="archive-project-reference">
+                    Archived Project #@Model.Project.ProjectID
+                </span>
+
+                <h1>@Model.Project.ProjectName</h1>
+
+                <span class="project-archive-status">
+                    @Model.Project.ProjectStatus
+                </span>
+
+            </div>
+
+            <a asp-page="./Archive" class="btn-cancel">
+                Back to Project Archive
+            </a>
+
+        </div>
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="archive-completion-success">
+                @successMessage
+            </div>
+        }
+
+        <!-- DATA INTEGRITY WARNINGS -->
+
+        @if (Model.HasAssignmentConflict || Model.HasRentalHistoryConflict || Model.HasInvalidProjectDates)
+        {
+            <div class="archive-details-warning">
+
+                <strong>Historical Data Warning</strong>
+
+                @if (Model.HasAssignmentConflict)
+                {
+                    <p>
+                        One or more historical assignments remain open or contain invalid dates.
+                    </p>
+                }
+
+                @if (Model.HasRentalHistoryConflict)
+                {
+                    <p>
+                        One or more heavy rental assignments contain missing or conflicting rental agreement information.
+                    </p>
+                }
+
+                @if (Model.HasInvalidProjectDates)
+                {
+                    <p>
+                        This project contains invalid start or completion dates.
+                    </p>
+                }
+
+                <p>
+                    Historical records are displayed without automatically modifying the database.
+                </p>
+
+            </div>
+        }
+
+        <!-- PROJECT INFORMATION -->
+
+        <section class="dashboard-panel archive-project-information">
+
+            <div class="panel-header">
+
+                <h2>Project Information</h2>
+
+            </div>
+
+            <div class="archive-project-information-grid">
+
+                <div class="archive-information-card">
+
+                    <span>Project Start Date</span>
+
+                    <strong>
+
+                        @Model.FormatProjectDate(Model.Project.StartDate)
+
+                    </strong>
+
+                </div>
+
+                <div class="archive-information-card">
+
+                    <span>Completion Date</span>
+
+                    <strong>
+
+                        @Model.FormatProjectDate(Model.Project.EndDate)
+
+                    </strong>
+
+                </div>
+
+                <div class="archive-information-card">
+
+                    <span>Project Duration</span>
+
+                    <strong>
+
+                        @Model.FormatProjectDuration()
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="summary-grid archive-details-summary">
+
+            <div class="summary-card archive-owned-card">
+
+                <h3>Company-Owned Equipment</h3>
+
+                <div class="archive-summary-value">
+
+                    @Model.OwnedEquipmentCount
+
+                </div>
+
+            </div>
+
+            <div class="summary-card archive-heavy-card">
+
+                <h3>Heavy Rentals Used</h3>
+
+                <div class="archive-summary-value">
+
+                    @Model.HeavyRentalCount
+
+                </div>
+
+            </div>
+
+            <div class="summary-card archive-small-card">
+
+                <h3>Small Rentals Used</h3>
+
+                <div class="archive-summary-value">
+
+                    @Model.SmallRentalCount
+
+                </div>
+
+            </div>
+
+            <div class="summary-card archive-hours-card">
+
+                <h3>Project Engine Hours</h3>
+
+                <div class="archive-summary-value">
+
+                    @Model.FormatEngineHours(Model.TotalProjectEngineHours)
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PROJECT ANALYTICS -->
+
+        <div class="archive-analytics-grid">
+
+            <!-- MOST USED EQUIPMENT -->
+
+            <section class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <h2>Most Used Equipment</h2>
+
+                </div>
+
+                @if (Model.TopEquipmentLabels.Any())
+                {
+                    <div class="archive-chart-container">
+
+                        <canvas id="archiveEquipmentChart" role="img" aria-label="Most used equipment by recorded project engine hours">
+                        </canvas>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="archive-chart-empty">
+                        No equipment usage recorded for this project.
+                    </div>
+                }
+
+            </section>
+
+            <!-- ENGINE HOURS BY CREW -->
+
+            <section class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <h2>Engine Hours by Crew</h2>
+
+                </div>
+
+                @if (Model.CrewEngineHours.Any(h => h > 0))
+                {
+                    <div class="archive-chart-container">
+
+                        <canvas id="archiveCrewChart" role="img" aria-label="Recorded project engine hours by crew">
+                        </canvas>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="archive-chart-empty">
+                        No crew engine hours recorded for this project.
+                    </div>
+                }
+
+            </section>
+
+        </div>
+
+        <!-- COMPANY-OWNED EQUIPMENT HISTORY -->
+
+        <section class="dashboard-panel archive-history-panel">
+
+            <div class="panel-header">
+
+                <h2>Company-Owned Equipment History</h2>
+
+                <span class="archive-record-count">
+
+                    @Model.OwnedEquipmentList.Count Assignments
+
+                </span>
+
+            </div>
+
+            <div class="archive-history-table-wrapper">
+
+                <table class="equipment-table archive-history-table archive-owned-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Equipment Number</th>
+
+                            <th>Crew</th>
+
+                            <th>Equipment Type</th>
+
+                            <th>Equipment Model</th>
+
+                            <th>Assigned Date</th>
+
+                            <th>Removed Date</th>
+
+                            <th>Assignment Duration</th>
+
+                            <th>Project Hours</th>
+
+                            <th>Current Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var equipment in Model.OwnedEquipmentList)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <strong class="archive-equipment-number">
+                                        @equipment.EquipmentNumber
+                                    </strong>
+
+                                    <small class="archive-assignment-id">
+                                        Assignment #@equipment.ProjEquipID
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="archive-crew-badge @GetCrewClass(equipment.CrewType)">
+                                        @equipment.CrewType
+                                    </span>
+
+                                </td>
+
+                                <td>@equipment.EquipmentType</td>
+
+                                <td>@equipment.EquipmentModel</td>
+
+                                <td>
+
+                                    @Model.FormatDateTime(equipment.AssignedDate)
+
+                                </td>
+
+                                <td>
+
+                                    @Model.FormatDateTime(equipment.RemovedDate)
+
+                                </td>
+
+                                <td>
+
+                                    @Model.FormatAssignmentDuration(equipment.AssignedDate, equipment.RemovedDate)
+
+                                </td>
+
+                                <td class="archive-engine-hours">
+                                    @Model.FormatEngineHours(equipment.ProjectEngineHours)
+                                </td>
+
+                                <td>
+
+                                    <span class="archive-status-badge @GetStatusClass(equipment.CurrentEquipmentStatus)">
+                                        @equipment.CurrentEquipmentStatus
+                                    </span>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!Model.OwnedEquipmentList.Any())
+                        {
+                            <tr>
+
+                                <td colspan="9" class="archive-history-empty">
+                                    No company-owned equipment history recorded.
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- HEAVY RENTAL HISTORY -->
+
+        <section class="dashboard-panel archive-history-panel">
+
+            <div class="panel-header">
+
+                <h2>Heavy Rental History</h2>
+
+                <span class="archive-record-count">
+
+                    @Model.HeavyRentalList.Count History Rows
+
+                </span>
+
+            </div>
+
+            <div class="archive-history-table-wrapper">
+
+                <table class="equipment-table archive-history-table archive-heavy-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Equipment Number</th>
+
+                            <th>Crew</th>
+
+                            <th>Equipment Type</th>
+
+                            <th>Equipment Model</th>
+
+                            <th>Rental Company</th>
+
+                            <th>Assigned Date</th>
+
+                            <th>Removed Date</th>
+
+                            <th>Assignment Duration</th>
+
+                            <th>Project Hours</th>
+
+                            <th>Rental Status</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var rental in Model.HeavyRentalList)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <strong class="archive-equipment-number">
+
+                                        @rental.EquipmentNumber
+
+                                    </strong>
+
+                                    <small class="archive-assignment-id">
+
+                                        Assignment #@rental.ProjEquipID
+
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="archive-crew-badge @GetCrewClass(rental.CrewType)">
+                                        @rental.CrewType
+                                    </span>
+
+                                </td>
+
+                                <td>@rental.EquipmentType</td>
+
+                                <td>@rental.EquipmentModel</td>
+
+                                <td>
+
+                                    @rental.RentalCompany
+
+                                    <small class="archive-assignment-id">
+                                        @(rental.RentalAgreementNumber ?? "—")
+                                    </small>
+
+                                </td>
+
+                                <td>
+                                    @Model.FormatDateTime(rental.AssignedDate)
+                                </td>
+
+                                <td>
+
+                                    @Model.FormatDateTime(rental.RemovedDate)
+
+                                </td>
+
+                                <td>
+                                    @Model.FormatAssignmentDuration(rental.AssignedDate, rental.RemovedDate)
+                                </td>
+
+                                <td class="archive-engine-hours">
+                                    @Model.FormatEngineHours(rental.ProjectEngineHours)
+                                </td>
+
+                                <td>
+
+                                    <span class="archive-status-badge @GetStatusClass(rental.RentalStatus)">
+                                        @rental.RentalStatus
+                                    </span>
+
+                                    @if (rental.HasRentalConflict)
+                                    {
+                                        <small class="archive-row-warning">
+                                            History Conflict
+                                        </small>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    @if (rental.RentalEquipmentID > 0)
+                                    {
+                                        <a asp-page="/Rentals/HeavyDetails" asp-route-id="@rental.RentalEquipmentID" class="btn-details">
+                                            Details
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="archive-unavailable">
+                                            Unavailable
+                                        </span>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!Model.HeavyRentalList.Any())
+                        {
+                            <tr>
+
+                                <td colspan="11" class="archive-history-empty">
+                                    No heavy rental history recorded.
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- SMALL RENTAL HISTORY -->
+
+        <section class="dashboard-panel archive-history-panel">
+
+            <div class="panel-header">
+
+                <h2>Small Rental History</h2>
+
+                <span class="archive-record-count">
+
+                    @Model.SmallRentalList.Count Assignments
+
+                </span>
+
+            </div>
+
+            <div class="archive-history-table-wrapper">
+
+                <table class="equipment-table archive-history-table archive-small-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Rental Number</th>
+
+                            <th>Crew</th>
+
+                            <th>Equipment Type</th>
+
+                            <th>Equipment Model</th>
+
+                            <th>Serial Number</th>
+
+                            <th>Rental Company</th>
+
+                            <th>Assigned Date</th>
+
+                            <th>Removed Date</th>
+
+                            <th>Assignment Duration</th>
+
+                            <th>Rental Status</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var rental in Model.SmallRentalList)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <strong class="archive-equipment-number">
+
+                                        @rental.RentalNumber
+
+                                    </strong>
+
+                                    <small class="archive-assignment-id">
+
+                                        Assignment #@rental.SmallRentalAssignmentID
+
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="archive-crew-badge @GetCrewClass(rental.CrewType)">
+
+                                        @rental.CrewType
+
+                                    </span>
+
+                                </td>
+
+                                <td>@rental.EquipmentType</td>
+
+                                <td>
+
+                                    @(rental.EquipmentModel ?? "—")
+
+                                </td>
+
+                                <td>
+
+                                    @(rental.SerialNumber ?? "—")
+
+                                </td>
+
+                                <td>
+
+                                    @rental.RentalCompany
+
+                                    <small class="archive-assignment-id">
+
+                                        @(rental.RentalAgreementNumber ?? "—")
+
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    @Model.FormatDateTime(rental.AssignedDate)
+
+                                </td>
+
+                                <td>
+
+                                    @Model.FormatDateTime(rental.RemovedDate)
+
+                                </td>
+
+                                <td>
+                                    @Model.FormatAssignmentDuration(rental.AssignedDate, rental.RemovedDate)
+                                </td>
+
+                                <td>
+
+                                    <span class="archive-status-badge @GetStatusClass(rental.RentalStatus)">
+                                        @rental.RentalStatus
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <a asp-page="/Rentals/SmallDetails" asp-route-id="@rental.SmallRentalID" class="btn-details">
+                                        Details
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!Model.SmallRentalList.Any())
+                        {
+                            <tr>
+
+                                <td colspan="11" class="archive-history-empty">
+                                    No small rental history recorded.
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- HISTORICAL RECORD NOTICE -->
+
+        <div class="project-archive-notice">
+
+            <strong>Completed Project History</strong>
+
+            <p>
+                This page provides read-only access to historical project assignments and recorded equipment usage.
+            </p>
+
+            <p>
+                Rental status reflects the current rental agreement status. An active rental does not mean the equipment remains assigned to this completed project.
+            </p>
+
+            <p>
+                Equipment and rental summary counts represent distinct records. Historical tables preserve individual assignments.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+@functions {
+
+    private string GetCrewClass(string? crew)
+    {
+        return crew?.Trim().ToUpperInvariant() switch
+        {
+            "DIRT" => "archive-crew-dirt",
+
+            "ASPHALT" => "archive-crew-asphalt",
+
+            "CONCRETE" => "archive-crew-concrete",
+
+            "UTILITIES" => "archive-crew-utilities",
+
+            _ => "archive-crew-unknown"
+        };
+    }
+
+    private string GetStatusClass(string? status)
+    {
+        return status?.Trim().ToUpperInvariant() switch
+        {
+            "ACTIVE" => "archive-status-active",
+
+            "RETURNED" => "archive-status-returned",
+
+            "SOLD" => "archive-status-sold",
+
+            "OUT OF SERVICE" => "archive-status-outofservice",
+
+            "COMPANY OWNED" => "archive-status-owned",
+
+            _ => "archive-status-unknown"
+        };
+    }
+}
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            if (typeof Chart === "undefined") {
+                return;
+            }
+
+            // CHART DATA
+
+            const equipmentLabels = @Html.Raw(JsonSerializer.Serialize(Model.TopEquipmentLabels));
+
+            const equipmentHours = @Html.Raw(JsonSerializer.Serialize(Model.TopEquipmentHours));
+
+            const crewLabels = @Html.Raw(JsonSerializer.Serialize(Model.CrewLabels));
+
+            const crewHours = @Html.Raw(JsonSerializer.Serialize( Model.CrewEngineHours));
+
+            // ENGINE HOUR FORMATTING
+
+            function formatHours(value) {
+
+                return Number(value).toLocaleString( "en-US",
+                    {
+                        minimumFractionDigits: 2, maximumFractionDigits: 2
+                    }
+                );
+
+            }
+            // SHARED CHART OPTIONS
+
+            function createChartOptions() {
+
+                return {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    indexAxis: "y",
+
+                    plugins: {
+
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+
+                            callbacks: {
+
+                                label: function (context) {
+
+                                    return formatHours(context.parsed.x) + " hrs";
+
+                                }
+
+                            }
+
+                        }
+
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            beginAtZero: true,
+
+                            ticks: {
+
+                                color: "#aeb8c5",
+
+                                callback: function (value) {
+
+                                    return formatHours(value);
+
+                                }
+
+                            },
+
+                            grid: {
+                                color: "#34404f"
+                            },
+
+                            title: {
+
+                                display: true,
+
+                                text: "Engine Hours",
+
+                                color: "#aeb8c5"
+
+                            }
+
+                        },
+
+                        y: {
+
+                            ticks: {
+                                color: "#d1d5db"
+                            },
+
+                            grid: {
+                                display: false
+                            }
+
+                        }
+
+                    }
+
+                };
+
+            }
+
+            // MOST USED EQUIPMENT CHART
+
+            const equipmentCanvas = document.getElementById( "archiveEquipmentChart");
+
+            if (equipmentCanvas) {
+
+                new Chart(equipmentCanvas, {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels: equipmentLabels,
+
+                        datasets: [{
+
+                            label: "Project Engine Hours",
+
+                            data: equipmentHours,
+
+                            backgroundColor: "#4199e1",
+
+                            borderRadius: 4,
+
+                            maxBarThickness: 35
+
+                        }]
+
+                    },
+
+                    options: createChartOptions()
+
+                });
+
+            }
+
+            const crewColorMap = {
+
+                "DIRT": "#79543d",
+                "ASPHALT": "#b8bec5",
+                "CONCRETE": "#467780",
+                "UTILITIES": "#9672c3"
+
+            };
+
+            const crewColors = crewLabels.map(function (crew) {
+
+                return crewColorMap[crew] || "#788391";
+
+            });
+
+            // ENGINE HOURS BY CREW CHART
+
+            const crewCanvas = document.getElementById( "archiveCrewChart");
+
+            if (crewCanvas) {
+
+                new Chart(crewCanvas, {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels: crewLabels,
+
+                        datasets: [{
+
+                            label: "Crew Engine Hours",
+
+                            data: crewHours,
+
+                            backgroundColor: crewColors,
+
+                            borderRadius: 4,
+
+                            maxBarThickness: 35
+
+                        }]
+
+                    },
+
+                    options: createChartOptions()
+
+                });
+
+            }
+
+        });
+
+    </script>
+
+}

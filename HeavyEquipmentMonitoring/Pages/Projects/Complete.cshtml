@@ -7,10 +7,19 @@
 
 <div class="equipment-dashboard">
 
+    <!-- PAGE HEADER -->
+
     <div class="dashboard-header">
+
         <h1>Complete Project</h1>
-        <p>Finalize project operations and preserve historical records.</p>
+
+        <p>
+            Finalize project operations and preserve historical records.
+        </p>
+
     </div>
+
+    <!-- PROJECT INFORMATION -->
 
     <div class="dashboard-panel equipment-form">
 
@@ -20,44 +29,175 @@
 
         <div class="form-content">
 
-            <form method="post"
-                  asp-route-id="@Model.Project.ProjectID">
+            <form method="post" asp-route-id="@Model.Project.ProjectID">
+
+                <div asp-validation-summary="All" class="text-danger">
+                </div>
+
+                <!-- PROJECT INFORMATION -->
 
                 <div class="form-grid">
 
                     <div class="form-group">
+
                         <label>Project Name</label>
 
-                        <input class="form-control"
-                               value="@Model.Project.ProjectName"
-                               readonly />
+                        <input class="form-control" value="@Model.Project.ProjectName" readonly />
+
                     </div>
 
                     <div class="form-group">
+
                         <label>Project Status</label>
 
-                        <input class="form-control"
-                               value="@Model.Project.ProjectStatus"
-                               readonly />
+                        <input class="form-control" value="@Model.Project.ProjectStatus" readonly />
+
                     </div>
 
                     <div class="form-group">
+
                         <label>Start Date</label>
 
-                        <input class="form-control"
-                               value="@Model.Project.StartDate.ToString("MM/dd/yyyy")"
-                               readonly />
+                        <input class="form-control" value="@Model.Project.StartDate.ToString("MM/dd/yyyy")" readonly />
+
                     </div>
 
                     <div class="form-group">
-                        <label>Assigned Equipment</label>
 
-                        <input class="form-control"
-                               value="@Model.AssignedEquipmentCount"
-                               readonly />
+                        <label>Total Assigned Equipment</label>
+
+                        <input class="form-control" value="@Model.TotalAssignedEquipmentCount" readonly />
+
                     </div>
 
                 </div>
+
+                <!-- ASSIGNMENT SUMMARY -->
+
+                <div class="completion-assignment-grid">
+
+                    <!-- HEAVY EQUIPMENT -->
+
+                    <div class="completion-assignment-card">
+
+                        <span class="completion-assignment-label">
+                            Assigned Heavy Equipment
+                        </span>
+
+                        <strong class="completion-assignment-count @(Model.AssignedEquipmentCount == 0 ? "completion-count-ready" : "completion-count-blocked")">
+                            @Model.AssignedEquipmentCount
+                        </strong>
+
+                        @if (Model.AssignedEquipmentCount == 0)
+                        {
+                            <span class="completion-requirement-ready">
+                                Requirement satisfied
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="completion-requirement-blocked">
+                                Removal or transfer required
+                            </span>
+                        }
+
+                    </div>
+
+                    <!-- SMALL RENTAL EQUIPMENT -->
+
+                    <div class="completion-assignment-card">
+
+                        <span class="completion-assignment-label">
+                            Assigned Small Rentals
+                        </span>
+
+                        <strong class="completion-assignment-count @(Model.AssignedSmallRentalCount == 0 ? "completion-count-ready" : "completion-count-blocked")">
+                            @Model.AssignedSmallRentalCount
+                        </strong>
+
+                        @if (Model.AssignedSmallRentalCount == 0)
+                        {
+                            <span class="completion-requirement-ready">
+                                Requirement satisfied
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="completion-requirement-blocked">
+                                Removal or transfer required
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+                <!-- COMPLETION REQUIREMENTS -->
+
+                <div class="completion-requirements">
+
+                    <h3>Completion Requirements</h3>
+
+                    <div class="completion-requirement-row">
+
+                        <span>Project is active</span>
+
+                        @if (Model.Project.ProjectStatus == "Active")
+                        {
+                            <strong class="completion-requirement-ready">
+                                Satisfied
+                            </strong>
+                        }
+                        else
+                        {
+                            <strong class="completion-requirement-blocked">
+                                Not satisfied
+                            </strong>
+                        }
+
+                    </div>
+
+                    <div class="completion-requirement-row">
+
+                        <span>All heavy equipment removed</span>
+
+                        @if (Model.AssignedEquipmentCount == 0)
+                        {
+                            <strong class="completion-requirement-ready">
+                                Satisfied
+                            </strong>
+                        }
+                        else
+                        {
+                            <strong class="completion-requirement-blocked">
+                                Not satisfied
+                            </strong>
+                        }
+
+                    </div>
+
+                    <div class="completion-requirement-row">
+
+                        <span>All small rentals removed</span>
+
+                        @if (Model.AssignedSmallRentalCount == 0)
+                        {
+                            <strong class="completion-requirement-ready">
+                                Satisfied
+                            </strong>
+                        }
+                        else
+                        {
+                            <strong class="completion-requirement-blocked">
+                                Not satisfied
+                            </strong>
+                        }
+
+                    </div>
+
+                </div>
+
+                <!-- COMPLETION STATUS -->
 
                 @if (!Model.CanComplete)
                 {
@@ -70,10 +210,37 @@
                         @if (Model.AssignedEquipmentCount > 0)
                         {
                             <p>
-                                Remaining assigned equipment:
+                                Remaining heavy equipment:
+
                                 <strong>
                                     @Model.AssignedEquipmentCount
                                 </strong>
+
+                            </p>
+                        }
+
+                        @if (Model.AssignedSmallRentalCount > 0)
+                        {
+                            <p>
+
+                                Remaining small rentals:
+
+                                <strong>
+                                    @Model.AssignedSmallRentalCount
+                                </strong>
+
+                            </p>
+                        }
+
+                        @if (Model.TotalAssignedEquipmentCount > 0)
+                        {
+                            <p>
+                                Total remaining assignments:
+
+                                <strong>
+                                    @Model.TotalAssignedEquipmentCount
+                                </strong>
+
                             </p>
                         }
 
@@ -86,46 +253,59 @@
                         <h4>Ready for Completion</h4>
 
                         <p>
-                            All equipment has been removed from
-                            this project.
+                            All heavy equipment and small rentals have been removed from this project.
                         </p>
 
                         <p>
-                            Completing this project will preserve
-                            historical equipment assignments,
-                            engine hours, and other project records.
+                            Completing this project will preserve historical equipment assignments, rental assignments, engine hours, and other project records.
                         </p>
 
                         <p>
-                            The project will become read-only
-                            after completion.
+                            The project will be marked as completed.
                         </p>
 
                     </div>
                 }
 
+                <!-- EMPLOYEE PERMISSIONS -->
+
+                @if (!Model.CanManageProject)
+                {
+                    <div class="completion-permission-notice">
+
+                        <strong>View-Only Access</strong>
+
+                        <p>
+                            You can view project completion information, but your assigned role does not permit you to complete projects.
+                        </p>
+
+                    </div>
+                }
+
+                <!-- PAGE ACTIONS -->
+
                 <div class="completion-actions">
 
-                    <a asp-page="./Details"
-                       asp-route-id="@Model.Project.ProjectID"
-                       class="btn-cancel">
-                        Cancel
+                    <a asp-page="./Details" asp-route-id="@Model.Project.ProjectID" class="btn-cancel">
+
+                        @(Model.CanManageProject ? "Cancel" : "Back to Project")
+
                     </a>
 
-                    @if (Model.CanComplete)
+                    @if (Model.CanManageProject)
                     {
-                        <button type="submit"
-                                class="btn-gold">
-                            Complete Project
-                        </button>
-                    }
-                    else
-                    {
-                        <button type="button"
-                                class="btn-gold"
-                                disabled>
-                            Complete Project
-                        </button>
+                        @if (Model.CanComplete)
+                        {
+                            <button type="submit" class="btn-gold">
+                                Complete Project
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn-gold" disabled>
+                                Complete Project
+                            </button>
+                        }
                     }
 
                 </div>
