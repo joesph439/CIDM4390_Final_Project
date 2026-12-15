@@ -14,10 +14,17 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>{options.SignIn.R
 builder.Services.AddRazorPages();
 // EMAIL CONFIGURATION
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.Configure<ApplicationSettings>(builder.Configuration.GetSection("ApplicationSettings"));
+builder.Services.AddScoped<InvitationEmailService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<UserInvitationService>();
 if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddScoped<EmailTestService>();
+}
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddScoped<InvitationTestService>();
 }
 builder.Services.AddSingleton<InspectionChecklistService>();
 builder.Services.AddSingleton<SimulationClock>();
@@ -29,6 +36,25 @@ builder.Services.AddScoped<RentalStatusService>();
 builder.Services.AddHostedService<EngineSimulationService>();
 
 var app = builder.Build();
+
+// TEMPORARY INVITATION SERVICE TESTING
+
+if (Environment.GetEnvironmentVariable("RUN_INVITATION_TESTS") == "1")
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException("Invitation testing requires Development.");
+    }
+
+    using var testScope = app.Services.CreateScope();
+
+    var invitationTestService = testScope.ServiceProvider.GetRequiredService<InvitationTestService>();
+
+    await invitationTestService.RunTestsAsync();
+
+    return;
+}
+
 // DEVELOPMENT EMAIL TEST
 
 if (args.Contains("--test-email"))

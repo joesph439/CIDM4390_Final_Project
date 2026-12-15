@@ -51,6 +51,14 @@
                 @successMessage
             </div>
         }
+        @if (TempData["WarningMessage"] is string warningMessage)
+        {
+            <div class="user-warning-message" role="alert">
+                <strong>Invitation Delivery Warning</strong>
+
+                <div>@warningMessage</div>
+            </div>
+        }
 
         <!-- VIEW ONLY NOTICE -->
 

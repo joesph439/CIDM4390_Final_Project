@@ -11654,3 +11654,21 @@ a.inspection-page-link:hover {
     }
 
 }
+/* User Management - Invitation Warning */
+
+.user-warning-message {
+    background-color: #302719;
+    border: 1px solid #e6a323;
+    border-left: 4px solid #e6a323;
+    color: #f4c76b;
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+.user-warning-message strong {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 5px;
+}

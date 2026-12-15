@@ -31,6 +31,10 @@ build_property._RazorSourceGeneratorDebug =
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
+[C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Areas/Identity/Pages/Account/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcSWRlbnRpdHlcUGFnZXNcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Areas/Identity/Pages/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcSWRlbnRpdHlcUGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -221,6 +225,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Simulation/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2ltdWxhdGlvblxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Users/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVXNlcnNcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Users/Index.cshtml]
