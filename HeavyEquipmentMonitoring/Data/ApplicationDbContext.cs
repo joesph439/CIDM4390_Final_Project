@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HeavyEquipmentMonitoring.Data;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Equipment> Equipment {get; set;}
     public DbSet<EquipmentSession> EquipmentSession {get; set;}
@@ -256,5 +256,18 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Equipment>().HasIndex(e => e.OwnershipType);
 
         modelBuilder.Entity<Equipment>().HasIndex(e => e.IsReturnedRental);
+
+        // USER MANAGEMENT CONFIGURATION
+
+        modelBuilder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(u => u.FirstName).HasMaxLength(100).HasDefaultValue(string.Empty);
+
+            entity.Property(u => u.LastName).HasMaxLength(100).HasDefaultValue(string.Empty);
+
+            entity.Property(u => u.IsDeleted).HasDefaultValue(false);
+
+            entity.HasIndex(u => u.IsDeleted);
+        });
     }
 }

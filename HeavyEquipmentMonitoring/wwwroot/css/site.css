@@ -11282,3 +11282,375 @@ a.inspection-page-link:hover {
     }
 
 }
+
+/* =========================================
+   USER MANAGEMENT DASHBOARD
+   ========================================= */
+
+.user-management-dashboard {
+    color: #e5e7eb;
+}
+
+/* PAGE HEADER */
+
+.user-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.user-page-header h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #f3f4f6;
+}
+
+.user-page-description {
+    margin: 0;
+    font-size: 14px;
+    color: #9ca3af;
+}
+
+/* SUMMARY CARDS */
+
+.user-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.user-summary-card {
+    min-width: 0;
+    min-height: 110px;
+    padding: 20px;
+    background: #1c2532;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+    border-top: 3px solid var(--user-role-color);
+}
+
+.user-summary-card h3 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #aeb8c5;
+}
+
+.user-summary-value {
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--user-role-color);
+}
+
+.user-total {
+    --user-role-color: #ffc229;
+}
+
+.user-admin {
+    --user-role-color: #ef6666;
+}
+
+.user-office {
+    --user-role-color: #b8bec5;
+}
+
+.user-supervisor {
+    --user-role-color: #4199e1;
+}
+
+.user-mechanic {
+    --user-role-color: #a78bfa;
+}
+
+.user-operator {
+    --user-role-color: #32b65a;
+}
+
+/* SEARCH AND FILTER */
+
+.user-filter-panel {
+    margin-bottom: 24px;
+}
+
+.user-filter-form {
+    padding: 20px;
+}
+
+.user-filter-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 2fr)
+        minmax(0, 1fr)
+        auto;
+    align-items: end;
+    gap: 18px;
+}
+
+.user-filter-grid .form-group {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.user-filter-grid label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #d1d5db;
+}
+
+.user-filter-grid .form-control,
+.user-filter-grid .form-select {
+    width: 100%;
+    min-height: 42px;
+    background-color: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    color: #e5e7eb;
+}
+
+.user-filter-grid .form-control::placeholder {
+    color: #788391;
+}
+
+.user-filter-grid .form-control:focus,
+.user-filter-grid .form-select:focus {
+    border-color: #ffc229;
+    box-shadow: 0 0 0 2px rgba(255, 194, 41, 0.12);
+}
+
+.user-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-filter-actions .btn-gold,
+.user-filter-actions .btn-cancel {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+/* USER DIRECTORY */
+
+.user-directory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.user-result-count {
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+.user-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.user-directory-table {
+    width: 100%;
+    min-width: 650px;
+    margin-bottom: 0;
+    border-collapse: collapse;
+}
+
+.user-directory-table th {
+    padding: 15px 20px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.user-directory-table td {
+    padding: 18px 20px;
+    vertical-align: middle;
+}
+
+.user-name-cell {
+    font-weight: 600;
+    color: #f3f4f6;
+}
+
+.user-email-cell {
+    color: #aeb8c5;
+    overflow-wrap: anywhere;
+}
+
+.user-actions-cell {
+    white-space: nowrap;
+}
+
+/* ROLE BADGES */
+
+.user-role-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.user-role-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.role-admin {
+    background: #42252d;
+    border-color: #703b46;
+    color: #ef8b8b;
+}
+
+.role-office {
+    background: #303844;
+    border-color: #4b5563;
+    color: #d1d5db;
+}
+
+.role-supervisor {
+    background: #20364b;
+    border-color: #345c80;
+    color: #8ec5f4;
+}
+
+.role-mechanic {
+    background: #352a49;
+    border-color: #5c487c;
+    color: #c4b5fd;
+}
+
+.role-operator {
+    background: #203b2d;
+    border-color: #356749;
+    color: #86dca0;
+}
+
+.role-unknown {
+    background: #303844;
+    border-color: #4b5563;
+    color: #9ca3af;
+}
+
+/* EMPTY TABLE */
+
+.user-directory-table .user-empty-state {
+    padding: 45px 20px;
+    text-align: center;
+    color: #9ca3af;
+}
+
+.user-empty-state strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #e5e7eb;
+    font-size: 16px;
+}
+
+.user-empty-state p {
+    margin: 0;
+    font-size: 13px;
+}
+
+/* NOTICES */
+
+.user-view-only {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: #172b40;
+    border: 1px solid #345c80;
+    border-left: 4px solid #4199e1;
+    border-radius: 6px;
+    color: #a5d1f5;
+    font-size: 13px;
+}
+
+.user-success-message {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: #203b2d;
+    border: 1px solid #356749;
+    border-left: 4px solid #32b65a;
+    border-radius: 6px;
+    color: #86dca0;
+}
+
+.user-directory-note {
+    margin-top: 15px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #9ca3af;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1400px) {
+
+    .user-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .user-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .user-filter-actions {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .user-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .user-summary-card {
+        padding: 15px;
+    }
+
+    .user-summary-value {
+        font-size: 26px;
+    }
+
+    .user-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .user-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .user-filter-actions {
+        grid-column: auto;
+    }
+
+    .user-directory-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}

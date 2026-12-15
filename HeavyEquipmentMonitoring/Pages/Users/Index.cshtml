@@ -1,0 +1,313 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Users.IndexModel
+
+@{
+    ViewData["Title"] = "User Management";
+
+    string GetRoleClass(string role)
+    {
+        return role switch
+        {
+            "Admin" => "role-admin",
+            "Office Staff" => "role-office",
+            "Supervisor" => "role-supervisor",
+            "Mechanic" => "role-mechanic",
+            "Operator" => "role-operator",
+            _ => "role-unknown"
+        };
+    }
+}
+
+<div class="equipment-dashboard user-management-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="user-page-header">
+
+            <div>
+                <h1>User Management</h1>
+
+                <p class="user-page-description">
+                    Manage user accounts and system permissions.
+                </p>
+            </div>
+
+            @if (Model.CanManageUsers)
+            {
+                <a asp-page="./Create" class="btn-gold">
+                    + Add User
+                </a>
+            }
+
+        </div>
+
+        <!-- SUCCESS MESSAGE -->
+
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="user-success-message" role="status">
+                @successMessage
+            </div>
+        }
+
+        <!-- VIEW ONLY NOTICE -->
+
+        @if (!Model.CanManageUsers)
+        {
+            <div class="user-view-only">
+                You have view-only access to User Management. Only Administrators can add users, edit roles, or remove accounts.
+            </div>
+        }
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="summary-grid user-summary-grid">
+
+            <div class="summary-card user-summary-card user-total">
+                <h3>Total Users</h3>
+                <div class="user-summary-value">
+                    @Model.TotalUsers
+                </div>
+            </div>
+
+            <div class="summary-card user-summary-card user-admin">
+                <h3>Administrators</h3>
+                <div class="user-summary-value">
+                    @Model.TotalAdmins
+                </div>
+            </div>
+
+            <div class="summary-card user-summary-card user-office">
+                <h3>Office Staff</h3>
+                <div class="user-summary-value">
+                    @Model.TotalOfficeStaff
+                </div>
+            </div>
+
+            <div class="summary-card user-summary-card user-supervisor">
+                <h3>Supervisors</h3>
+                <div class="user-summary-value">
+                    @Model.TotalSupervisors
+                </div>
+            </div>
+
+            <div class="summary-card user-summary-card user-mechanic">
+                <h3>Mechanics</h3>
+                <div class="user-summary-value">
+                    @Model.TotalMechanics
+                </div>
+            </div>
+
+            <div class="summary-card user-summary-card user-operator">
+                <h3>Operators</h3>
+                <div class="user-summary-value">
+                    @Model.TotalOperators
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SEARCH AND FILTER -->
+
+        <section class="dashboard-panel user-filter-panel">
+
+            <div class="panel-header">
+                <h2>Search and Filter</h2>
+            </div>
+
+            <form method="get"
+                  class="user-filter-form">
+
+                <div class="user-filter-grid">
+
+                    <div class="form-group">
+
+                        <label asp-for="SearchString">
+                            Search Users
+                        </label>
+
+                        <input asp-for="SearchString" class="form-control" placeholder="Search name or email..." />
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label asp-for="RoleFilter">
+                            Role
+                        </label>
+
+                        <select asp-for="RoleFilter" class="form-select">
+
+                            <option value="All">
+                                All Roles
+                            </option>
+
+                            @foreach (var role in Model.AvailableRoles)
+                            {
+                                <option value="@role">
+                                    @role
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="user-filter-actions">
+
+                        <button type="submit" class="btn-gold">
+                            Search
+                        </button>
+
+                        <a asp-page="./Index" class="btn-cancel">
+                            Clear
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- USER DIRECTORY -->
+
+        <section class="dashboard-panel user-directory-panel">
+
+            <div class="panel-header user-directory-header">
+
+                <h2>User Directory</h2>
+
+                <span class="user-result-count">
+                    Showing @Model.MatchingUsers of @Model.TotalUsers users
+                </span>
+
+            </div>
+
+            <div class="user-table-wrapper">
+
+                <table class="equipment-table user-directory-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Name</th>
+
+                            <th>Email</th>
+
+                            <th>Roles</th>
+
+                            @if (Model.CanManageUsers)
+                            {
+                                <th>Actions</th>
+                            }
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.UserList.Count == 0)
+                        {
+                            <tr>
+
+                                <td colspan="@(Model.CanManageUsers ? 4 : 3)" class="user-empty-state">
+
+                                    @if (Model.TotalUsers == 0)
+                                    {
+                                        <strong>No users available.</strong>
+
+                                        <p>
+                                            User accounts will appear here when they are created.
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <strong>No matching users found.</strong>
+
+                                        <p>
+                                            Try changing your search or role filter.
+                                        </p>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var user in Model.UserList)
+                            {
+                                <tr>
+
+                                    <td class="user-name-cell">
+                                        @user.DisplayName
+                                    </td>
+
+                                    <td class="user-email-cell">
+                                        @user.Email
+                                    </td>
+
+                                    <td>
+
+                                        <div class="user-role-list">
+
+                                            @if (user.Roles.Count == 0)
+                                            {
+                                                <span class="user-role-badge role-unknown">
+                                                    No Role Assigned
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                @foreach (var role in user.Roles)
+                                                {
+                                                    <span class="user-role-badge @GetRoleClass(role)">
+                                                        @role
+                                                    </span>
+                                                }
+                                            }
+
+                                        </div>
+
+                                    </td>
+
+                                    @if (Model.CanManageUsers)
+                                    {
+                                        <td class="user-actions-cell">
+
+                                            <a asp-page="./Edit" asp-route-id="@user.UserID" class="btn-edit">
+                                                Edit
+                                            </a>
+
+                                        </td>
+                                    }
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- ROLE COUNT INFORMATION -->
+
+        <div class="user-directory-note">
+
+            Users may have multiple assigned roles. Individual role counts may exceed the total number of unique users.
+
+        </div>
+
+    </main>
+
+</div>
