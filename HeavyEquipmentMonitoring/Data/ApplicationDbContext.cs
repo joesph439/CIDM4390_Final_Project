@@ -22,6 +22,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<RentalEquipment> RentalEquipment {get; set;}
     public DbSet<SmallRental> SmallRental {get; set;}
     public DbSet<SmallRentalAssignment> SmallRentalAssignment {get; set;}
+    public DbSet<UserInvitation> UserInvitation {get; set;}
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -268,6 +269,57 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             entity.Property(u => u.IsDeleted).HasDefaultValue(false);
 
             entity.HasIndex(u => u.IsDeleted);
+        });
+        // USER INVITATION CONFIGURATION
+
+        modelBuilder.Entity<UserInvitation>(entity =>
+        {
+            entity.HasKey(x => x.UserInvitationID);
+
+            entity.Property(x => x.UserID).IsRequired();
+
+            entity.Property(x => x.TokenHash).IsRequired().HasMaxLength(64);
+
+            entity.Property(x => x.CreatedByUserID).IsRequired();
+
+            // Employee receiving the invitation
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserID).OnDelete(DeleteBehavior.Restrict);
+
+            // Administrator creating the invitation
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.CreatedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+            // Prevent duplicate invitation tokens
+            entity.HasIndex(x => x.TokenHash).IsUnique();
+
+            // Allow only one outstanding invitation per user
+            entity.HasIndex(x => x.UserID).IsUnique().HasFilter("\"AcceptedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+
+            // Support historical invitation lookups
+            entity.HasIndex(x => new
+            {
+                x.UserID,
+                x.CreatedAt
+            });
+
+            // Support expiration lookups
+            entity.HasIndex(x => x.ExpiresAt);
+
+            // Support administrator accountability
+            entity.HasIndex(x => x.CreatedByUserID);
+
+            // Validate invitation timestamps
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint("CK_UserInvitation_Expiration", "\"ExpiresAt\" > \"CreatedAt\"");
+
+                table.HasCheckConstraint("CK_UserInvitation_AcceptedAt", "\"AcceptedAt\" IS NULL OR " + "(\"AcceptedAt\" >= \"CreatedAt\" AND " + "\"AcceptedAt\" < \"ExpiresAt\")");
+
+                table.HasCheckConstraint("CK_UserInvitation_RevokedAt", "\"RevokedAt\" IS NULL OR " + "\"RevokedAt\" >= \"CreatedAt\"");
+
+                table.HasCheckConstraint("CK_UserInvitation_FinalState", "\"AcceptedAt\" IS NULL OR \"RevokedAt\" IS NULL");
+
+                table.HasCheckConstraint("CK_UserInvitation_TokenHash", "length(\"TokenHash\") = 64");
+            });
         });
     }
 }

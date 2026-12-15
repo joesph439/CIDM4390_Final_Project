@@ -947,6 +947,66 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.ToTable("SmallRentalAssignment");
                 });
 
+            modelBuilder.Entity("HeavyEquipmentMonitoring.Models.UserInvitation", b =>
+                {
+                    b.Property<int>("UserInvitationID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserInvitationID");
+
+                    b.HasIndex("CreatedByUserID");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserID")
+                        .IsUnique()
+                        .HasFilter("\"AcceptedAt\" IS NULL AND \"RevokedAt\" IS NULL");
+
+                    b.HasIndex("UserID", "CreatedAt");
+
+                    b.ToTable("UserInvitation", t =>
+                        {
+                            t.HasCheckConstraint("CK_UserInvitation_AcceptedAt", "\"AcceptedAt\" IS NULL OR (\"AcceptedAt\" >= \"CreatedAt\" AND \"AcceptedAt\" < \"ExpiresAt\")");
+
+                            t.HasCheckConstraint("CK_UserInvitation_Expiration", "\"ExpiresAt\" > \"CreatedAt\"");
+
+                            t.HasCheckConstraint("CK_UserInvitation_FinalState", "\"AcceptedAt\" IS NULL OR \"RevokedAt\" IS NULL");
+
+                            t.HasCheckConstraint("CK_UserInvitation_RevokedAt", "\"RevokedAt\" IS NULL OR \"RevokedAt\" >= \"CreatedAt\"");
+
+                            t.HasCheckConstraint("CK_UserInvitation_TokenHash", "length(\"TokenHash\") = 64");
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -1292,6 +1352,21 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
                     b.HasOne("HeavyEquipmentMonitoring.Models.SmallRental", null)
                         .WithMany()
                         .HasForeignKey("SmallRentalID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HeavyEquipmentMonitoring.Models.UserInvitation", b =>
+                {
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -1,1 +1,1 @@
-PRAGMA foreign_key_check;
+PRAGMA table_info('UserInvitation');
