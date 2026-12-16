@@ -11672,3 +11672,617 @@ a.inspection-page-link:hover {
     font-size: 16px;
     margin-bottom: 5px;
 }
+
+/* =========================================
+   USER MANAGEMENT - CREATE USER
+   ========================================= */
+
+.user-create-dashboard {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #e4e9ef;
+}
+
+.user-create-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.user-create-header h2 {
+    color: #f1f4f8;
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.user-create-header p {
+    color: #9ba8b7;
+    margin: 0;
+}
+
+.user-create-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+
+/* PANELS */
+
+.user-create-panel {
+    background: #1c2532;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.user-create-panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #34404f;
+}
+
+.user-create-panel-header h3 {
+    color: #ffc229;
+    font-size: 19px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.user-create-panel-header p {
+    color: #9ba8b7;
+    font-size: 14px;
+    margin: 8px 0 0;
+}
+
+.user-create-panel-body {
+    padding: 24px;
+}
+
+
+/* EMPLOYEE INFORMATION */
+
+.user-create-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.user-create-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.user-create-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.user-create-field label {
+    color: #dce3eb;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.user-create-field .form-control {
+    background: #111a27;
+    color: #f1f4f8;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    padding: 12px 14px;
+    min-height: 46px;
+}
+
+.user-create-field .form-control:focus {
+    background: #111a27;
+    color: #ffffff;
+    border-color: #ffc229;
+    box-shadow: 0 0 0 2px rgba(255, 194, 41, 0.12);
+}
+
+.user-create-field .form-control::placeholder {
+    color: #788391;
+}
+
+.user-create-help {
+    color: #9ba8b7;
+    font-size: 13px;
+}
+
+.user-create-dashboard .required-field {
+    color: #ef6666;
+}
+
+
+/* ROLE SELECTION */
+
+.user-role-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.user-role-option {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    margin: 0;
+}
+
+/* Visually hide native checkbox while
+   preserving keyboard accessibility. */
+
+.user-role-option input[type="checkbox"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.user-role-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: #161e29;
+    border: 2px solid #34404f;
+    border-radius: 7px;
+    padding: 20px;
+    min-height: 100px;
+    height: 100%;
+    transition: background 0.15s ease,
+                border-color 0.15s ease;
+}
+
+.user-role-option:hover .user-role-content {
+    border-color: var(--role-color);
+}
+
+.user-role-option input:checked + .user-role-content {
+    background: var(--role-background);
+    border-color: var(--role-color);
+}
+
+.user-role-option input:focus-visible + .user-role-content {
+    outline: 2px solid #ffc229;
+    outline-offset: 4px;
+}
+
+
+/* CUSTOM SQUARE CHECKBOX */
+
+.user-role-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--role-color);
+    border-radius: 3px;
+}
+
+.user-role-option input:checked
++ .user-role-content .user-role-checkbox {
+    background: var(--role-color);
+}
+
+.user-role-option input:checked
++ .user-role-content .user-role-checkbox::after {
+    content: "\2713";
+    color: #111a27;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.user-role-text {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.user-role-text strong {
+    color: var(--role-color);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.user-role-text small {
+    color: #b3beca;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* INDIVIDUAL ROLE COLORS */
+
+.user-role-admin {
+    --role-color: #ef6666;
+    --role-background: #45252b;
+}
+
+.user-role-office {
+    --role-color: #b8bec5;
+    --role-background: #343b45;
+}
+
+.user-role-supervisor {
+    --role-color: #4199e1;
+    --role-background: #1b354d;
+}
+
+.user-role-mechanic {
+    --role-color: #a78bfa;
+    --role-background: #34294d;
+}
+
+.user-role-operator {
+    --role-color: #32b65a;
+    --role-background: #193b2b;
+    grid-column: 1 / -1;
+}
+
+.user-role-counter {
+    color: #9ba8b7;
+    font-size: 13px;
+    margin-top: 18px;
+}
+
+
+/* ACCOUNT INVITATION */
+
+.user-invitation-description {
+    color: #dce3eb;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.user-invitation-notice {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.user-invitation-notice > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    padding: 18px;
+}
+
+.user-invitation-notice strong {
+    color: #ffc229;
+    font-size: 14px;
+}
+
+.user-invitation-notice span {
+    color: #b3beca;
+    font-size: 13px;
+}
+
+
+/* VALIDATION */
+
+.user-create-validation.validation-summary-errors {
+    background: #45252b;
+    border: 1px solid #ef6666;
+    border-radius: 6px;
+    color: #ffb5b5;
+    padding: 16px 20px;
+}
+
+.user-create-validation.validation-summary-valid {
+    display: none;
+}
+
+.user-create-validation ul {
+    margin: 0;
+}
+
+.user-create-dashboard .text-danger {
+    color: #ef8888 !important;
+    font-size: 13px;
+}
+
+.user-create-dashboard .input-validation-error {
+    border-color: #ef6666;
+}
+
+
+/* FORM ACTIONS */
+
+.user-create-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    padding: 5px 0 25px;
+}
+
+.user-create-actions .btn-gold,
+.user-create-actions .btn-cancel,
+.user-create-header .btn-cancel {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 22px;
+    min-height: 44px;
+    text-decoration: none;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+
+    .user-invitation-notice {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .user-create-grid,
+    .user-role-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .user-create-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .user-create-panel-header,
+    .user-create-panel-body {
+        padding: 18px;
+    }
+
+    .user-create-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+}
+
+/* =========================================
+   ACCOUNT SECURITY AND PASSWORD RECOVERY
+   ========================================= */
+
+.account-security-container {
+    min-height: calc(100vh - 160px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    color: #ffffff;
+}
+
+.account-security-card {
+    width: 100%;
+    max-width: 460px;
+    background-color: #1c2532;
+    border: 1px solid #34404f;
+    border-radius: 12px;
+    padding: 32px;
+    box-sizing: border-box;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.account-security-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.account-security-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 12px;
+    color: #ffc229;
+    font-size: 30px;
+}
+
+.account-security-icon-success {
+    color: #32b65a;
+    background-color: #193b2b;
+    border-color: #32b65a;
+}
+
+.account-security-brand {
+    color: #ffc229;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.account-security-header h1 {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.account-security-header p {
+    color: #aab4c0;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.account-security-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.account-security-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.account-security-field label {
+    color: #e4e9ef;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.account-security-field input {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #111a27;
+    color: #ffffff;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 14px;
+    min-height: 46px;
+    outline: none;
+    transition: border-color 0.2s,
+                box-shadow 0.2s;
+}
+
+.account-security-field input::placeholder {
+    color: #788391;
+}
+
+.account-security-field input:focus {
+    border-color: #ffc229;
+    box-shadow: 0 0 0 3px rgba(255, 194, 41, 0.12);
+}
+
+.account-security-field input.input-validation-error {
+    border-color: #ef6666;
+}
+
+.account-security-button {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: #ffc229;
+    color: #111a27;
+    border: none;
+    border-radius: 6px;
+    padding: 13px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.account-security-button:hover {
+    background-color: #e6ad1f;
+    color: #111a27;
+    text-decoration: none;
+}
+
+.account-security-button:focus-visible,
+.account-security-back:focus-visible {
+    outline: 2px solid #ffc229;
+    outline-offset: 4px;
+}
+
+.account-security-back {
+    display: block;
+    text-align: center;
+    margin-top: 22px;
+    color: #aab4c0;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.account-security-back:hover {
+    color: #ffc229;
+}
+
+.account-security-footer {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid #34404f;
+    color: #788391;
+    text-align: center;
+    font-size: 12px;
+}
+
+.account-security-validation {
+    color: #ef6666;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.account-security-validation ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.account-security-validation.validation-summary-valid,
+.account-security-validation.field-validation-valid {
+    display: none;
+}
+
+.account-security-warning {
+    background-color: #302719;
+    color: #f4c76b;
+    border: 1px solid #e6a323;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.account-security-information {
+    background-color: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 6px;
+    padding: 16px;
+    margin-bottom: 24px;
+    color: #aab4c0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.account-security-information strong {
+    display: block;
+    color: #ffc229;
+    margin-bottom: 10px;
+}
+
+.account-security-information p {
+    margin-bottom: 8px;
+}
+
+.account-security-information p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 576px) {
+
+    .account-security-container {
+        padding: 20px 12px;
+    }
+
+    .account-security-card {
+        padding: 24px 18px;
+    }
+
+    .account-security-header h1 {
+        font-size: 23px;
+    }
+}

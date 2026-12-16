@@ -202,6 +202,180 @@ public class UserInvitationService
 
         return InvitationValidationResult.Valid( invitation.UserInvitationID, user.Id, invitation.ExpiresAt);
     }
+    public async Task<InvitationAcceptanceResult> AcceptInvitationAsync(string? token, string? password, CancellationToken cancellationToken = default)
+    {
+        // Reject malformed invitation tokens.
+
+         if (!IsValidTokenFormat(token))
+        {
+            return InvitationAcceptanceResult.Failure( "InvalidToken");
+        }
+
+        // Reject missing or excessively long passwords.
+
+        if (string.IsNullOrWhiteSpace(password) ||
+        password.Length > 256)
+        {
+            return InvitationAcceptanceResult.Failure( "InvalidPassword",
+            new[]
+                {
+                    "Enter a valid password of no more than 256 characters."
+                });
+        }
+
+        // Acceptance must own its transaction.
+
+        if (_context.Database.CurrentTransaction != null)
+        {
+            throw new InvalidOperationException("Invitation acceptance requires its own transaction.");
+        }
+
+        try
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
+
+            // Revalidate the invitation inside the transaction.
+
+            var validation = await ValidateInvitationAsync(token, cancellationToken);
+
+            if (!validation.IsValid)
+            {
+                return InvitationAcceptanceResult.Failure(validation.FailureReason ?? "InvalidToken");
+        }
+
+        if (!validation.InvitationID.HasValue ||
+            string.IsNullOrWhiteSpace(validation.UserID))
+        {
+            return InvitationAcceptanceResult.Failure("InvalidToken");
+        }
+
+        // Load the employee account.
+
+        var user = await _context.Users.SingleOrDefaultAsync(x => x.Id == validation.UserID, cancellationToken);
+
+        if (user == null)
+        {
+            return InvitationAcceptanceResult.Failure("UserNotFound");
+        }
+
+        if (user.IsDeleted)
+        {
+            return InvitationAcceptanceResult.Failure(
+                "UserRemoved");
+        }
+
+        if (user.EmailConfirmed ||
+            !string.IsNullOrWhiteSpace(user.PasswordHash))
+        {
+            return InvitationAcceptanceResult.Failure(
+                "AccountAlreadyConfigured");
+        }
+
+        // Create the employee's password using Identity.
+
+        var passwordResult =
+            await _userManager.AddPasswordAsync(
+                user,
+                password);
+
+        if (!passwordResult.Succeeded)
+        {
+            await transaction.RollbackAsync(
+                cancellationToken);
+
+            _context.ChangeTracker.Clear();
+
+            var passwordErrors = passwordResult.Errors
+                .Where(x => x.Code.StartsWith(
+                    "Password",
+                    StringComparison.Ordinal))
+                .Select(x => x.Description)
+                .ToArray();
+
+            if (passwordErrors.Length > 0)
+            {
+                return InvitationAcceptanceResult.Failure(
+                    "InvalidPassword",
+                    passwordErrors);
+            }
+
+            return InvitationAcceptanceResult.Failure(
+                "ActivationFailed");
+        }
+
+        // Confirm the employee's email address.
+
+        user.EmailConfirmed = true;
+
+        var updateResult =
+            await _userManager.UpdateAsync(user);
+
+        if (!updateResult.Succeeded)
+        {
+            await transaction.RollbackAsync(
+                cancellationToken);
+
+            _context.ChangeTracker.Clear();
+
+            return InvitationAcceptanceResult.Failure(
+                "ActivationFailed");
+        }
+
+        // Use actual UTC time, not simulation time.
+
+        DateTime acceptedAt = DateTime.UtcNow;
+
+        string tokenHash = HashToken(token!);
+
+        // Consume the invitation only if it remains valid.
+
+        int updatedCount = await _context.UserInvitation
+            .Where(x =>
+                x.UserInvitationID == validation.InvitationID.Value &&
+                x.UserID == user.Id &&
+                x.TokenHash == tokenHash &&
+                x.AcceptedAt == null &&
+                x.RevokedAt == null &&
+                x.CreatedAt <= acceptedAt &&
+                x.ExpiresAt > acceptedAt)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    x => x.AcceptedAt,
+                    (DateTime?)acceptedAt),
+                cancellationToken);
+
+        if (updatedCount != 1)
+        {
+            await transaction.RollbackAsync(
+                cancellationToken);
+
+            _context.ChangeTracker.Clear();
+
+            return InvitationAcceptanceResult.Failure(
+                "InvalidToken");
+        }
+
+        // Commit all activation changes together.
+
+        await transaction.CommitAsync(
+            cancellationToken);
+
+        return InvitationAcceptanceResult.Success(
+            user.Id);
+        }
+        catch (OperationCanceledException)
+        {
+            _context.ChangeTracker.Clear();
+
+        throw;
+        }
+        catch (Exception)
+        {
+            _context.ChangeTracker.Clear();
+
+            return InvitationAcceptanceResult.Failure("ActivationFailed");
+        }
+    }
     public async Task<int> RevokeInvitationsAsync( string userId, string revokedByUserId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(userId))
@@ -309,36 +483,10 @@ public sealed class InvitationCreationResult
     public int InvitationID { get; }
     public string Token { get; }
     public DateTime ExpiresAt { get; }
-    public InvitationCreationResult( int invitationID, string token, DateTime expiresAt)
+    public InvitationCreationResult(int invitationID, string token, DateTime expiresAt)
     {
         InvitationID = invitationID;
         Token = token;
         ExpiresAt = expiresAt;
-    }
-    public sealed class InvitationValidationResult
-    {
-        public bool IsValid {get;}
-        public string? FailureReason {get;}
-        public int? InvitationID {get;}
-        public string? UserID {get;}
-        public DateTime? ExpiresAt {get;}
-        private InvitationValidationResult(bool isValid, string? failureReason, int? invitationID, string? userID, DateTime? expiresAt)
-        {
-            IsValid = isValid;
-            FailureReason = failureReason;
-            InvitationID = invitationID;
-            UserID = userID;
-            ExpiresAt = expiresAt;
-        }
-
-        public static InvitationValidationResult Valid(int invitationID, string userID, DateTime expiresAt)
-        {
-            return new InvitationValidationResult( true, null, invitationID, userID, expiresAt);
-        }
-
-        public static InvitationValidationResult Invalid( string failureReason)
-        {
-            return new InvitationValidationResult( false, failureReason, null, null, null);
-        }
     }
 }

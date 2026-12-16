@@ -2,83 +2,282 @@
 @model HeavyEquipmentMonitoring.Pages.Users.CreateModel
 
 @{
-    ViewData["Title"] = "Create User - Backend Testing";
+    ViewData["Title"] = "Add User";
 }
 
-<div class="container py-4">
+<div class="user-create-dashboard">
 
-    <h2>Create User - Backend Testing</h2>
+    <div class="user-create-header">
 
-    <p>Temporary form for functional testing.</p>
+        <div>
+            <h2>Add User</h2>
 
-    <form method="post">
-
-        <div asp-validation-summary="All"
-             class="text-danger">
+            <p>
+                Create an employee account and assign system roles.
+            </p>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="Input.FirstName"></label>
+        <a asp-page="./Index" class="btn-cancel">
+            Back to Users
+        </a>
 
-            <input asp-for="Input.FirstName" class="form-control" />
+    </div>
 
-            <span asp-validation-for="Input.FirstName" class="text-danger">
-            </span>
+    <form method="post" class="user-create-form">
+
+        <div asp-validation-summary="ModelOnly"
+             class="user-create-validation">
         </div>
 
-        <div class="mb-3">
-            <label asp-for="Input.LastName"></label>
+        <!-- EMPLOYEE INFORMATION -->
 
-            <input asp-for="Input.LastName"
-                   class="form-control" />
+        <section class="user-create-panel">
 
-            <span asp-validation-for="Input.LastName" class="text-danger">
-            </span>
-        </div>
+            <div class="user-create-panel-header">
+                <h3>Employee Information</h3>
+            </div>
 
-        <div class="mb-3">
-            <label asp-for="Input.Email"></label>
+            <div class="user-create-panel-body">
 
-            <input asp-for="Input.Email" class="form-control" />
+                <div class="user-create-grid">
 
-            <span asp-validation-for="Input.Email" class="text-danger">
-            </span>
-        </div>
+                    <div class="user-create-field">
 
-        <div class="mb-3">
+                        <label asp-for="Input.FirstName">
+                            First Name
+                            <span class="required-field">*</span>
+                        </label>
 
-            <h4>Assigned Roles</h4>
+                        <input asp-for="Input.FirstName"
+                               class="form-control"
+                               placeholder="Enter first name"
+                               maxlength="100"
+                               autocomplete="given-name"
+                               required />
 
-            @foreach (var role in Model.AvailableRoles)
-            {
-                <div class="form-check">
+                        <span asp-validation-for="Input.FirstName"
+                              class="text-danger">
+                        </span>
 
-                    <input type="checkbox"
-                           class="form-check-input"
-                           name="Input.SelectedRoles"
-                           value="@role"
-                           checked="@Model.Input.SelectedRoles.Contains(role)" />
+                    </div>
 
-                    <label class="form-check-label">
-                        @role
-                    </label>
+                    <div class="user-create-field">
+
+                        <label asp-for="Input.LastName">
+                            Last Name
+                            <span class="required-field">*</span>
+                        </label>
+
+                        <input asp-for="Input.LastName"
+                               class="form-control"
+                               placeholder="Enter last name"
+                               maxlength="100"
+                               autocomplete="family-name"
+                               required />
+
+                        <span asp-validation-for="Input.LastName" class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="user-create-field full-width">
+
+                        <label asp-for="Input.Email">
+                            Email Address
+                            <span class="required-field">*</span>
+                        </label>
+
+                        <input asp-for="Input.Email"
+                               type="email"
+                               class="form-control"
+                               placeholder="employee@company.com"
+                               maxlength="256"
+                               autocomplete="email"
+                               required />
+
+                        <span asp-validation-for="Input.Email" class="text-danger">
+                        </span>
+
+                        <small class="user-create-help">
+                            The activation invitation will be sent to this email address.
+                        </small>
+
+                    </div>
 
                 </div>
-            }
 
-            <span asp-validation-for="Input.SelectedRoles"  class="text-danger">
-            </span>
+            </div>
+
+        </section>
+
+        <!-- ASSIGNED ROLES -->
+
+        <section class="user-create-panel">
+
+            <div class="user-create-panel-header">
+
+                <h3>Assigned Roles</h3>
+
+                <p>Select one or more roles for this employee.</p>
+
+            </div>
+
+            <div class="user-create-panel-body">
+
+                <div class="user-role-grid">
+
+                    @foreach (var role in Model.AvailableRoles)
+                    {
+                        var roleClass = role switch
+                        {
+                            "Admin" => "user-role-admin",
+                            "Office Staff" => "user-role-office",
+                            "Supervisor" => "user-role-supervisor",
+                            "Mechanic" => "user-role-mechanic",
+                            "Operator" => "user-role-operator",
+                            _ => ""
+                        };
+
+                        var description = role switch
+                        {
+                            "Admin" => "System administration and user management.",
+
+                            "Office Staff" => "Office and equipment management.",
+
+                            "Supervisor" => "Project and equipment oversight.",
+
+                            "Mechanic" => "Maintenance and mechanical alerts.",
+
+                            "Operator" => "Equipment operation and inspections.",
+
+                            _ => ""
+                        };
+
+                        <label class="user-role-option @roleClass">
+
+                            <input type="checkbox"
+                                   name="Input.SelectedRoles"
+                                   value="@role"
+                                   checked="@Model.Input.SelectedRoles.Contains(role)" />
+
+                            <span class="user-role-content">
+
+                                <span class="user-role-checkbox"></span>
+
+                                <span class="user-role-text">
+
+                                    <strong>@role</strong>
+
+                                    <small>@description</small>
+
+                                </span>
+
+                            </span>
+
+                        </label>
+                    }
+
+                </div>
+
+                <span asp-validation-for="Input.SelectedRoles" class="text-danger">
+                </span>
+
+                <div class="user-role-counter" id="selectedRoleCount" aria-live="polite">
+                    @Model.Input.SelectedRoles.Count roles selected
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ACCOUNT INVITATION -->
+
+        <section class="user-create-panel">
+
+            <div class="user-create-panel-header">
+                <h3>Account Invitation</h3>
+            </div>
+
+            <div class="user-create-panel-body">
+
+                <p class="user-invitation-description">
+
+                    The employee will receive a secure activation link to create their password and activate their account.
+
+                </p>
+
+                <div class="user-invitation-notice">
+
+                    <div>
+                        <strong>⏱ Invitation Expiration</strong>
+                        <span>24 hours after creation</span>
+                    </div>
+
+                    <div>
+                        <strong>🔒 Account Security</strong>
+                        <span>No temporary password required</span>
+                    </div>
+
+                    <div>
+                        <strong>✉ Email Confirmation</strong>
+                        <span>Required before signing in</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FORM ACTIONS -->
+
+        <div class="user-create-actions">
+
+            <a asp-page="./Index" class="btn-cancel">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn-gold" id="createUserButton">
+
+                Create User &amp; Send Invitation
+
+            </button>
 
         </div>
-
-        <button type="submit" class="btn btn-primary">
-            Create Test User
-        </button>
-
-        <a asp-page="./Index" class="btn btn-secondary">
-            Cancel
-        </a>
 
     </form>
 
 </div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const roleCheckboxes = document.querySelectorAll('input[name="Input.SelectedRoles"]');
+
+            const roleCounter = document.getElementById("selectedRoleCount");
+
+            function updateRoleCount() {
+
+                const selectedCount = Array.from(roleCheckboxes).filter(checkbox => checkbox.checked).length;
+
+                roleCounter.textContent = selectedCount === 1 ? "1 role selected" : `${selectedCount} roles selected`;
+            }
+
+            roleCheckboxes.forEach(function (checkbox) {
+
+                checkbox.addEventListener("change", updateRoleCount);
+
+            });
+
+            updateRoleCount();
+
+        });
+
+    </script>
+
+}
