@@ -280,4 +280,5 @@ C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\Hea
 C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\HeavyEquipmentMonitoring\obj\Debug\net10.0\HeavyEquipmentMonitoring.pdb
 C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\HeavyEquipmentMonitoring\obj\Debug\net10.0\HeavyEquipmentMonitoring.genruntimeconfig.cache
 C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\HeavyEquipmentMonitoring\obj\Debug\net10.0\ref\HeavyEquipmentMonitoring.dll
-C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\HeavyEquipmentMonitoring\obj\Debug\net10.0\compressed\0l9iyax5rj-{0}-1ng4s2sdfn-1ng4s2sdfn.gz
+C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\HeavyEquipmentMonitoring\obj\Debug\net10.0\compressed\0l9iyax5rj-{0}-de9p85lrdj-de9p85lrdj.gz
+C:\Users\Joseph Barrientez\OneDrive\Desktop\Fall 2026\CIDM4390_Final_Project\HeavyEquipmentMonitoring\obj\Debug\net10.0\compressed\tzl47pbham-{0}-z0whu1q3vy-z0whu1q3vy.gz

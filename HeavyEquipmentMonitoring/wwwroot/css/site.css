@@ -12286,3 +12286,362 @@ a.inspection-page-link:hover {
         font-size: 23px;
     }
 }
+
+/* ==================================================
+   EMPLOYEE INVITATION ACTIVATION
+   ================================================== */
+
+.invitation-container {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.invitation-card {
+    width: 100%;
+    max-width: 460px;
+    padding: 32px;
+    background-color: #1c2532;
+    border: 1px solid #34404f;
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* HEADER */
+
+.invitation-header {
+    text-align: center;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #34404f;
+}
+
+.invitation-brand-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    border-radius: 14px;
+    background-color: #332d20;
+    color: #ffc229;
+    font-size: 34px;
+}
+
+.invitation-brand {
+    color: #ffc229;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.invitation-header h1 {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.invitation-header p {
+    color: #aab4c3;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* EMPLOYEE INFORMATION */
+
+.invitation-employee {
+    background-color: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 24px;
+}
+
+.invitation-employee h2 {
+    color: #ffc229;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.invitation-employee-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 14px;
+}
+
+.invitation-label {
+    color: #aab4c3;
+    font-size: 12px;
+}
+
+.invitation-value {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.invitation-expiration {
+    color: #e6a323;
+    font-size: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #34404f;
+}
+
+/* FORM */
+
+.invitation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.invitation-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.invitation-field label {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.invitation-password-wrapper {
+    display: flex;
+    align-items: center;
+    background-color: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.invitation-password-wrapper:focus-within {
+    border-color: #ffc229;
+    box-shadow: 0 0 0 3px rgba(255, 194, 41, 0.12);
+}
+
+.invitation-password-wrapper input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 13px;
+    background-color: transparent;
+    color: #ffffff;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+.invitation-password-wrapper input::placeholder {
+    color: #788391;
+}
+
+.invitation-password-toggle {
+    background-color: transparent;
+    color: #aab4c3;
+    border: none;
+    padding: 12px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.invitation-password-toggle:hover {
+    color: #ffc229;
+}
+
+.invitation-password-toggle:focus-visible {
+    outline: 2px solid #ffc229;
+    outline-offset: -3px;
+}
+
+/* PASSWORD REQUIREMENTS */
+
+.invitation-requirements {
+    background-color: #111a27;
+    border: 1px solid #34404f;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.invitation-requirements h3 {
+    color: #aab4c3;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.invitation-requirement {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #aab4c3;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.invitation-requirement:last-child {
+    margin-bottom: 0;
+}
+
+.invitation-requirement .requirement-icon {
+    color: #788391;
+    font-size: 15px;
+}
+
+.invitation-requirement.is-met,
+.invitation-requirement.is-met .requirement-icon {
+    color: #32b65a;
+}
+
+/* VALIDATION */
+
+.invitation-validation {
+    color: #ef6666;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.invitation-validation.validation-summary-valid,
+.invitation-validation.field-validation-valid {
+    display: none;
+}
+
+.invitation-validation ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.invitation-match-message {
+    font-size: 12px;
+}
+
+.invitation-match-message.is-match {
+    color: #32b65a;
+}
+
+.invitation-match-message.is-mismatch {
+    color: #ef6666;
+}
+
+/* SUBMIT BUTTON */
+
+.invitation-submit {
+    width: 100%;
+    background-color: #ffc229;
+    color: #111a27;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.invitation-submit:hover {
+    background-color: #e6ad20;
+}
+
+.invitation-submit:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.invitation-security-note {
+    color: #aab4c3;
+    font-size: 11px;
+    text-align: center;
+}
+
+/* UNAVAILABLE INVITATION */
+
+.invitation-unavailable {
+    text-align: center;
+    padding: 10px 0 24px;
+}
+
+.invitation-warning-icon {
+    width: 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 18px;
+    background-color: #382b1c;
+    border-radius: 50%;
+    color: #e6a323;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.invitation-unavailable h2 {
+    color: #ffffff;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.invitation-unavailable p {
+    color: #aab4c3;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* FOOTER */
+
+.invitation-footer {
+    text-align: center;
+    border-top: 1px solid #34404f;
+    margin-top: 24px;
+    padding-top: 20px;
+}
+
+.invitation-footer a {
+    color: #ffc229;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.invitation-footer a:hover {
+    color: #ffffff;
+}
+
+.invitation-page-footer {
+    color: #788391;
+    font-size: 11px;
+    text-align: center;
+    margin-top: 22px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 576px) {
+
+    .invitation-container {
+        padding: 20px 12px;
+    }
+
+    .invitation-card {
+        padding: 24px 20px;
+    }
+
+    .invitation-header h1 {
+        font-size: 23px;
+    }
+
+}

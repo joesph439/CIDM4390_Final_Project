@@ -7,10 +7,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace HeavyEquipmentMonitoring.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
-[ResponseCache(
-    Duration = 0,
-    Location = ResponseCacheLocation.None,
-    NoStore = true)]
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class ForgotPasswordModel : PageModel
 {
     private readonly PasswordResetEmailService  _passwordResetEmailService;
@@ -39,7 +36,7 @@ public class ForgotPasswordModel : PageModel
 
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToPage("/Account/Manage/Index", new { area = "Identity" });
+            return RedirectToPage("/Account/Manage/ChangePassword", new { area = "Identity" });
         }
 
         return Page();
@@ -51,7 +48,7 @@ public class ForgotPasswordModel : PageModel
 
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToPage("/Account/Manage/Index", new { area = "Identity" });
+            return RedirectToPage("/Account/Manage/ChangePassword", new { area = "Identity" });
         }
 
         if (!ModelState.IsValid)

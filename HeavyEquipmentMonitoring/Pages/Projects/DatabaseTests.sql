@@ -1,24 +1,25 @@
 SELECT
-    Id,
-    FirstName,
-    LastName,
-    Email,
-    EmailConfirmed,
-    IsDeleted,
+    i.UserInvitationID,
+    u.Email,
 
-    CASE
-        WHEN PasswordHash IS NULL
-          OR TRIM(PasswordHash) = ''
-        THEN 'Not Configured'
-        ELSE 'Configured'
-    END AS PasswordState,
+    LENGTH(i.TokenHash) AS TokenHashLength,
 
-    CASE
-        WHEN SecurityStamp IS NULL
-          OR TRIM(SecurityStamp) = ''
-        THEN 'Missing'
-        ELSE 'Configured'
-    END AS SecurityStampState
+    i.CreatedAt,
+    i.ExpiresAt,
+    i.AcceptedAt,
+    i.RevokedAt,
 
-FROM AspNetUsers
-ORDER BY FirstName, LastName;
+    ROUND(
+        (julianday(i.ExpiresAt) -
+         julianday(i.CreatedAt)) * 24,
+        2
+    ) AS ExpirationHours
+
+FROM UserInvitation i
+
+INNER JOIN AspNetUsers u
+    ON i.UserID = u.Id
+
+WHERE u.Email = 'invitation-test@example.test'
+
+ORDER BY i.CreatedAt DESC;
