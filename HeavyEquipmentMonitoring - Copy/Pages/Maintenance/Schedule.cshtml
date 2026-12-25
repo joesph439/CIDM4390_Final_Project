@@ -1,0 +1,485 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Maintenance.ScheduleModel
+
+@{
+    ViewData["Title"] = "Schedule Maintenance";
+}
+
+<div class="equipment-dashboard">
+
+    <div class="dashboard-header">
+
+        <h1>Schedule Maintenance</h1>
+
+        <p>Create a new equipment maintenance record.</p>
+
+    </div>
+
+    <div class="equipment-form">
+
+        <form method="post">
+
+            <div class="form-content">
+
+                <div asp-validation-summary="All" class="text-danger">
+                </div>
+
+                <!-- Equipment Information -->
+
+                <h2 class="maintenance-form-heading">
+                    Equipment Information
+                </h2>
+
+                <div class="form-group">
+
+                    <label asp-for="Input.EquipmentID">
+                        Select Equipment
+                    </label>
+
+                    <select asp-for="Input.EquipmentID"
+                            class="form-select"
+                            id="equipmentSelect">
+
+                        <option value="">
+                            Select Equipment
+                        </option>
+
+                        @foreach (var equipment in Model.EquipmentList)
+                        {
+                            <option value="@equipment.EquipmentID"
+                                    data-hours="@equipment.TotalEngineHours.ToString("R", System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-status="@equipment.EngineStatus">
+
+                                #@equipment.EquipmentNumber - @equipment.EquipmentType - @equipment.EquipmentModel
+                            </option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="Input.EquipmentID"  class="text-danger"></span>
+
+                </div>
+
+                <div class="maintenance-preview-grid">
+
+                    <div class="maintenance-preview-card">
+
+                        <div class="summary-label">
+                            Current Engine Hours
+                        </div>
+
+                        <div id="currentEngineHours" class="maintenance-preview-value maintenance-yellow"> —</div>
+                    </div>
+
+                    <div class="maintenance-preview-card">
+
+                        <div class="summary-label">
+                            Engine Status
+                        </div>
+
+                        <div id="currentEngineStatus"
+                             class="maintenance-preview-value">
+                            —
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr class="maintenance-form-divider" />
+
+                <!-- Maintenance Information -->
+
+                <h2 class="maintenance-form-heading">
+                    Maintenance Information
+                </h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label asp-for="Input.MaintenanceType">
+                            Maintenance Type 
+                        </label>
+
+                        <select asp-for="Input.MaintenanceType" class="form-select" id="maintenanceType">
+
+                            @foreach (var type in Model.MaintenanceTypes)
+                            {
+                                <option value="@type">
+                                    @type
+                                </option>
+                            }
+
+                        </select>
+
+                        <span asp-validation-for="Input.MaintenanceType"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label asp-for="Input.ServiceType">
+                            Service Type 
+                        </label>
+
+                        <input asp-for="Input.ServiceType" class="form-control" placeholder="Example: Oil Change" maxlength="100" />
+
+                        <span asp-validation-for="Input.ServiceType"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- Priority Selection -->
+
+                <div class="form-group">
+
+                    <label>Priority</label>
+
+                    <div class="maintenance-priority-options">
+
+                        @foreach (var priority in Model.Priorities)
+                        {
+                            <div class="maintenance-priority-option">
+
+                                <input type="radio"
+                                       asp-for="Input.Priority"
+                                       value="@priority"
+                                       id="priority-@priority" />
+
+                                <label for="priority-@priority">
+                                    @priority
+                                </label>
+
+                            </div>
+                        }
+
+                    </div>
+
+                    <span asp-validation-for="Input.Priority"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <!-- Description -->
+
+                <div class="form-group">
+
+                    <label asp-for="Input.Description">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Input.Description"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              placeholder="Describe the required maintenance...">
+                    </textarea>
+
+                    <span asp-validation-for="Input.Description" class="text-danger"></span>
+
+                </div>
+
+                <hr class="maintenance-form-divider" />
+
+                <!-- Engine Hour Scheduling -->
+
+                <h2 class="maintenance-form-heading">
+                    Engine Hour Scheduling
+                </h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label asp-for="Input.DueEngineHours" id="dueHoursLabel">
+                            Due Engine Hours
+                        </label>
+
+                        <input asp-for="Input.DueEngineHours"
+                               type="number"
+                               class="form-control"
+                               id="dueEngineHours"
+                               min="0"
+                               step="any"
+                               placeholder="Example: 750" />
+
+                        <span asp-validation-for="Input.DueEngineHours" class="text-danger">
+                        </span>
+
+                        <small class="maintenance-field-help">
+                            Total equipment engine hours when service becomes due.
+                        </small>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label asp-for="Input.ServiceIntervalHours">
+                            Service Interval (Optional)
+                        </label>
+
+                        <input asp-for="Input.ServiceIntervalHours"
+                               type="number"
+                               class="form-control"
+                               min="0.01"
+                               step="any"
+                               placeholder="Example: 250" />
+
+                        <span asp-validation-for="Input.ServiceIntervalHours"
+                              class="text-danger">
+                        </span>
+
+                        <small class="maintenance-field-help">
+                            Reference interval between services. Does not automatically schedule maintenance.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <!-- Maintenance Status Preview -->
+
+                <div class="maintenance-preview-grid">
+
+                    <div class="maintenance-preview-card">
+
+                        <div class="summary-label">
+                            Remaining Engine Hours
+                        </div>
+
+                        <div id="remainingEngineHours" class="maintenance-preview-value">
+                            —
+                        </div>
+
+                    </div>
+
+                    <div class="maintenance-preview-card">
+
+                        <div class="summary-label">
+                            Estimated Maintenance Status
+                        </div>
+
+                        <div id="estimatedMaintenanceStatus" class="maintenance-preview-value">
+                            —
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div id="maintenanceOverdueWarning"
+                     class="maintenance-overdue-warning"
+                     hidden>
+
+                    This maintenance deadline has already
+                    been reached or exceeded.
+
+                    You may still schedule this service.
+
+                </div>
+
+                <!-- Notes -->
+
+                <div class="form-group">
+
+                    <label asp-for="Input.Notes">
+                        Additional Notes
+                    </label>
+
+                    <textarea asp-for="Input.Notes"
+                              class="form-control"
+                              rows="3"
+                              maxlength="2000"
+                              placeholder="Optional maintenance notes...">
+                    </textarea>
+
+                    <span asp-validation-for="Input.Notes"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <hr class="maintenance-form-divider" />
+
+                <!-- Form Actions -->
+
+                <div class="maintenance-form-actions">
+
+                    <a asp-page="./Index"
+                       class="btn-cancel">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn-gold"
+                            disabled="@(Model.EquipmentList.Count == 0)">
+                        Schedule Maintenance
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        const equipmentSelect = document.getElementById("equipmentSelect");
+
+        const dueHoursInput = document.getElementById("dueEngineHours");
+
+        const maintenanceType = document.getElementById("maintenanceType");
+
+        const currentHoursDisplay = document.getElementById("currentEngineHours");
+
+        const engineStatusDisplay = document.getElementById("currentEngineStatus");
+
+        const remainingHoursDisplay = document.getElementById("remainingEngineHours");
+
+        const estimatedStatusDisplay = document.getElementById("estimatedMaintenanceStatus");
+
+        const overdueWarning = document.getElementById("maintenanceOverdueWarning");
+
+        const dueHoursLabel = document.getElementById("dueHoursLabel");
+
+        function formatHours(value) {
+
+            return value.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + " hrs";
+        }
+
+        function updateMaintenancePreview() {
+
+            const selectedEquipment = equipmentSelect.options[equipmentSelect.selectedIndex];
+
+            const requiresDueHours = maintenanceType.value === "Preventive" || maintenanceType.value === "Inspection";
+
+            dueHoursInput.required = requiresDueHours;
+
+            dueHoursLabel.textContent =
+                requiresDueHours
+                ? "Due Engine Hours *"
+                : "Due Engine Hours (Optional)";
+
+            remainingHoursDisplay.className = "maintenance-preview-value";
+
+            estimatedStatusDisplay.className = "maintenance-preview-value";
+
+            overdueWarning.hidden = true;
+
+            // No equipment selected
+
+            if (!selectedEquipment || !selectedEquipment.value) {
+
+                currentHoursDisplay.textContent = "—";
+
+                engineStatusDisplay.textContent = "—";
+
+                remainingHoursDisplay.textContent = "—";
+
+                estimatedStatusDisplay.textContent = "—";
+
+                return;
+            }
+
+            // Display selected equipment information
+
+            const currentHours = Number(selectedEquipment.dataset.hours);
+
+            currentHoursDisplay.textContent = formatHours(currentHours);
+
+            engineStatusDisplay.textContent = selectedEquipment.dataset.status;
+
+            // No maintenance deadline entered
+
+            if (dueHoursInput.value === "") {
+
+                remainingHoursDisplay.textContent = "—";
+
+                estimatedStatusDisplay.textContent = requiresDueHours ? "—" : "Scheduled";
+
+                estimatedStatusDisplay.classList.add("maintenance-blue");
+
+                return;
+            }
+
+            const dueHours = Number(dueHoursInput.value);
+
+            if (!Number.isFinite(dueHours) || dueHours < 0) {
+
+                remainingHoursDisplay.textContent = "—";
+
+                estimatedStatusDisplay.textContent = "Invalid Hours";
+
+                estimatedStatusDisplay.classList.add("maintenance-red");
+
+                return;
+            }
+
+            const remainingHours = dueHours - currentHours;
+
+            remainingHoursDisplay.textContent = formatHours(remainingHours);
+
+            // Overdue Maintenance
+
+            if (remainingHours <= 0) {
+
+                estimatedStatusDisplay.textContent = "Overdue";
+
+                estimatedStatusDisplay.classList.add( "maintenance-red");
+
+                remainingHoursDisplay.classList.add( "maintenance-red");
+
+                overdueWarning.hidden = false;
+            }
+
+            // Upcoming Maintenance
+
+            else if (remainingHours <= 50) {
+
+                estimatedStatusDisplay.textContent = "Upcoming";
+
+                estimatedStatusDisplay.classList.add("maintenance-yellow");
+
+                remainingHoursDisplay.classList.add("maintenance-yellow");
+            }
+
+            // Scheduled Maintenance
+
+            else {
+
+                estimatedStatusDisplay.textContent = "Scheduled";
+
+                estimatedStatusDisplay.classList.add("maintenance-blue");
+
+                remainingHoursDisplay.classList.add("maintenance-green");
+            }
+        }
+
+        equipmentSelect.addEventListener("change", updateMaintenancePreview);
+
+        dueHoursInput.addEventListener("input", updateMaintenancePreview);
+
+        maintenanceType.addEventListener("change", updateMaintenancePreview);
+
+        updateMaintenancePreview();
+
+    </script>
+}

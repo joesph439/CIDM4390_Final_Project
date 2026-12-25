@@ -1,0 +1,597 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Projects.TransferSmallRentalModel
+
+@{
+    ViewData["Title"] = "Transfer Small Rental";
+
+    var rental = Model.RentalRecord;
+
+    var assignment = Model.AssignmentRecord;
+}
+
+<div class="equipment-dashboard rental-create-dashboard small-assignment-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="rental-details-header">
+
+            <div>
+
+                <div class="rental-record-number">
+                    Assignment Record #@assignment.SmallRentalAssignmentID
+                </div>
+
+                <div class="rental-details-title">
+
+                    <h1>Transfer Small Rental</h1>
+
+                </div>
+
+                <p>
+                    @rental.RentalNumber — @rental.EquipmentType
+                </p>
+
+            </div>
+
+            <div class="rental-header-actions">
+
+                <a asp-page="./Details" asp-route-id="@Model.CurrentProjectID" class="btn-cancel">
+
+                    Back to Project
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- TRANSFER WARNING -->
+
+        @if (!Model.CanTransfer)
+        {
+            <div class="rental-details-warning">
+
+                @Model.TransferBlockedReason
+
+            </div>
+        }
+
+        <!-- RENTAL AND ASSIGNMENT INFORMATION -->
+
+        <div class="rental-details-information-grid">
+
+            <!-- RENTAL INFORMATION -->
+
+            <section class="dashboard-panel rental-details-panel">
+
+                <div class="panel-header">
+
+                    <h2>Rental Information</h2>
+
+                </div>
+
+                <div class="rental-details-fields">
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Number</span>
+
+                        <strong>@rental.RentalNumber</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Equipment Type</span>
+
+                        <strong>@rental.EquipmentType</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Equipment Model</span>
+
+                        <strong>
+                            @(rental.EquipmentModel ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Serial Number</span>
+
+                        <strong>
+                            @(rental.SerialNumber ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Company</span>
+
+                        <strong>@rental.RentalCompany</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Status</span>
+
+                        <strong>
+
+                            @(rental.EndDate.HasValue ? "Returned" : "Active")
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CURRENT ASSIGNMENT -->
+
+            <section class="dashboard-panel rental-details-panel">
+
+                <div class="panel-header">
+
+                    <h2>Current Project Assignment</h2>
+
+                </div>
+
+                <div class="rental-details-fields">
+
+                    <div class="rental-detail-field">
+
+                        <span>Current Project</span>
+
+                        <strong>@Model.CurrentProjectName</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Project Status</span>
+
+                        <strong>@Model.CurrentProjectStatus</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Current Crew</span>
+
+                        <strong class="rental-crew-badge rental-crew-@(assignment.CrewType.ToLowerInvariant())">
+
+                            @assignment.CrewType
+
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Assigned Date</span>
+
+                        <strong>
+
+                            @Model.FormatDateTime(assignment.AssignedDate)
+
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Assigned By</span>
+
+                        <strong>@Model.AssignedByName</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Assignment Status</span>
+
+                        <strong>
+
+                            @(assignment.RemovedDate.HasValue ? "Removed" : "Active")
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- TRANSFER FORM -->
+
+        <form method="post" asp-route-id="@assignment.SmallRentalAssignmentID" class="equipment-form rental-create-form">
+
+            <div asp-validation-summary="All" class="text-danger">
+            </div>
+
+            @if (Model.CanTransfer && Model.AvailableProjects.Any())
+            {
+                <!-- DESTINATION PROJECT -->
+
+                <section class="dashboard-panel rental-form-panel">
+
+                    <div class="panel-header">
+
+                        <h2>Destination Project</h2>
+
+                    </div>
+
+                    <div class="rental-form-content">
+
+                        <div class="rental-form-field">
+
+                            <label asp-for="Input.DestinationProjectID">
+
+                                Destination Project
+
+                                <span class="rental-required">*</span>
+
+                            </label>
+
+                            <select asp-for="Input.DestinationProjectID" id="destinationProjectSelect" class="form-select" required>
+
+                                <option value="">
+                                    Select destination project
+                                </option>
+
+                                @foreach (var project in Model.AvailableProjects)
+                                {
+                                    <option value="@project.ProjectID">
+
+                                        @project.ProjectName
+
+                                    </option>
+                                }
+
+                            </select>
+
+                            <span asp-validation-for="Input.DestinationProjectID" class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="rental-form-notice">
+
+                            Only active projects other than the current project are available.
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- DESTINATION CREW -->
+
+                <section class="dashboard-panel rental-form-panel">
+
+                    <div class="panel-header">
+
+                        <h2>Destination Crew</h2>
+
+                    </div>
+
+                    <div class="rental-form-content">
+
+                        <p class="small-assignment-help">
+
+                            Select the crew responsible for this rental at the destination project.
+
+                        </p>
+
+                        <div class="small-assignment-crew-grid" role="group" aria-label="Destination crew selection">
+
+                            @foreach (var crew in Model.CrewTypes)
+                            {
+                                <label class="small-assignment-crew-option">
+
+                                    <input asp-for="Input.CrewType" type="radio" id="transfer-crew-@crew" value="@crew" required />
+
+                                    <span class="small-assignment-crew-box small-assignment-crew-@(crew.ToLowerInvariant())">
+
+                                        @crew
+
+                                    </span>
+
+                                </label>
+                            }
+
+                        </div>
+
+                        <span asp-validation-for="Input.CrewType" class="text-danger">
+                        </span>
+
+                        <div class="small-assignment-selected-crew">
+
+                            Selected Crew:
+
+                            <strong id="selectedTransferCrew">
+
+                                Not selected
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- TRANSFER SUMMARY -->
+
+                <section class="dashboard-panel rental-form-panel">
+
+                    <div class="panel-header">
+
+                        <h2>Transfer Summary</h2>
+
+                    </div>
+
+                    <div class="rental-form-content">
+
+                        <div class="small-transfer-flow">
+
+                            <!-- SOURCE PROJECT -->
+
+                            <div class="small-transfer-card">
+
+                                <span>Current Project</span>
+
+                                <strong>
+                                    @Model.CurrentProjectName
+                                </strong>
+
+                                <div>
+
+                                    <span class="rental-crew-badge rental-crew-@(assignment.CrewType.ToLowerInvariant())">
+
+                                        @assignment.CrewType
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <div class="small-transfer-arrow">
+
+                                &rarr;
+
+                            </div>
+
+                            <!-- DESTINATION PROJECT -->
+
+                            <div class="small-transfer-card">
+
+                                <span>Destination Project</span>
+
+                                <strong id="summaryDestinationProject">
+
+                                    Not selected
+
+                                </strong>
+
+                                <div>
+
+                                    <span id="summaryDestinationCrew">
+
+                                        Not selected
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="small-assignment-preview">
+
+                            <div class="small-assignment-detail">
+
+                                <span>Transfer Date</span>
+
+                                <strong>
+
+                                    Automatic — Simulation Clock
+
+                                </strong>
+
+                            </div>
+
+                            <div class="small-assignment-detail">
+
+                                <span>Transferred By</span>
+
+                                <strong>
+
+                                    @(User.Identity?.Name ?? "Current user")
+
+                                </strong>
+
+                            </div>
+
+                            <div class="small-assignment-detail">
+
+                                <span>Rental Agreement</span>
+
+                                <strong>
+
+                                    Remains Active
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="rental-form-notice">
+
+                            The current assignment will be closed and a new assignment will be created.
+                            Both records will use the same transfer timestamp, and the original assignment history will be preserved.
+
+                        </div>
+
+                        <!-- CONFIRM TRANSFER -->
+
+                        <div class="small-removal-confirmation small-transfer-confirmation">
+
+                            <input asp-for="Input.ConfirmTransfer" id="confirmTransfer" class="form-check-input" />
+
+                            <label for="confirmTransfer">
+
+                                I confirm that this small rental should be transferred to the selected project and crew.
+
+                            </label>
+
+                        </div>
+
+                        <span asp-validation-for="Input.ConfirmTransfer" class="text-danger">
+                        </span>
+
+                    </div>
+
+                </section>
+            }
+            else if (Model.CanTransfer)
+            {
+                <section class="dashboard-panel rental-form-panel">
+
+                    <div class="panel-header">
+
+                        <h2>No Available Destination Projects</h2>
+
+                    </div>
+
+                    <div class="rental-form-content">
+
+                        <div class="small-assignment-empty">
+
+                            <h3>No Other Active Projects</h3>
+
+                            <p>
+
+                                Another active project must exist before this rental can be transferred.
+
+                            </p>
+
+                            <a asp-page="./Index" class="btn-cancel">
+
+                                View Projects
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </section>
+            }
+
+            <!-- PAGE ACTIONS -->
+
+            <div class="rental-create-actions">
+
+                <a asp-page="./Details" asp-route-id="@Model.CurrentProjectID" class="btn-cancel">
+
+                    Cancel
+
+                </a>
+
+                @if (Model.CanTransfer && Model.AvailableProjects.Any())
+                {
+                    <button type="submit" id="transferRentalButton" class="btn-gold">
+
+                        Transfer Small Rental
+
+                    </button>
+                }
+                else
+                {
+                    <button type="button" class="btn-gold" disabled>
+
+                        Transfer Small Rental
+
+                    </button>
+                }
+
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded",
+            function () {
+
+                const projectSelect = document.getElementById("destinationProjectSelect");
+
+                const confirmation = document.getElementById("confirmTransfer");
+
+                const transferButton = document.getElementById( "transferRentalButton");
+
+                const crewInputs = document.querySelectorAll('input[name="Input.CrewType"]');
+
+                if (!projectSelect || !confirmation || !transferButton) {
+                    return;
+                }
+
+                function updateTransferSummary() {
+
+                    const selectedProject = projectSelect.options[projectSelect.selectedIndex];
+
+                    const selectedCrew = document.querySelector('input[name="Input.CrewType"]:checked');
+
+                    const projectName = selectedProject && selectedProject.value ? selectedProject.textContent.trim() : "Not selected";
+
+                    const crewName = selectedCrew ? selectedCrew.value : "Not selected";
+
+                    document.getElementById("summaryDestinationProject").textContent = projectName;
+
+                    document.getElementById("selectedTransferCrew").textContent = crewName;
+
+                    const summaryCrew = document.getElementById("summaryDestinationCrew");
+
+                    summaryCrew.textContent = crewName;
+
+                    summaryCrew.className = selectedCrew ? "rental-crew-badge rental-crew-" + selectedCrew.value.toLowerCase() : "";
+
+                    transferButton.disabled = !projectSelect.value || !selectedCrew || !confirmation.checked;
+                }
+
+                projectSelect.addEventListener("change", updateTransferSummary);
+
+                confirmation.addEventListener("change", updateTransferSummary);
+
+                crewInputs.forEach(function (input) {
+
+                    input.addEventListener("change", updateTransferSummary);
+                });
+
+                updateTransferSummary();
+            });
+
+    </script>
+}

@@ -1,0 +1,439 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Rentals.IndexModel
+
+@{
+    ViewData["Title"] = "Rentals";
+
+    var centralTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central Standard Time");
+
+    string FormatDate(DateTime date)
+    {
+        return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(date, DateTimeKind.Utc), centralTimeZone).ToString("MM/dd/yyyy");
+    }
+}
+
+<div class="equipment-dashboard rental-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="rental-page-header">
+
+            <div>
+                <h1>Rental Equipment</h1>
+
+                <p>
+                    Manage heavy and small equipment rentals.
+                </p>
+            </div>
+
+            <div class="rental-header-actions">
+
+                @if (Model.CanManageRentals)
+                {
+                    <a asp-page="./CreateHeavy" class="btn-gold">
+                        + Heavy Rental
+                    </a>
+
+                    <a asp-page="./CreateSmall" class="btn-gold">
+                        + Small Rental
+                    </a>
+                }
+
+                <a asp-page="./History" class="btn-details">
+                    Rental History
+                </a>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="rental-success-message" role="status">
+                @successMessage
+            </div>
+        }
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="summary-grid rental-summary-grid">
+
+            <div class="summary-card rental-summary-active">
+
+                <span class="rental-summary-label">
+                    Total Active Rentals
+                </span>
+
+                <strong class="rental-summary-value">
+                    @Model.TotalActiveRentals
+                </strong>
+
+            </div>
+
+            <div class="summary-card rental-summary-heavy">
+
+                <span class="rental-summary-label">
+                    Heavy Equipment
+                </span>
+
+                <strong class="rental-summary-value">
+                    @Model.TotalHeavyRentals
+                </strong>
+
+            </div>
+
+            <div class="summary-card rental-summary-small">
+
+                <span class="rental-summary-label">
+                    Small Equipment
+                </span>
+
+                <strong class="rental-summary-value">
+                    @Model.TotalSmallRentals
+                </strong>
+
+            </div>
+
+            <div class="summary-card rental-summary-returned">
+
+                <span class="rental-summary-label">
+                    Returned Rentals
+                </span>
+
+                <strong class="rental-summary-value">
+                    @Model.TotalReturnedRentals
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+
+        <section class="dashboard-panel rental-filter-panel">
+
+            <div class="panel-header">
+                <h2>Search and Filters</h2>
+            </div>
+
+            <form method="get" class="rental-filter-form">
+
+                <div class="rental-filter-field">
+
+                    <label asp-for="SearchString">
+                        Search
+                    </label>
+
+                    <input asp-for="SearchString" class="form-control" placeholder="Search rentals..." />
+
+                </div>
+
+                <div class="rental-filter-field">
+
+                    <label asp-for="ProjectFilter">
+                        Project
+                    </label>
+
+                    <select asp-for="ProjectFilter"
+                            class="form-select">
+
+                        <option value="">
+                            All Projects
+                        </option>
+
+                        <option value="0">
+                            Unassigned
+                        </option>
+
+                        @foreach (var project in Model.Projects)
+                        {
+                            <option value="@project.ProjectID">
+                                @project.ProjectName
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="rental-filter-field">
+
+                    <label asp-for="CrewFilter">
+                        Crew
+                    </label>
+
+                    <select asp-for="CrewFilter"
+                            class="form-select">
+
+                        <option value="">All Crews</option>
+                        <option value="DIRT">Dirt</option>
+                        <option value="ASPHALT">Asphalt</option>
+                        <option value="CONCRETE">Concrete</option>
+                        <option value="UTILITIES">Utilities</option>
+
+                    </select>
+
+                </div>
+
+                <div class="rental-filter-actions">
+
+                    <button type="submit" class="btn-gold">
+                        Search
+                    </button>
+
+                    <a asp-page="./Index" class="btn-cancel">
+                        Reset
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- HEAVY EQUIPMENT RENTALS -->
+
+        <section class="dashboard-panel rental-table-panel">
+
+            <div class="panel-header rental-table-header">
+
+                <h2>Heavy Equipment Rentals</h2>
+
+                <span class="rental-record-count">
+                    @Model.HeavyRentals.Count Records
+                </span>
+
+            </div>
+
+            <div class="rental-table-wrapper">
+
+                <table class="equipment-table rental-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Equipment #</th>
+                            <th>Crew</th>
+                            <th>Equipment Type</th>
+                            <th>Equipment Model</th>
+                            <th>Rental Company</th>
+                            <th>Project</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.HeavyRentals.Any())
+                        {
+                            <tr>
+                                <td colspan="10" class="rental-empty-state">
+                                    No active heavy equipment rentals found.
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var item in Model.HeavyRentals)
+                        {
+                            <tr>
+
+                                <td class="rental-number">
+                                    @item.EquipmentNumber
+                                </td>
+
+                                <td>
+                                    <span class="rental-crew-badge rental-crew-@(item.CrewType.ToLowerInvariant())">
+                                        @item.CrewType
+                                    </span>
+                                </td>
+
+                                <td>@item.EquipmentType</td>
+
+                                <td>@item.EquipmentModel</td>
+
+                                <td>@item.RentalCompany</td>
+
+                                <td>
+                                    @if (item.HasAssignmentConflict)
+                                    {
+                                        <span class="rental-conflict">
+                                            Assignment Conflict
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        @item.ProjectName
+                                    }
+                                </td>
+
+                                <td class="rental-date">
+                                    @FormatDate(item.StartDate)
+                                </td>
+
+                                <td class="rental-date">
+                                    @(item.EndDate.HasValue ? FormatDate(item.EndDate.Value) : "")
+                                </td>
+
+                                <td>
+                                    <span class="rental-status-active">
+                                        @item.RentalStatus
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="rental-row-actions">
+
+                                        <a asp-page="./HeavyDetails" asp-route-id="@item.RentalEquipmentID" class="btn-details">
+                                            Details
+                                        </a>
+
+                                        @if (Model.CanManageRentals)
+                                        {
+                                            <a asp-page="./EditHeavy" asp-route-id="@item.RentalEquipmentID" class="btn-edit">
+                                                Edit
+                                            </a>
+                                        }
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SMALL EQUIPMENT RENTALS -->
+
+        <section class="dashboard-panel rental-table-panel">
+
+            <div class="panel-header rental-table-header">
+
+                <h2>Small Equipment Rentals</h2>
+
+                <span class="rental-record-count">
+                    @Model.SmallRentals.Count Records
+                </span>
+
+            </div>
+
+            <div class="rental-table-wrapper">
+
+                <table class="equipment-table rental-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Rental #</th>
+                            <th>Crew</th>
+                            <th>Equipment Type</th>
+                            <th>Equipment Model</th>
+                            <th>Rental Company</th>
+                            <th>Project</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.SmallRentals.Any())
+                        {
+                            <tr>
+                                <td colspan="10" class="rental-empty-state">
+                                    No active small equipment rentals found.
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var item in Model.SmallRentals)
+                        {
+                            <tr>
+
+                                <td class="rental-number">
+                                    @item.RentalNumber
+                                </td>
+
+                                <td>
+                                    <span class="rental-crew-badge rental-crew-@(item.CrewType.ToLowerInvariant())">
+                                        @item.CrewType
+                                    </span>
+                                </td>
+
+                                <td>@item.EquipmentType</td>
+
+                                <td>
+                                    @(item.EquipmentModel ?? "—")
+                                </td>
+
+                                <td>@item.RentalCompany</td>
+
+                                <td>
+                                    @if (item.HasAssignmentConflict)
+                                    {
+                                        <span class="rental-conflict">
+                                            Assignment Conflict
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        @item.ProjectName
+                                    }
+                                </td>
+
+                                <td class="rental-date">
+                                    @FormatDate(item.StartDate)
+                                </td>
+
+                                <td class="rental-date">
+                                    @(item.EndDate.HasValue ? FormatDate(item.EndDate.Value) : "")
+                                </td>
+
+                                <td>
+                                    <span class="rental-status-active">
+                                        @item.RentalStatus
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="rental-row-actions">
+
+                                        <a asp-page="./SmallDetails" asp-route-id="@item.SmallRentalID" class="btn-details">
+                                            Details
+                                        </a>
+
+                                        @if (Model.CanManageRentals)
+                                        {
+                                            <a asp-page="./EditSmall" asp-route-id="@item.SmallRentalID" class="btn-edit">
+                                                Edit
+                                            </a>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>

@@ -1,0 +1,285 @@
+
+@page
+@model HeavyEquipmentMonitoring.Pages.Users.AcceptInvitationModel
+
+@{
+    ViewData["Title"] = "Activate Your Account";
+}
+
+<div class="invitation-container">
+
+    <div class="invitation-card">
+
+        <!-- PAGE HEADER -->
+
+        <div class="invitation-header">
+
+            <div class="invitation-brand-icon"
+                 aria-hidden="true">
+                ⚿
+            </div>
+
+            <div class="invitation-brand">
+                Heavy Equipment Monitoring
+            </div>
+
+            <h1>Activate Your Account</h1>
+
+            <p>
+                Set up your employee account to access
+                the Heavy Equipment Monitoring system.
+            </p>
+
+        </div>
+
+        @if (Model.IsInvitationValid)
+        {
+            <!-- EMPLOYEE INFORMATION -->
+
+            <div class="invitation-employee">
+
+                <h2>Employee Information</h2>
+
+                <div class="invitation-employee-field">
+
+                    <span class="invitation-label">
+                        Employee Name
+                    </span>
+
+                    <span class="invitation-value">
+                        @Model.EmployeeName
+                    </span>
+
+                </div>
+
+                <div class="invitation-employee-field">
+
+                    <span class="invitation-label">
+                        Email Address
+                    </span>
+
+                    <span class="invitation-value">
+                        @Model.EmployeeEmail
+                    </span>
+
+                </div>
+
+                <div class="invitation-expiration">
+                    Invitations expire 24 hours after issuance.
+                </div>
+
+            </div>
+
+            <!-- ACTIVATION FORM -->
+
+            <form method="post"
+                  asp-area=""
+                  asp-page="/Users/AcceptInvitation"
+                  class="invitation-form">
+
+                <input type="hidden"
+                       asp-for="Token" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="invitation-validation">
+                </div>
+
+                <!-- PASSWORD -->
+
+                <div class="invitation-field">
+
+                    <label asp-for="Input.Password">
+                        Create Password
+                    </label>
+
+                    <div class="invitation-password-wrapper">
+
+                        <input asp-for="Input.Password"
+                               type="password"
+                               autocomplete="new-password"
+                               placeholder="Enter your password"
+                               maxlength="256"
+                               aria-describedby="passwordRequirements"
+                               required />
+
+                        <button type="button"
+                                class="invitation-password-toggle"
+                                data-password-target="Input_Password"
+                                aria-label="Show password"
+                                aria-pressed="false">
+
+                            Show
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Input.Password"
+                          class="invitation-validation">
+                    </span>
+
+                </div>
+
+                <!-- PASSWORD REQUIREMENTS -->
+
+                <div class="invitation-requirements"
+                     id="passwordRequirements">
+
+                    <h3>Password Requirements</h3>
+
+                    <div class="invitation-requirement"
+                         id="requirementLength">
+
+                        <span class="requirement-icon"
+                              aria-hidden="true">○</span>
+
+                        At least 6 characters
+
+                    </div>
+
+                    <div class="invitation-requirement"
+                         id="requirementUppercase">
+
+                        <span class="requirement-icon"
+                              aria-hidden="true">○</span>
+
+                        One uppercase letter
+
+                    </div>
+
+                    <div class="invitation-requirement"
+                         id="requirementLowercase">
+
+                        <span class="requirement-icon"
+                              aria-hidden="true">○</span>
+
+                        One lowercase letter
+
+                    </div>
+
+                    <div class="invitation-requirement"
+                         id="requirementNumber">
+
+                        <span class="requirement-icon"
+                              aria-hidden="true">○</span>
+
+                        One number
+
+                    </div>
+
+                    <div class="invitation-requirement"
+                         id="requirementSpecial">
+
+                        <span class="requirement-icon"
+                              aria-hidden="true">○</span>
+
+                        One special character
+
+                    </div>
+
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+
+                <div class="invitation-field">
+
+                    <label asp-for="Input.ConfirmPassword">
+                        Confirm Password
+                    </label>
+
+                    <div class="invitation-password-wrapper">
+
+                        <input asp-for="Input.ConfirmPassword"
+                               type="password"
+                               autocomplete="new-password"
+                               placeholder="Confirm your password"
+                               maxlength="256"
+                               aria-describedby="passwordMatchMessage"
+                               required />
+
+                        <button type="button"
+                                class="invitation-password-toggle"
+                                data-password-target="Input_ConfirmPassword"
+                                aria-label="Show password confirmation"
+                                aria-pressed="false">
+
+                            Show
+
+                        </button>
+
+                    </div>
+
+                    <span asp-validation-for="Input.ConfirmPassword"
+                          class="invitation-validation">
+                    </span>
+
+                    <div id="passwordMatchMessage"
+                         class="invitation-match-message"
+                         aria-live="polite">
+                    </div>
+
+                </div>
+
+                <!-- ACTIVATE ACCOUNT -->
+
+                <button type="submit"
+                        class="invitation-submit">
+
+                    Activate Account
+
+                </button>
+
+                <div class="invitation-security-note">
+                    Secure employee account activation
+                </div>
+
+            </form>
+        }
+        else
+        {
+            <!-- INVALID INVITATION -->
+
+            <div class="invitation-unavailable"
+                 role="status">
+
+                <div class="invitation-warning-icon"
+                     aria-hidden="true">
+
+                    !
+
+                </div>
+
+                <h2>Invitation Unavailable</h2>
+
+                <p>@Model.InvitationMessage</p>
+
+            </div>
+        }
+
+        <!-- FOOTER -->
+
+        <div class="invitation-footer">
+
+            <a asp-area="Identity" asp-page="/Account/Login">
+
+                &larr; Return to Login
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="invitation-page-footer">
+        Heavy Equipment Monitoring &middot; Employee Access
+    </div>
+
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/accept-invitation.js" asp-append-version="true">
+    </script>
+}

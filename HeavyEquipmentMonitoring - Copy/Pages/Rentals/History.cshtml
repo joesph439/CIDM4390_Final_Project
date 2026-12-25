@@ -1,0 +1,521 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Rentals.HistoryModel
+
+@{
+    ViewData["Title"] = "Rental History";
+}
+
+<div class="equipment-dashboard rental-history-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="rental-page-header">
+
+            <div>
+
+                <h1>Rental History</h1>
+
+                <p>
+                    Permanent records of returned rental equipment
+                </p>
+
+            </div>
+
+            <a asp-page="./Index" class="btn-cancel">
+                Back to Rental Inventory
+            </a>
+
+        </div>
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="summary-grid rental-history-summary">
+
+            <div class="summary-card rental-history-total-card">
+
+                <h3>Total Returned</h3>
+
+                <div class="rental-history-count">
+                    @Model.TotalReturnedRentals
+                </div>
+
+            </div>
+
+            <div class="summary-card rental-history-heavy-card">
+
+                <h3>Returned Heavy Rentals</h3>
+
+                <div class="rental-history-count">
+                    @Model.ReturnedHeavyRentals
+                </div>
+
+            </div>
+
+            <div class="summary-card rental-history-small-card">
+
+                <h3>Returned Small Rentals</h3>
+
+                <div class="rental-history-count">
+                    @Model.ReturnedSmallRentals
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+
+        <section class="dashboard-panel rental-history-filter-panel">
+
+            <div class="panel-header">
+
+                <h2>Search Rental History</h2>
+
+            </div>
+
+            <form method="get" class="rental-history-filter-form">
+
+                <div class="rental-history-filter-grid">
+
+                    <!-- SEARCH -->
+
+                    <div class="rental-form-field">
+
+                        <label asp-for="SearchString">
+                            Search
+                        </label>
+
+                        <input asp-for="SearchString" class="form-control" placeholder="Rental number, equipment, company..." />
+
+                    </div>
+
+                    <!-- RENTAL TYPE -->
+
+                    <div class="rental-form-field">
+
+                        <label asp-for="RentalTypeFilter">
+                            Rental Type
+                        </label>
+
+                        <select asp-for="RentalTypeFilter" class="form-select">
+
+                            <option value="">
+                                All Rentals
+                            </option>
+
+                            <option value="Heavy">
+                                Heavy Rentals
+                            </option>
+
+                            <option value="Small">
+                                Small Rentals
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- RENTAL COMPANY -->
+
+                    <div class="rental-form-field">
+
+                        <label asp-for="RentalCompanyFilter">
+                            Rental Company
+                        </label>
+
+                        <select asp-for="RentalCompanyFilter" class="form-select">
+
+                            <option value="">
+                                All Companies
+                            </option>
+
+                            @foreach (var company in Model.RentalCompanies)
+                            {
+                                <option value="@company">
+
+                                    @company
+
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- RETURN CONDITION -->
+
+                    <div class="rental-form-field">
+
+                        <label asp-for="ReturnConditionFilter">
+                            Return Condition
+                        </label>
+
+                        <select asp-for="ReturnConditionFilter" class="form-select">
+
+                            <option value="">
+                                All Conditions
+                            </option>
+
+                            @foreach (var condition in Model.ReturnConditions)
+                            {
+                                <option value="@condition">
+                                    @condition
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- FILTER ACTIONS -->
+
+                <div class="rental-history-filter-actions">
+
+                    <button type="submit" class="btn-gold">
+                        Search
+                    </button>
+
+                    <a asp-page="./History" class="btn-cancel">
+                        Clear Filters
+                    </a>
+
+                </div>
+
+                <div class="rental-history-result-count">
+
+                    Showing
+
+                    <strong>@Model.FilteredRentalCount</strong>
+
+                    of
+
+                    <strong>@Model.TotalReturnedRentals</strong>
+                    returned rentals
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- RETURNED HEAVY RENTALS -->
+
+        @if (Model.RentalTypeFilter != "Small")
+        {
+            <section class="dashboard-panel rental-history-panel">
+
+                <div class="panel-header">
+
+                    <h2>Returned Heavy Rentals</h2>
+
+                    <span class="rental-history-table-count">
+                        @Model.HeavyRentalHistory.Count Records
+                    </span>
+
+                </div>
+
+                <div class="rental-table-wrapper">
+
+                    <table class="equipment-table rental-history-table rental-history-heavy-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Equipment Number</th>
+
+                                <th>Equipment Type</th>
+
+                                <th>Equipment Model</th>
+
+                                <th>Rental Company</th>
+
+                                <th>Start Date</th>
+
+                                <th>Return Date</th>
+
+                                <th>Rental Duration</th>
+
+                                <th>Starting Hours</th>
+
+                                <th>Returning Hours</th>
+
+                                <th>Hours Used</th>
+
+                                <th>Return Condition</th>
+
+                                <th>Returned By</th>
+
+                                <th>Actions</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var rental in Model.HeavyRentalHistory)
+                            {
+                                <tr>
+
+                                    <td>
+
+                                        <strong class="rental-history-number">
+                                            @rental.EquipmentNumber
+                                        </strong>
+
+                                        @if (rental.HasReturnStatusConflict)
+                                        {
+                                            <small class="rental-history-data-warning">
+                                                Status Conflict
+                                            </small>
+                                        }
+
+                                    </td>
+
+                                    <td>@rental.EquipmentType</td>
+
+                                    <td>@rental.EquipmentModel</td>
+
+                                    <td>@rental.RentalCompany</td>
+
+                                    <td class="rental-history-date">
+                                        @Model.FormatDateTime(rental.StartDate)
+                                    </td>
+
+                                    <td class="rental-history-date">
+                                        @Model.FormatDateTime(rental.EndDate)
+                                    </td>
+
+                                    <td class="rental-history-duration">
+                                        @Model.FormatRentalDuration(rental.StartDate, rental.EndDate)
+                                    </td>
+
+                                    <td>
+                                        @Model.FormatEngineHours(rental.StartingEngineHours)
+                                    </td>
+
+                                    <td>
+                                        @Model.FormatEngineHours(rental.ReturningEngineHours)
+                                    </td>
+
+                                    <td>
+
+                                        <strong class="rental-history-hours">
+                                            @Model.FormatEngineHours(rental.RentalHoursUsed)
+                                        </strong>
+
+                                        @if (rental.HasInvalidEngineHours)
+                                        {
+                                            <small class="rental-history-data-warning">
+                                                Invalid Hours
+                                            </small>
+                                        }
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="rental-history-condition @GetConditionClass(rental.ReturnCondition)">
+                                            @(rental.ReturnCondition ?? "Not Recorded")
+                                        </span>
+
+                                    </td>
+
+                                    <td>@rental.ReturnedByName</td>
+
+                                    <td>
+
+                                        <a asp-page="./HeavyDetails" asp-route-id="@rental.RentalEquipmentID" class="btn-details">
+                                            Details
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                            @if (!Model.HeavyRentalHistory.Any())
+                            {
+                                <tr>
+
+                                    <td colspan="13" class="rental-history-empty">
+                                        No matching returned heavy rentals found.
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+        }
+
+        <!-- RETURNED SMALL RENTALS -->
+
+        @if (Model.RentalTypeFilter != "Heavy")
+        {
+            <section class="dashboard-panel rental-history-panel">
+
+                <div class="panel-header">
+
+                    <h2>Returned Small Rentals</h2>
+
+                    <span class="rental-history-table-count">
+                        @Model.SmallRentalHistory.Count Records
+                    </span>
+
+                </div>
+
+                <div class="rental-table-wrapper">
+
+                    <table class="equipment-table rental-history-table rental-history-small-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Rental Number</th>
+
+                                <th>Equipment Type</th>
+
+                                <th>Equipment Model</th>
+
+                                <th>Serial Number</th>
+
+                                <th>Rental Company</th>
+
+                                <th>Start Date</th>
+
+                                <th>Return Date</th>
+
+                                <th>Rental Duration</th>
+
+                                <th>Return Condition</th>
+
+                                <th>Returned By</th>
+
+                                <th>Actions</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var rental in Model.SmallRentalHistory)
+                            {
+                                <tr>
+
+                                    <td>
+
+                                        <strong class="rental-history-number">
+                                            @rental.RentalNumber
+                                        </strong>
+
+                                    </td>
+
+                                    <td>@rental.EquipmentType</td>
+
+                                    <td>@(rental.EquipmentModel ?? "—")</td>
+
+                                    <td>@(rental.SerialNumber ?? "—")</td>
+
+                                    <td>@rental.RentalCompany</td>
+
+                                    <td class="rental-history-date">
+                                        @Model.FormatDateTime(rental.StartDate)
+                                    </td>
+
+                                    <td class="rental-history-date">
+                                        @Model.FormatDateTime(rental.EndDate)
+                                    </td>
+
+                                    <td class="rental-history-duration">
+                                        @Model.FormatRentalDuration(rental.StartDate, rental.EndDate)
+                                    </td>
+
+                                    <td>
+
+                                        <span class="rental-history-condition @GetConditionClass(rental.ReturnCondition)">
+                                            @(rental.ReturnCondition ?? "Not Recorded")
+                                        </span>
+
+                                    </td>
+
+                                    <td>@rental.ReturnedByName</td>
+
+                                    <td>
+
+                                        <a asp-page="./SmallDetails" asp-route-id="@rental.SmallRentalID" class="btn-details">
+                                            Details
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                            @if (!Model.SmallRentalHistory.Any())
+                            {
+                                <tr>
+
+                                    <td colspan="11" class="rental-history-empty">
+                                        No matching returned small rentals found.
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+        }
+
+        <!-- PERMANENT HISTORY NOTICE -->
+
+        <div class="rental-history-notice">
+
+            <strong>Permanent Rental History</strong>
+
+            <p>
+                Returned rental records are read-only. Original rental information, return details,
+                and historical project assignments are retained for reporting and accountability.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+@functions {
+
+    private string GetConditionClass(string? condition)
+    {
+        return condition?.Trim().ToUpperInvariant() switch
+        {
+            "GOOD CONDITION" => "rental-condition-good",
+
+            "FAIR CONDITION" => "rental-condition-fair",
+
+            "DAMAGED" => "rental-condition-damaged",
+
+            "MECHANICAL ISSUES" => "rental-condition-mechanical",
+
+            _ => "rental-condition-unknown"
+        };
+    }
+
+}

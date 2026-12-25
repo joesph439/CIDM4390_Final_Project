@@ -1,0 +1,661 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Maintenance.DetailsModel
+
+@{
+    ViewData["Title"] = "Maintenance Details";
+
+    var maintenance = Model.Maintenance;
+
+    var statusClass = Model.DisplayStatus.ToLowerInvariant().Replace(" ", "-");
+
+    var priorityClass = maintenance.Priority.ToLowerInvariant();
+
+    var remainingClass = !Model.RemainingEngineHours.HasValue  ? ""
+            : Model.RemainingEngineHours.Value <= 0  ? "maintenance-red"
+            : Model.RemainingEngineHours.Value <= 50  ? "maintenance-yellow" : "maintenance-green";
+
+    bool isInProgress =  maintenance.Status == "In Progress";
+
+    bool isCompleted = maintenance.Status == "Completed";
+
+    bool isCancelled = maintenance.Status == "Cancelled";
+
+    var crewClass = Model.CrewType.ToUpperInvariant() switch
+    {
+        "DIRT" => "details-crew-dirt",
+        "ASPHALT" => "details-crew-asphalt",
+        "CONCRETE" => "details-crew-concrete",
+        "UTILITIES" => "details-crew-utilities",
+        _ => "details-crew-unassigned"
+    };
+}
+
+<div class="equipment-dashboard">
+
+    <!-- Page Header -->
+
+    <div class="dashboard-header">
+
+        <h1>Maintenance Details</h1>
+
+        <p>
+            View and manage equipment maintenance records.
+        </p>
+
+    </div>
+
+    <!-- Success Message -->
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="maintenance-success-message" role="status">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <!-- Maintenance Record Header -->
+
+    <div class="dashboard-panel maintenance-record-header">
+        <div>
+            <div class="summary-label">
+                Maintenance Record #@maintenance.MaintenanceID
+            </div>
+
+            <h2 class="maintenance-record-title">
+                @maintenance.ServiceType
+            </h2>
+
+            <p class="maintenance-record-subtitle">
+                @maintenance.MaintenanceType Maintenance
+            </p>
+
+        </div>
+
+        <div>
+
+            <span class="maintenance-status maintenance-status-@statusClass">
+                @Model.DisplayStatus
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- Archived Equipment Warning -->
+
+    @if (Model.IsArchived)
+    {
+        <div class="maintenance-overdue-warning">
+            This equipment is archived.
+            Maintenance information is retained for historical purposes.
+        </div>
+    }
+
+    <!-- Assignment Conflict Warning -->
+
+    @if (Model.HasAssignmentConflict)
+    {
+        <div class="maintenance-overdue-warning">
+            Multiple active project assignments were detected for this equipment.
+        </div>
+    }
+
+    <!-- Maintenance Summary Cards -->
+
+    <div class="maintenance-details-summary">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Current Engine Hours
+            </div>
+
+            <div class="summary-value maintenance-yellow">
+                @Model.CurrentEngineHours.ToString("N2")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Due Engine Hours
+            </div>
+
+            <div class="summary-value">
+                @(maintenance.DueEngineHours?.ToString("N2") ?? "—")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                @(isCompleted ? "Hours Remaining at Service" : "Remaining Engine Hours")
+            </div>
+
+            <div class="summary-value @remainingClass">
+                @(Model.RemainingEngineHours?.ToString("N2") ?? "—")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">
+                Maintenance Priority
+            </div>
+
+            <div class="maintenance-details-priority">
+
+                <span class="maintenance-priority priority-@priorityClass">
+                    @maintenance.Priority
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Maintenance Deadline Warning -->
+
+    @if (Model.DeadlineStatus == "Overdue")
+    {
+        <div class="maintenance-deadline-warning deadline-overdue" role="alert">
+            <div class="maintenance-deadline-icon">
+                !
+            </div>
+        <div>
+
+                <h3>Maintenance Overdue</h3>
+
+                @if (Model.OverdueEngineHours > 0)
+                {
+                    <p>
+                        This service is @Model.OverdueEngineHours.ToString("N2") engine hours overdue.
+                    </p>
+                }
+                else
+                {
+                    <p>
+                        This service has reached its engine-hour deadline.
+                    </p>
+                }
+
+                @if (maintenance.Status == "In Progress")
+                {
+                    <small>
+                        Maintenance is currently in progress.
+                    </small>
+                }
+                else
+                {
+                    <small>
+                        Maintenance requires attention.
+                    </small>
+                }
+
+            </div>
+
+        </div>
+    }
+    else if (Model.DeadlineStatus == "Upcoming")
+    {
+        <div class="maintenance-deadline-warning deadline-upcoming">
+
+            <div class="maintenance-deadline-icon">
+                !
+            </div>
+
+            <div>
+
+                <h3>Upcoming Maintenance</h3>
+
+                <p>
+                    This service is due in @(Model.RemainingEngineHours?.ToString("N2")) engine hours.
+                </p>
+
+                @if (maintenance.Status == "In Progress")
+                {
+                    <small>
+                        Maintenance is currently in progress.
+                    </small>
+                }
+                else
+                {
+                    <small>
+                        Prepare for the upcoming service.
+                    </small>
+                }
+            </div>
+        </div>
+    }
+
+
+    <!-- Equipment and Maintenance Information -->
+
+    <div class="maintenance-details-grid">
+
+        <!-- Equipment Information -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Equipment Information</h2>
+            </div>
+
+            <div class="maintenance-details-content">
+
+                <div class="maintenance-info-row">
+
+                    <span>Equipment Number</span>
+
+                    <strong>#@Model.EquipmentNumber</strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Equipment Type</span>
+
+                    <strong>@Model.EquipmentType</strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Equipment Model</span>
+
+                    <strong>@Model.EquipmentModel</strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Current Project</span>
+
+                    <strong>@Model.ProjectName</strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Assigned Crew</span>
+
+                    <span class="details-crew-badge @crewClass">
+                        @Model.CrewType
+                    </span>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Engine Status</span>
+
+                    <strong>@Model.EngineStatus</strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Inventory Status</span>
+
+                    <strong>
+                        @(Model.IsArchived ? "Archived" : "Available")
+                    </strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Active Operator Session</span>
+
+                    <strong>
+                        @(Model.HasActiveSession ? "Yes" : "No")
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Maintenance Information -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Maintenance Information</h2>
+            </div>
+
+            <div class="maintenance-details-content">
+
+                <div class="maintenance-info-row">
+
+                    <span>Maintenance Type</span>
+
+                    <strong>@maintenance.MaintenanceType</strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Service Type</span>
+
+                    <strong>@maintenance.ServiceType</strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Service Interval</span>
+
+                    <strong>
+                        @(maintenance.ServiceIntervalHours.HasValue ? maintenance.ServiceIntervalHours.Value.ToString("N2") + " hrs" : "—")
+                    </strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Created At (UTC)</span>
+
+                    <strong>
+                        @maintenance.CreatedAt.ToString("MMM dd, yyyy hh:mm tt")
+                    </strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Started At (UTC)</span>
+
+                    <strong>
+                        @(maintenance.StartedAt?.ToString("MMM dd, yyyy hh:mm tt") ?? "—")
+                    </strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Completed At (UTC)</span>
+
+                    <strong>
+                        @(maintenance.ServiceDate?.ToString("MMM dd, yyyy hh:mm tt") ?? "—")
+                    </strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Cancelled At (UTC)</span>
+
+                    <strong>
+                        @(maintenance.CancelledAt?.ToString("MMM dd, yyyy hh:mm tt") ?? "—")
+                    </strong>
+
+                </div>
+
+                <div class="maintenance-info-row">
+
+                    <span>Workflow Status</span>
+
+                    <strong>@maintenance.Status</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Maintenance Progress -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <h2>Maintenance Progress</h2>
+
+        </div>
+
+        <div class="maintenance-progress-content">
+
+            @if (isCancelled)
+            {
+                <div class="maintenance-cancelled-banner">
+
+                    Maintenance Cancelled
+
+                    @if (maintenance.CancelledAt.HasValue)
+                    {
+                        <small>
+                            @maintenance.CancelledAt.Value.ToString("MMM dd, yyyy hh:mm tt") UTC
+                        </small>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="maintenance-progress-track">
+
+                    <!-- Scheduled -->
+
+                    <div class="maintenance-progress-step completed-step">
+
+                        <div class="maintenance-step-circle">
+
+                            &#10003;
+
+                        </div>
+
+                        <strong>Scheduled</strong>
+
+                        <small>
+                            @maintenance.CreatedAt.ToString("MMM dd, yyyy")
+                        </small>
+
+                    </div>
+
+                    <div class="maintenance-step-line @(isInProgress || isCompleted ? "completed-line" : "")">
+
+                    </div>
+
+                    <!-- In Progress -->
+
+                    <div class="maintenance-progress-step @(isCompleted ? "completed-step" : isInProgress ? "active-step" : "")">
+
+                        <div class="maintenance-step-circle">
+                            @(isCompleted ? "✓" : "2")
+                        </div>
+
+                        <strong>In Progress</strong>
+
+                        <small>
+                            @(maintenance.StartedAt?.ToString("MMM dd, yyyy") ?? "Not Started")
+                        </small>
+
+                    </div>
+
+                    <div class="maintenance-step-line @(isCompleted ? "completed-line" : "")">
+
+                    </div>
+
+                    <!-- Completed -->
+
+                    <div class="maintenance-progress-step @(isCompleted ? "completed-step" : "")">
+
+                        <div class="maintenance-step-circle">
+                            @(isCompleted ? "✓" : "3")
+                        </div>
+
+                        <strong>Completed</strong>
+
+                        <small>
+                            @(maintenance.ServiceDate?.ToString("MMM dd, yyyy") ?? "Pending")
+                        </small>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Completion Information -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <h2>Service Completion Information</h2>
+
+        </div>
+
+        <div class="maintenance-completion-grid">
+
+            <div class="maintenance-preview-card">
+
+                <div class="summary-label">
+                    Service Cost
+                </div>
+
+                <div class="maintenance-preview-value maintenance-green">
+                    @(maintenance.ServiceCost?.ToString("C2") ?? "—")
+                </div>
+
+            </div>
+
+            <div class="maintenance-preview-card">
+
+                <div class="summary-label">
+                    Engine Hours at Service
+                </div>
+
+                <div class="maintenance-preview-value">
+                    @(maintenance.TotalEngineHours?.ToString("N2") ?? "—")
+                </div>
+
+            </div>
+
+            <div class="maintenance-preview-card">
+
+                <div class="summary-label">
+                    Completed By
+                </div>
+
+                <div class="maintenance-completed-user">
+                    @(Model.CompletedByName ?? "—")
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Description and Notes -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <h2>Description and Notes</h2>
+
+        </div>
+
+        <div class="maintenance-details-content">
+
+            <h3 class="maintenance-form-heading">
+                Description
+            </h3>
+
+            <div class="maintenance-description-text">
+                @(string.IsNullOrWhiteSpace(maintenance.Description) ? "No description provided." : maintenance.Description)
+            </div>
+
+            <hr class="maintenance-form-divider" />
+
+            <h3 class="maintenance-form-heading">
+                Additional Notes
+            </h3>
+
+            <div class="maintenance-description-text">
+                @(string.IsNullOrWhiteSpace(maintenance.Notes) ? "No additional notes." : maintenance.Notes)
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Maintenance Start Restriction -->
+
+    @if (!string.IsNullOrWhiteSpace(Model.StartRestriction))
+    {
+        <div class="maintenance-overdue-warning">
+
+            @Model.StartRestriction
+
+        </div>
+    }
+
+    <!-- Maintenance Actions -->
+
+    <div class="maintenance-details-actions">
+
+        @if (Model.ReturnTo == "History")
+        {
+            <a asp-page="./History" class="btn-cancel">
+                Back to History
+            </a>
+        }
+        else
+        {
+            <a asp-page="./Index" class="btn-cancel">
+                Back to Maintenance
+            </a>
+        }
+
+        @if (Model.CanCancel)
+        {
+            <a asp-page="./Cancel" asp-route-id="@maintenance.MaintenanceID" class="btn-maintenance-cancel">
+                Cancel Maintenance
+            </a>
+        }
+
+        @if (Model.CanEdit)
+        {
+            <a asp-page="./Edit" asp-route-id="@maintenance.MaintenanceID" class="btn-edit">
+                Edit Maintenance
+            </a>
+        }
+
+        @if (maintenance.Status == "Scheduled")
+        {
+            <form method="post" asp-page-handler="Start" asp-route-id="@maintenance.MaintenanceID" onsubmit="return confirm('Are you sure you want to start this maintenance service?');">
+                <button type="submit" class="btn-gold" disabled="@(!Model.CanStart)">
+                    Start Maintenance
+                </button>
+            </form>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="maintenance-overdue-warning" role="alert">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+       @if (Model.CanComplete)
+        {
+            <a asp-page="./Complete" asp-route-id="@maintenance.MaintenanceID" class="btn-maintenance-complete">
+                Complete Maintenance
+            </a>
+        }
+
+    </div>
+
+</div>
