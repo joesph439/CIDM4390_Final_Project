@@ -1,0 +1,168 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Alerts.IndexModel
+
+@{
+    ViewData["Title"] = "Alerts";
+}
+
+<div class="equipment-dashboard">
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card idle-card">
+
+            <div class="summary-label">
+                Monitor Alerts
+            </div>
+
+            <div class="summary-value">
+                @Model.TotalMonitorAlerts
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SEARCH PANEL -->
+
+    <section class="dashboard-panel equipment-search-panel">
+
+        <div class="panel-header">
+            <h2>Search Alerts</h2>
+        </div>
+
+        <form method="get" class="equipment-search-form">
+
+            <div class="form-group">
+
+                <label asp-for="SearchString">
+                    Search Equipment or Alert
+                </label>
+
+                <input asp-for="SearchString" class="form-control" placeholder="Equipment number, type, or condition..." />
+
+            </div>
+
+            <div class="search-actions">
+
+                <button type="submit" class="btn-gold">
+                    Search
+                </button>
+
+                <a asp-page="./Index" class="btn-cancel">
+                    Clear
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- MONITOR ALERTS -->
+
+    <section class="dashboard-panel">
+
+        <div class="panel-header">
+            <h2>Monitor Alerts</h2>
+        </div>
+
+        <div class="search-result-info">
+
+            Showing @Model.AlertList.Count of
+            @Model.MatchingAlerts matching alerts.
+            Monitor alerts are retained for 60 days.
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table equipment-table">
+
+                <thead>
+                    <tr>
+                        <th>Equipment #</th>
+                        <th>Equipment Type</th>
+                        <th>Alert Code</th>
+                        <th>Severity</th>
+                        <th>Condition</th>
+                        <th>Inspection #</th>
+                        <th>Recorded At</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var alert in Model.AlertList)
+                    {
+                        <tr>
+
+                            <td>@alert.EquipmentNumber</td>
+
+                            <td>@alert.EquipmentType</td>
+
+                            <td>@alert.AlertCode</td>
+
+                            <td>
+                                <span class="equipment-status status-idle">
+                                    Monitor
+                                </span>
+                            </td>
+
+                            <td>@alert.Message</td>
+
+                            <td>
+                                @(alert.InspectionID?.ToString() ?? "—")
+                            </td>
+
+                            <td>
+                                @Model.FormatDateTime(alert.CreatedAt)
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!Model.AlertList.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="empty-table">
+                                No monitor alerts found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+
+        <div class="search-actions">
+
+            @if (Model.PageNumber > 1)
+            {
+                <a asp-page="./Index" asp-route-PageNumber="@(Model.PageNumber - 1)" asp-route-SearchString="@Model.SearchString" class="btn-cancel">
+                    Previous
+                </a>
+            }
+
+            <span>
+                Page @Model.PageNumber of @Model.TotalPages
+            </span>
+
+            @if (Model.PageNumber < Model.TotalPages)
+            {
+                <a asp-page="./Index" asp-route-PageNumber="@(Model.PageNumber + 1)" asp-route-SearchString="@Model.SearchString" class="btn-gold">
+                    Next
+                </a>
+            }
+
+        </div>
+
+    </section>
+
+</div>

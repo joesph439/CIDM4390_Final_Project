@@ -24,7 +24,7 @@
         <aside class="dashboard-sidebar">
 
             <div class="sidebar-brand">
-                 <img src="wwwroot/images/execavtor-logo.jpg"alt="Excavator"class="sidebar-logo" />
+                 <img src="~/images/execavtor-logo.jpg" alt="Excavator" class="sidebar-logo" />
                 <h2>Heavy Equipment<br />Monitoring</h2>
             </div>
 
@@ -50,6 +50,13 @@
 
                 <a asp-page="/Alerts/Index" class="sidebar-link">
                     <span>🔔</span> Alerts</a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("Office Staff") || User.IsInRole("Supervisor"))
+                {
+                    <a asp-area="" asp-page="/Users/Index" class="sidebar-link">
+                        <span>👥</span> User Management
+                    </a>
+                }
 
                 <a class="sidebar-link" asp-page="/Simulation/Index">
                     <span>⚙️</span><span>Simulation</span></a>

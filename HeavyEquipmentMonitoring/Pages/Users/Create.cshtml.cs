@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HeavyEquipmentMonitoring.Pages.Users;
 
 [Authorize(Roles = "Admin")]
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class CreateModel : PageModel
 {
     private readonly ApplicationDbContext _context;
@@ -232,6 +233,7 @@ public class CreateModel : PageModel
                 $"{employee.LastName} was created successfully, " +
                 "but the activation email could not be sent or confirmed. " +
                 "The employee account has been retained. " +
+                "Use Edit → Resend Invitation to try again. " +
                 "Do not create a duplicate account.";
         }
 
@@ -240,16 +242,19 @@ public class CreateModel : PageModel
 
     private async Task<ApplicationUser?> GetAuthorizedAdminAsync()
     {
-        var administrator = await _userManager.GetUserAsync(User);
+        string? administratorId = _userManager.GetUserId(User);
+
+        var administrator = await _context.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == administratorId, HttpContext.RequestAborted);
 
         if (administrator == null ||
             administrator.IsDeleted ||
-            !administrator.EmailConfirmed)
+            !administrator.EmailConfirmed ||
+            string.IsNullOrWhiteSpace(administrator.PasswordHash))
         {
             return null;
         }
 
-        bool isAdministrator = await _userManager.IsInRoleAsync( administrator, "Admin");
+        bool isAdministrator = await _userManager.IsInRoleAsync(administrator, "Admin");
 
         return isAdministrator ? administrator : null;
     }

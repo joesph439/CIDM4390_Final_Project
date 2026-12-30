@@ -54,7 +54,7 @@
         @if (TempData["WarningMessage"] is string warningMessage)
         {
             <div class="user-warning-message" role="alert">
-                <strong>Invitation Delivery Warning</strong>
+                <strong>Account Notice</strong>
 
                 <div>@warningMessage</div>
             </div>
@@ -293,6 +293,12 @@
                                                 Edit
                                             </a>
 
+                                            @if (user.UserID != User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+                                            {
+                                                <a asp-page="./Edit" asp-route-id="@user.UserID" asp-fragment="remove-account" class="btn-archive">
+                                                    Remove
+                                                </a>
+                                            }
                                         </td>
                                     }
 
