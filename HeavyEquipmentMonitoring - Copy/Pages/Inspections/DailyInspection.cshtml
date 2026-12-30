@@ -1,0 +1,1538 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Inspections.DailyInspectionModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Daily Inspection";
+    string minimumHours = Model.CurrentEngineHours.ToString("R", CultureInfo.InvariantCulture);
+    int unansweredQuestions = Model.TotalQuestions - Model.AnsweredQuestions;
+}
+
+<div class="equipment-dashboard daily-inspection-dashboard">
+
+    <form method="post" id="dailyInspectionForm" asp-page="./DailyInspection" asp-route-id="@Model.InspectionID">
+
+        <input type="hidden" asp-for="Input.InspectionID" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    
+
+    <!-- PAGE HEADER -->
+
+    <div class="daily-inspection-header">
+        
+
+        <div>
+
+            <h1>Daily Equipment Inspection</h1>
+
+            <p>
+                Inspection #@Model.InspectionID | @Model.InspectionDate.ToString("MMMM dd, yyyy")
+            </p>
+
+        </div>
+
+        <div class="daily-inspection-header-actions">
+
+            <span class="daily-inspection-draft">
+                @Model.InspectionStatus
+            </span>
+
+            <a asp-page="./Index" class="btn-cancel">
+                Back to Inspections
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- SUCCESS MESSAGE -->
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="alert">
+            @successMessage
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+    }
+
+    <!-- EQUIPMENT INFORMATION -->
+
+    <div class="dashboard-panel daily-inspection-panel">
+
+        <div class="daily-inspection-panel-heading">
+            <h2>Equipment Information</h2>
+
+        </div>
+
+        <div class="daily-inspection-info-grid">
+
+            <div class="daily-inspection-info-item">
+
+                <span>Equipment Number</span>
+
+                <strong>#@Model.EquipmentNumber</strong>
+
+            </div>
+
+            <div class="daily-inspection-info-item">
+
+                <span>Equipment Type</span>
+
+                <strong>@Model.EquipmentType</strong>
+
+            </div>
+
+            <div class="daily-inspection-info-item">
+
+                <span>Equipment Model</span>
+
+                <strong>@Model.EquipmentModel</strong>
+
+            </div>
+
+            <div class="daily-inspection-info-item">
+
+                <span>Project</span>
+
+                <strong>@Model.ProjectName</strong>
+
+            </div>
+
+            <div class="daily-inspection-info-item">
+
+                <span>Crew</span>
+
+                <div>
+
+                    <span class="daily-inspection-crew daily-crew-@(Model.CrewType.ToLowerInvariant())">
+                        @Model.CrewType
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="daily-inspection-info-item">
+
+                <span>Engine Status</span>
+
+                <div>
+
+                    <span class="daily-inspection-engine daily-engine-@(Model.EngineStatus.ToLowerInvariant())">
+                        @Model.EngineStatus
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- INSPECTOR INFORMATION -->
+
+        <div class="daily-inspection-inspector">
+
+            <div class="daily-inspection-info-item">
+
+                <span>Inspector</span>
+
+                <strong>@Model.InspectorName</strong>
+
+            </div>
+
+            <span class="daily-inspection-authenticated">
+                Authenticated Employee
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- HOUR METER -->
+
+    <div class="dashboard-panel daily-inspection-panel">
+
+        <div class="daily-inspection-panel-heading">
+
+            <h2>Equipment Hour Meter</h2>
+
+        </div>
+
+        <div class="daily-hour-summary">
+
+            <div class="daily-hour-card">
+
+                <span>Previous Recorded Hours</span>
+
+                <strong class="daily-hour-gold">
+                    @Model.CurrentEngineHours.ToString("N4")
+                </strong>
+
+                <small>Engine hours</small>
+
+            </div>
+
+            <div class="daily-hour-card">
+
+                <span>Hour Adjustment</span>
+
+                <strong id="hourAdjustment" class="daily-hour-adjustment">
+                    &mdash;
+                </strong>
+
+                <small>Additional hours</small>
+
+            </div>
+
+        </div>
+
+
+        <!-- HOUR METER INPUT -->
+
+        <div class="daily-hour-input-group">
+
+            <label asp-for="Input.HourMeter">
+                Current Hour Meter<span class="daily-required">*</span>
+            </label>
+
+            <input asp-for="Input.HourMeter"
+                   type="number"
+                   class="form-control daily-hour-input"
+                   id="inspectionHourMeter"
+                   min="@minimumHours"
+                   step="any"
+                   inputmode="decimal"
+                   placeholder="Enter current equipment hours"
+                   aria-describedby="hourMeterMessage"
+                   required />
+
+            <span asp-validation-for="Input.HourMeter" class="text-danger">
+            </span>
+
+            <div id="hourMeterMessage" class="daily-hour-message" aria-live="polite">
+                Enter a reading equal to or greater than the previously recorded hours.
+            </div>
+
+        </div>
+
+
+        <!-- PROJECTED TOTAL -->
+
+        <div class="daily-hour-projected">
+
+            <span>Projected Equipment Hours</span>
+
+            <strong id="projectedEngineHours">
+                &mdash;
+            </strong>
+
+        </div>
+
+        <div class="daily-hour-notice">
+            Equipment hours will only be updated after successful inspection submission.
+        </div>
+
+    </div>
+    
+    <!-- INTERACTIVE INSPECTION CHECKLIST -->
+
+    <div class="dashboard-panel daily-inspection-panel">
+
+        <div class="daily-checklist-heading">
+
+            <h2>Inspection Checklist</h2>
+
+            <span id="checklistAnswered">
+                @Model.AnsweredQuestions / @Model.TotalQuestions
+            </span>
+
+        </div>
+
+        <!-- PROGRESS BAR -->
+
+        <div class="daily-checklist-progress"
+            id="checklistProgress"
+            role="progressbar"
+            aria-label="Checklist completion"
+            aria-valuemin="0"
+            aria-valuemax="@Model.TotalQuestions"
+            aria-valuenow="@Model.AnsweredQuestions">
+
+            <div class="daily-checklist-progress-fill" id="checklistProgressFill"style="width: @(Model.CompletionPercentage.ToString( CultureInfo.InvariantCulture))%">
+
+            </div>
+
+        </div>
+
+        <!-- RESPONSE SUMMARY -->
+
+        <div class="daily-response-summary">
+
+            <div class="daily-response-card response-normal">
+
+                <span>Normal</span>
+
+                <strong id="normalCount">0</strong>
+
+            </div>
+
+            <div class="daily-response-card response-monitor">
+
+                <span>Monitor</span>
+
+                <strong id="monitorCount">0</strong>
+
+            </div>
+
+            <div class="daily-response-card response-attention">
+                <span>Attention</span>
+                <strong id="attentionCount">0</strong>
+            </div>
+
+            <div class="daily-response-card response-na">
+
+                <span>N/A</span>
+
+                <strong id="naCount">0</strong>
+
+            </div>
+
+        </div>
+
+        <!-- CHECKLIST QUESTIONS -->
+
+        @for (int i = 0; i < Model.Checklist.Count; i++)
+        {
+            var question = Model.Checklist[i];
+
+            <fieldset class="daily-question-card" data-question-index="@i">
+
+                <legend class="daily-question-heading">
+
+                    <span class="daily-question-number">
+                        @question.QuestionNumber
+                    </span>
+
+                    <span class="daily-question-text">
+                        @question.Question
+                    </span>
+
+                </legend>
+
+                <!-- CHECKLIST RECORD ID -->
+
+                <input type="hidden" asp-for="Input.Responses[i].DailyID" />
+
+                <!-- RESPONSE OPTIONS -->
+
+                <div class="daily-response-options">
+
+                    @foreach (var option in Model.ResponseOptions)
+                    {
+                        string optionClass = option switch
+                        {
+                            "Normal" => "normal",
+                            "Monitor" => "monitor",
+                            "Attention" => "attention",
+                            "N/A" => "na",
+                            _ => "unknown"
+                        };
+
+                        string optionID = $"question_{i}_{optionClass}";
+
+                        <div class="daily-response-option">
+
+                            <input type="radio"
+                                asp-for="Input.Responses[i].Status"
+                                value="@option"
+                                id="@optionID"
+                                class="daily-response-input"
+                                data-response="@option" />
+
+                            <label for="@optionID" class="daily-response-button daily-response-@optionClass">
+                                @option
+                            </label>
+                        </div>
+                    }
+                </div>
+
+
+                <!-- RESPONSE MESSAGE -->
+
+                <div class="daily-question-message" aria-live="polite" hidden>
+                </div>
+
+
+                    <!-- CONDITION DETAILS -->
+
+                    <div class="daily-condition-details"hidden>
+
+                    <!-- CONDITION DESCRIPTION -->
+
+                        <div class="daily-condition-group">
+
+                        <label asp-for="Input.Responses[i].Notes">
+                            Condition Description
+
+                            <span class="daily-required">*</span>
+
+                        </label>
+
+                <textarea asp-for="Input.Responses[i].Notes" class="form-control daily-condition-notes" rows="4" maxlength="1000" placeholder="Describe the equipment condition or damage observed..."></textarea>
+
+                <div class="daily-condition-footer">
+
+                    <span class="daily-condition-help">
+                        Describe the condition and its location.
+                    </span>
+
+                    <span class="daily-condition-count">
+                        0 / 1000
+                    </span>
+
+                </div>
+
+                <span asp-validation-for="Input.Responses[i].Notes" class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- DEFECT SEVERITY -->
+
+            <div class="daily-severity-section" hidden>
+
+                <div class="daily-severity-heading">
+                    Defect Severity
+                    <span class="daily-required">*</span>
+
+                </div>
+
+                <div class="daily-severity-options">
+
+                    <!-- MINOR -->
+
+                    <div class="daily-severity-option">
+
+                        <input type="radio" asp-for="Input.Responses[i].Severity" value="Minor" id="@($"severity_{i}_minor")" class="daily-severity-input" />
+
+                        <label for="@($"severity_{i}_minor")" class="daily-severity-button daily-severity-minor">
+                            Minor
+                        </label>
+
+                    </div>
+
+
+                    <!-- CRITICAL -->
+
+                    <div class="daily-severity-option">
+
+                        <input type="radio" asp-for="Input.Responses[i].Severity" value="Critical" id="@($"severity_{i}_critical")" class="daily-severity-input" />
+
+                        <label for="@($"severity_{i}_critical")" class="daily-severity-button daily-severity-critical">
+                            Critical
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <span asp-validation-for="Input.Responses[i].Severity" class="text-danger">
+                </span>
+
+                <div class="daily-severity-message" aria-live="polite">
+
+                    Select the severity of the reported defect.
+
+                </div>
+
+            </div>
+
+            <!-- CRITICAL SAFETY WARNING -->
+
+            <div class="daily-critical-warning" role="alert" hidden>
+
+                <strong>Critical Safety Defect</strong>
+
+                <p>
+                    Do not operate unsafe equipment. Notify your supervisor or crew lead immediately.
+                </p>
+
+                <p>
+                    This defect requires corrective action and verification before the equipment can be considered safe.
+                </p>
+
+            </div>
+
+            </div>
+
+
+                <span asp-validation-for="Input.Responses[i].Status"class="text-danger">
+                </span>
+
+            </fieldset>
+        }
+
+        <!-- CHECKLIST FOOTER -->
+
+        <div class="daily-checklist-footer">
+
+            <span>Unanswered Questions</span>
+
+            <strong id="unansweredCount">
+                @unansweredQuestions
+            </strong>
+
+        </div>
+
+        <!-- SUPERVISOR REVIEW WARNING -->
+
+        <div id="supervisorReviewWarning" class="daily-checklist-warning" hidden>
+
+            <strong>Supervisor Review Required</strong>
+
+            <p>
+            One or more Attention responses have been selected. This inspection will require supervisor review after submission.
+            </p>
+        </div>
+
+        <!-- CHECKLIST COMPLETION MESSAGE -->
+
+        <div id="checklistCompleteMessage" class="daily-checklist-complete" role="status" hidden>
+            All checklist questions have been answered.
+        </div>
+
+
+        <!-- ALL N/A WARNING -->
+
+        <div id="allNAWarning" class="daily-checklist-warning" hidden>
+
+            <strong>Inspection Incomplete</strong>
+
+            <p>
+            At least one applicable inspection response is required.
+            </p>
+
+        </div>
+    </div>
+
+    <!-- GENERAL INSPECTION NOTES -->
+
+    <div class="dashboard-panel daily-inspection-panel">
+
+        <div class="daily-inspection-panel-heading">
+            <h2>General Inspection Notes</h2>
+        </div>
+
+        <p class="daily-section-description">
+            Enter any additional observations regarding the equipment that were not covered in the inspection checklist.
+        </p>
+
+        <div class="daily-general-notes-group">
+
+            <label asp-for="Input.GeneralNotes">
+                Additional Observations
+            </label>
+
+            <textarea asp-for="Input.GeneralNotes" id="generalInspectionNotes" class="form-control daily-general-notes" rows="5" maxlength="2000" placeholder="Enter additional equipment observations..."></textarea>
+
+            <div class="daily-condition-footer">
+
+                <span class="daily-condition-help">
+                    Optional
+                </span>
+
+                <span id="generalNotesCount" class="daily-condition-count">
+                    0 / 2000
+                </span>
+
+            </div>
+
+            <span asp-validation-for="Input.GeneralNotes" class="text-danger">
+            </span>
+        </div>
+    </div>
+
+    <!-- ELECTRONIC SIGNATURE -->
+
+    <div class="dashboard-panel daily-inspection-panel">
+
+        <div class="daily-inspection-panel-heading">
+            <h2>Electronic Signature</h2>
+        </div>
+
+        <p class="daily-section-description">
+        Confirm the inspection using your initials and authenticated employee account.
+        </p>
+
+        <!-- AUTHENTICATED INSPECTOR -->
+
+        <div class="daily-signature-identity">
+
+            <span class="daily-signature-identity-label">
+                Authenticated Inspector
+            </span>
+
+            <strong class="daily-signature-inspector">
+                @Model.InspectorName
+            </strong>
+
+            <span class="daily-identity-verified">
+                &#10003; Identity verified through login
+            </span>
+
+        </div>
+
+        <!-- SIGNATURE INITIALS -->
+
+        <div class="daily-signature-group">
+
+            <label for="signatureInitials">
+                Signature Initials
+                <span class="daily-required">*</span>
+
+            </label>
+
+            <input asp-for="Input.SignatureInitials"
+                type="text"
+                id="signatureInitials"
+                class="form-control daily-signature-input"
+                maxlength="10"
+                minlength="2"
+                pattern="[A-Za-z]{2,10}"
+                autocomplete="off"
+                placeholder="Enter your initials"
+                required />
+
+            <span asp-validation-for="Input.SignatureInitials" class="text-danger">
+            </span>
+
+            <div id="signatureInitialsMessage" class="daily-signature-help" aria-live="polite">
+                Enter 2 to 10 letters.
+            </div>
+
+        </div>
+
+        <!-- SIGNATURE PREVIEW -->
+
+        <div class="daily-signature-preview">
+
+            <div id="signaturePreview" class="daily-signature-preview-text">
+                &mdash;
+            </div>
+
+            <div class="daily-signature-line"></div>
+
+            <span class="daily-signature-preview-label">
+                Electronic Signature Preview
+            </span>
+
+            <span class="daily-signature-preview-name">
+                @Model.InspectorName
+            </span>
+
+        </div>
+
+        <!-- CERTIFICATION -->
+
+        <div class="daily-signature-certification">
+
+            <input asp-for="Input.SignatureConfirmed" id="signatureConfirmed" class="daily-signature-checkbox" required />
+
+            <label for="signatureConfirmed">
+
+                I certify that I have personally inspected this equipment and that the information provided is accurate to the best of my knowledge.
+                <span class="daily-required">*</span>
+
+            </label>
+
+        </div>
+
+        <span asp-validation-for="Input.SignatureConfirmed"class="text-danger">
+        </span>
+
+
+        <!-- SIGNATURE STATUS -->
+
+        <div id="signatureStatus" class="daily-signature-status" role="status">
+            Awaiting electronic signature.
+        </div>
+
+
+        <!-- SIGNATURE NOTICE -->
+
+        <div class="daily-signature-notice">
+            Your initials, authenticated employee identity, and signing timestamp will be recorded when the inspection is submitted.
+        </div>
+
+    </div>
+
+    <!-- INSPECTION ACTIONS -->
+
+    <div class="dashboard-panel daily-inspection-panel">
+
+        <div class="daily-inspection-panel-heading">
+            <h2>Inspection Actions</h2>
+        </div>
+
+        <!-- INSPECTION SUMMARY -->
+
+        <div class="daily-action-summary">
+
+            <div class="daily-action-summary-card">
+
+                <span>Inspection Status</span>
+
+                <strong class="daily-action-draft">
+                    Draft
+                </strong>
+
+            </div>
+
+            <div class="daily-action-summary-card">
+
+                <span>Questions Answered</span>
+
+                <strong id="actionAnsweredCount">
+                    @Model.AnsweredQuestions / @Model.TotalQuestions
+                </strong>
+
+            </div>
+
+            <div class="daily-action-summary-card">
+                <span>Unanswered Questions</span>
+
+                <strong id="actionUnansweredCount">
+                    @unansweredQuestions
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- SAVE DRAFT INFORMATION -->
+
+        <div class="daily-action-notice">
+
+            <strong>Save Your Progress</strong>
+
+            <p>
+                You may save an incomplete inspection and return later to finish it. Equipment hours will not be updated until final submission.
+            </p>
+
+            <p>
+                Your electronic signature must be confirmed again when you return.
+            </p>
+
+        </div>
+
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="daily-inspection-actions">
+
+                <a asp-page="./Index" class="daily-action-back">
+                    Back to Inspections
+                </a>
+
+                <button type="submit" asp-page-handler="SaveDraft" asp-route-id="@Model.InspectionID" formnovalidate class="daily-action-save">
+                    Save Draft
+                </button>
+
+            </div>
+
+            <!-- FINAL SUBMISSION -->
+
+            <div class="daily-submission-requirements">
+
+                <h3>Submission Requirements</h3>
+
+                <div id="requirementHourMeter" class="daily-requirement">
+                    Valid hour meter reading
+                </div>
+
+                <div id="requirementChecklist" class="daily-requirement">
+                    All checklist questions answered
+                </div>
+
+                <div id="requirementApplicable" class="daily-requirement">
+                    At least one applicable response
+                </div>
+
+                <div id="requirementDescriptions" class="daily-requirement">
+                    Required condition descriptions
+                </div>
+
+                <div id="requirementSeverity" class="daily-requirement">
+                    Required defect severity
+                </div>
+
+                <div id="requirementInitials" class="daily-requirement">
+                    Valid signature initials
+                </div>
+
+                <div id="requirementCertification" class="daily-requirement">
+                    Inspection certification
+                </div>
+
+            </div>
+
+            <button type="submit" asp-page-handler="Submit" asp-route-id="@Model.InspectionID" id="submitInspectionButton" class="daily-action-submit" disabled>
+                Submit Inspection
+            </button>
+
+            <div id="submitInspectionNotice" class="daily-submit-notice" aria-live="polite">
+                Complete all submission requirements.
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+@section Scripts
+{
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const previousHours = @minimumHours;
+
+            const hourInput = document.getElementById("inspectionHourMeter");
+
+            const hourMessage = document.getElementById("hourMeterMessage");
+
+            const adjustmentDisplay = document.getElementById("hourAdjustment");
+
+            const projectedDisplay = document.getElementById("projectedEngineHours");
+
+            function formatHours(value) {
+
+                return value.toLocaleString("en-US", {minimumFractionDigits: 4, maximumFractionDigits: 4});
+
+            }
+
+            function validateHourMeter() {
+
+                const rawValue = hourInput.value.trim();
+
+                const enteredHours = hourInput.valueAsNumber;
+
+                hourInput.classList.remove("daily-hour-valid", "daily-hour-invalid");
+
+                hourMessage.classList.remove("daily-message-valid", "daily-message-invalid");
+
+                adjustmentDisplay.textContent = "—";
+
+                projectedDisplay.textContent = "—";
+
+                hourInput.setCustomValidity("");
+
+                hourInput.setAttribute("aria-invalid", "false");
+
+                // EMPTY INPUT
+
+                if (rawValue === "" && !hourInput.validity.badInput) {
+
+                    hourMessage.textContent = "Enter a reading equal to or greater " + "than the previously recorded hours.";
+                    return false;
+                }
+
+
+                // INVALID NUMBER
+
+                if (!Number.isFinite(enteredHours)) {
+
+                    showInvalidReading("Enter a valid numeric hour meter reading.");
+                    return false;
+                }
+
+
+                // LOWER THAN PREVIOUS READING
+
+                if (enteredHours < previousHours) {
+
+                    showInvalidReading("Reading cannot be below " + formatHours(previousHours) + " hours.");
+                    return false;
+                }
+
+
+                // VALID READING
+
+                const adjustment = enteredHours - previousHours;
+
+                hourInput.classList.add( "daily-hour-valid");
+
+                hourMessage.classList.add("daily-message-valid");
+
+                hourMessage.textContent = "Valid hour meter reading.";
+
+
+                adjustmentDisplay.textContent = "+" + formatHours(adjustment);
+
+                projectedDisplay.textContent = formatHours(enteredHours);
+
+                return true;
+            }
+
+            function showInvalidReading(message) {
+
+                hourInput.classList.add("daily-hour-invalid");
+
+                hourMessage.classList.add("daily-message-invalid");
+
+                hourMessage.textContent = message;
+
+                hourInput.setCustomValidity(message);
+
+                hourInput.setAttribute("aria-invalid", "true");
+
+            }
+
+
+            hourInput.addEventListener("input", validateHourMeter);
+
+            validateHourMeter();
+
+            // INTERACTIVE INSPECTION CHECKLIST
+
+            const questionCards = document.querySelectorAll(".daily-question-card");
+
+            const checklistAnswered = document.getElementById("checklistAnswered");
+
+            const checklistProgress = document.getElementById("checklistProgress");
+
+            const checklistProgressFill = document.getElementById("checklistProgressFill");
+
+            const normalCount = document.getElementById("normalCount");
+
+            const monitorCount = document.getElementById("monitorCount");
+
+            const attentionCount = document.getElementById("attentionCount");
+
+            const naCount = document.getElementById("naCount");
+
+            const unansweredCount = document.getElementById("unansweredCount");
+
+            const supervisorReviewWarning = document.getElementById("supervisorReviewWarning");
+
+            const checklistCompleteMessage = document.getElementById("checklistCompleteMessage");
+
+            const allNAWarning = document.getElementById("allNAWarning");
+
+            // CONDITION DETAILS AND SEVERITY
+
+            function updateConditionDetails(card, response) {
+
+            const details = card.querySelector(".daily-condition-details");
+
+            const notes = card.querySelector(".daily-condition-notes");
+
+            const notesCount = card.querySelector(".daily-condition-count");
+
+            const severitySection = card.querySelector(".daily-severity-section");
+
+            const severityInputs = card.querySelectorAll(".daily-severity-input");
+
+            const severityMessage = card.querySelector(".daily-severity-message");
+
+            const criticalWarning = card.querySelector(".daily-critical-warning");
+
+
+            // Determine which fields are required
+
+            const requiresNotes = response === "Monitor" || response === "Attention";
+
+            const requiresSeverity = response === "Attention";
+
+            // CONDITION DESCRIPTION
+
+            details.hidden = !requiresNotes;
+
+            notes.disabled = !requiresNotes;
+
+            notes.required = requiresNotes;
+
+            notesCount.textContent = notes.value.length + " / 1000";
+
+            // SEVERITY OPTIONS
+
+            severitySection.hidden = !requiresSeverity;
+
+            severityInputs.forEach(function (input) {
+
+                input.disabled = !requiresSeverity;
+
+                input.required = requiresSeverity;
+
+                if (!requiresSeverity) {
+                    input.checked = false;
+                }
+            });
+
+            // RESET WARNING MESSAGES
+
+            criticalWarning.hidden = true;
+
+            severityMessage.classList.remove("severity-message-minor", "severity-message-critical");
+
+            if (!requiresSeverity) {
+                return;
+            }
+
+            // Retrieve selected severity
+
+            const selectedSeverity = card.querySelector(".daily-severity-input:checked");
+
+            // NO SEVERITY SELECTED
+
+            if (!selectedSeverity) {
+                severityMessage.textContent = "Select the severity of the reported defect.";
+                return;
+            }
+
+            // MINOR DEFECT
+
+            if (selectedSeverity.value === "Minor") {
+
+                severityMessage.textContent ="Supervisor review is required.";
+
+                severityMessage.classList.add("severity-message-minor");
+
+            }
+
+            // CRITICAL DEFECT
+
+            if (selectedSeverity.value === "Critical") {
+
+                severityMessage.textContent = "Critical safety defect reported.";
+
+                severityMessage.classList.add("severity-message-critical");
+
+                criticalWarning.hidden = false;
+            }
+        }
+
+            // UPDATE CHECKLIST
+            function updateChecklist() {
+
+                let normal = 0;
+                let monitor = 0;
+                let attention = 0;
+                let notApplicable = 0;
+
+                questionCards.forEach(function (card) {
+
+                const selectedResponse = card.querySelector( ".daily-response-input:checked");
+
+                const message = card.querySelector(".daily-question-message");
+
+                // Reset previous appearance
+
+                card.classList.remove(
+                    "question-normal",
+                    "question-monitor",
+                    "question-attention",
+                    "question-na"
+                );
+
+                message.classList.remove( "question-message-monitor", "question-message-attention");
+
+                message.hidden = true;
+
+                message.textContent = "";
+
+                // UPDATE CONDITION DETAILS
+
+                const responseValue = selectedResponse ? selectedResponse.value : "Pending";
+
+                updateConditionDetails(card, responseValue);
+
+                // Unanswered question
+
+                if (!selectedResponse) {
+                    return;
+                }
+
+                // Determine selected response
+
+                switch (selectedResponse.value) {
+
+                    case "Normal":
+
+                        normal++;
+
+                        card.classList.add("question-normal");
+
+                        break;
+
+                    case "Monitor":
+
+                        monitor++;
+
+                        card.classList.add("question-monitor");
+
+                        message.textContent = "Condition description required. " + "Inspection can pass.";
+
+                        message.classList.add("question-message-monitor");
+
+                        message.hidden = false;
+
+                        break;
+
+                    case "Attention":
+
+                        attention++;
+
+                        card.classList.add("question-attention");
+
+                        message.textContent = "Condition description and " + "supervisor review required.";
+
+                        message.classList.add("question-message-attention");
+
+                        message.hidden = false;
+
+                        break;
+
+
+                    case "N/A":
+
+                        notApplicable++;
+
+                        card.classList.add("question-na");
+
+                        break;
+
+                }
+
+            });
+
+            // CALCULATE COMPLETION
+
+            const totalQuestions = questionCards.length;
+
+            const answeredQuestions = normal + monitor + attention + notApplicable;
+
+            const remainingQuestions = totalQuestions - answeredQuestions;
+
+            const completionPercentage = totalQuestions === 0 ? 0 : answeredQuestions / totalQuestions * 100;
+
+            // UPDATE SUMMARY
+
+            normalCount.textContent = normal;
+
+            monitorCount.textContent = monitor;
+
+            attentionCount.textContent = attention;
+
+            naCount.textContent = notApplicable;
+
+            unansweredCount.textContent = remainingQuestions;
+
+            const actionAnsweredCount = document.getElementById("actionAnsweredCount");
+
+            const actionUnansweredCount = document.getElementById("actionUnansweredCount");
+
+            if (actionAnsweredCount) {
+
+                actionAnsweredCount.textContent = answeredQuestions + " / " + totalQuestions;
+
+            }
+
+            if (actionUnansweredCount) {
+
+                actionUnansweredCount.textContent = remainingQuestions;
+
+            }
+
+            checklistAnswered.textContent = answeredQuestions + " / " + totalQuestions;
+
+            // UPDATE PROGRESS BAR
+
+            checklistProgressFill.style.width = completionPercentage + "%";
+
+            checklistProgress.setAttribute("aria-valuenow", answeredQuestions);
+
+            // UPDATE WARNINGS
+
+            const allAnswered = totalQuestions > 0 && answeredQuestions === totalQuestions;
+
+            const allNotApplicable = totalQuestions > 0 && notApplicable === totalQuestions;
+
+            supervisorReviewWarning.hidden = attention === 0;
+
+            allNAWarning.hidden = !allNotApplicable;
+
+            checklistCompleteMessage.hidden = !allAnswered || allNotApplicable;
+
+        }
+
+        // RESPONSE EVENT LISTENERS
+
+        document.querySelectorAll(".daily-response-input").forEach(function (response) {response.addEventListener("change", updateChecklist);});
+
+        // SEVERITY EVENT LISTENERS
+
+        document.querySelectorAll(".daily-severity-input").forEach(function (input) {
+
+        input.addEventListener("change", updateChecklist);
+
+        });
+
+        // DESCRIPTION CHARACTER COUNTERS
+
+
+        document.querySelectorAll(".daily-condition-notes").forEach(function (notes) {
+
+            notes.addEventListener("input",function () {
+            const card = notes.closest(".daily-question-card");
+
+            const counter = card.querySelector(".daily-condition-count");
+
+            counter.textContent = notes.value.length + " / 1000";
+
+            }
+        );
+
+        });
+
+        // GENERAL INSPECTION NOTES
+
+        const generalInspectionNotes =document.getElementById("generalInspectionNotes");
+
+        const generalNotesCount = document.getElementById("generalNotesCount");
+
+        function updateGeneralNotesCount() {
+
+            generalNotesCount.textContent = generalInspectionNotes.value.length + " / 2000";
+        }
+
+        generalInspectionNotes.addEventListener("input", updateGeneralNotesCount);
+
+        // ELECTRONIC SIGNATURE
+
+        const signatureInitials = document.getElementById("signatureInitials");
+
+        const signatureConfirmed = document.getElementById("signatureConfirmed");
+
+        const signaturePreview = document.getElementById("signaturePreview");
+
+        const signatureInitialsMessage = document.getElementById("signatureInitialsMessage");
+
+        const signatureStatus = document.getElementById("signatureStatus");
+
+        // UPDATE ELECTRONIC SIGNATURE
+
+        function updateElectronicSignature() {
+
+            const initials = signatureInitials.value;
+
+            const isConfirmed = signatureConfirmed.checked;
+
+            const validInitials = /^[A-Z]{2,10}$/.test(initials);
+
+
+            // Reset previous appearance
+
+            signatureInitials.classList.remove("daily-signature-valid", "daily-signature-invalid");
+
+            signatureInitialsMessage.classList.remove("signature-message-valid", "signature-message-invalid");
+
+            signatureStatus.classList.remove("signature-status-complete", "signature-status-pending");
+
+            signatureInitials.setCustomValidity("");
+
+            // UPDATE SIGNATURE PREVIEW
+
+            signaturePreview.textContent = initials.length > 0 ? initials : "\u2014";
+
+            // VALIDATE INITIALS
+
+            if (initials.length === 0) {
+
+                signatureInitialsMessage.textContent = "Enter 2 to 10 letters.";
+
+            }
+
+            else if (!validInitials) {
+
+                signatureInitials.classList.add("daily-signature-invalid");
+
+                signatureInitialsMessage.classList.add("signature-message-invalid");
+
+                signatureInitialsMessage.textContent = "Initials must contain 2 to 10 letters.";
+
+                signatureInitials.setCustomValidity("Enter 2 to 10 letters.");
+
+            }
+
+            else {
+
+                signatureInitials.classList.add("daily-signature-valid");
+
+                signatureInitialsMessage.classList.add("signature-message-valid");
+
+                signatureInitialsMessage.textContent = "Valid signature initials.";
+
+            }
+
+            // UPDATE SIGNATURE STATUS
+
+            if (validInitials && isConfirmed) {
+
+                signatureStatus.classList.add( "signature-status-complete");
+
+                signatureStatus.textContent = "Signature information complete.";
+
+                return true;
+
+            }
+
+            signatureStatus.classList.add("signature-status-pending");
+
+            if (!validInitials) {
+
+                signatureStatus.textContent = "Awaiting valid signature initials.";
+
+            }
+
+            else {
+
+                signatureStatus.textContent = "Awaiting inspection certification.";
+
+            }
+
+
+            return false;
+
+        }
+
+        // SIGNATURE EVENT LISTENERS
+
+        signatureInitials.addEventListener("input",
+            function () {
+                signatureInitials.value = signatureInitials.value
+                .toUpperCase()
+                .replace(/[^A-Z]/g, "")
+                .slice(0, 10);
+
+                // Require certification again after
+                // changing the signature initials.
+
+                signatureConfirmed.checked = false;
+                updateElectronicSignature();
+            }
+        );
+
+        signatureConfirmed.addEventListener("change", updateElectronicSignature);
+
+        // FINAL SUBMISSION REQUIREMENTS
+
+        const inspectionForm = document.getElementById("dailyInspectionForm");
+
+        const submitInspectionButton = document.getElementById("submitInspectionButton");
+
+        const submitInspectionNotice = document.getElementById("submitInspectionNotice");
+
+        // UPDATE INDIVIDUAL REQUIREMENT
+
+        function updateSubmissionRequirement(id, isComplete) {
+
+            const requirement = document.getElementById(id);
+
+            requirement.classList.toggle( "requirement-complete", isComplete);
+
+            requirement.classList.toggle("requirement-incomplete", !isComplete);
+
+        }
+
+        // VALIDATE SUBMISSION READINESS
+
+        function updateSubmissionReadiness() {
+
+            const validHourMeter = validateHourMeter();
+
+            const questionCards = document.querySelectorAll(".daily-question-card");
+
+            let answeredQuestions = 0;
+
+            let applicableQuestions = 0;
+
+            let validDescriptions = true;
+
+            let validSeverity = true;
+
+            // VALIDATE CHECKLIST RESPONSES
+
+            questionCards.forEach(function (card) {
+
+                const selectedResponse = card.querySelector(".daily-response-input:checked");
+
+                if (!selectedResponse) {
+                    return;
+                }
+
+                const response = selectedResponse.value;
+
+                if (!["Normal", "Monitor", "Attention", "N/A"].includes(response)) {
+                    return;
+                }
+
+                answeredQuestions++;
+
+                if (response !== "N/A") {
+                    applicableQuestions++;
+                }
+
+                // CONDITION DESCRIPTION VALIDATION
+
+                if (response === "Monitor" || response === "Attention") {
+
+                    const notes = card.querySelector(".daily-condition-notes");
+
+                    if (!notes || notes.value.trim().length === 0 || notes.value.length > 1000) {
+
+                        validDescriptions = false;
+                    }
+                }
+
+                // DEFECT SEVERITY VALIDATION
+
+                if (response === "Attention") {
+
+                    const severity = card.querySelector(".daily-severity-input:checked");
+
+                    if (!severity || !["Minor", "Critical"].includes(severity.value)) {
+
+                        validSeverity = false;
+                    }
+                }
+            });
+
+            // CHECKLIST COMPLETION
+
+            const checklistComplete = questionCards.length === @Model.TotalQuestions && questionCards.length > 0 && answeredQuestions === questionCards.length;
+
+            const hasApplicableResponse = applicableQuestions > 0;
+
+            // SIGNATURE VALIDATION
+
+            const validInitials = /^[A-Z]{2,10}$/.test(signatureInitials.value.trim());
+
+            const certificationComplete = signatureConfirmed.checked;
+
+
+            // SUBMISSION REQUIREMENTS
+
+            const requirements = [
+
+                {id: "requirementHourMeter", complete: validHourMeter},
+
+                {id: "requirementChecklist", complete: checklistComplete},
+
+                {id: "requirementApplicable", complete: hasApplicableResponse},
+
+                {id: "requirementDescriptions", complete: validDescriptions},
+
+                {id: "requirementSeverity", complete: validSeverity},
+
+                {id: "requirementInitials", complete: validInitials},
+
+                {id: "requirementCertification", complete: certificationComplete}
+
+            ];
+
+            // UPDATE REQUIREMENT DISPLAY
+
+            requirements.forEach(function (requirement) {updateSubmissionRequirement(requirement.id, requirement.complete);});
+
+            // DETERMINE SUBMISSION READINESS
+
+            const remainingRequirements = requirements.filter(function (requirement) 
+            {
+                    return !requirement.complete;
+                    }).length;
+
+            const readyToSubmit = remainingRequirements === 0;
+
+            // ENABLE OR DISABLE SUBMIT BUTTON
+
+            submitInspectionButton.disabled = !readyToSubmit;
+
+            // UPDATE SUBMISSION MESSAGE
+
+            submitInspectionNotice.classList.toggle("submission-ready", readyToSubmit);
+
+            if (readyToSubmit) {
+
+                submitInspectionNotice.textContent = "All requirements satisfied. Ready to submit.";
+
+            }
+
+            else {
+
+                submitInspectionNotice.textContent = remainingRequirements + " submission requirement(s) remaining.";
+            }
+            return readyToSubmit;
+        }
+
+        // SUBMISSION EVENT LISTENERS
+
+        inspectionForm.addEventListener("input", updateSubmissionReadiness);
+
+        inspectionForm.addEventListener("change", updateSubmissionReadiness);
+
+        // FINAL SUBMISSION CONFIRMATION
+
+        inspectionForm.addEventListener("submit", function (event) {
+
+            if (event.submitter !== submitInspectionButton) {
+                return;
+            }
+
+                // Verify final submission requirements.
+
+                if (!updateSubmissionReadiness()) {
+
+                    event.preventDefault();
+                    return;
+                }
+
+                // Confirm permanent submission.
+
+                const confirmed = window.confirm(
+                    "Are you sure you want to submit this inspection?\n\n" +
+                    "Your electronic signature will be recorded, " +
+                    "equipment hours may be updated, and the " +
+                    "inspection will no longer be editable."
+                );
+
+                if (!confirmed) {
+                    event.preventDefault();
+                }
+            }
+        );
+
+        // INITIALIZE SIGNATURE AND NOTES
+
+        updateGeneralNotesCount();
+
+        updateElectronicSignature();
+
+        updateChecklist();
+
+        updateSubmissionReadiness();
+
+        });
+    </script>
+}

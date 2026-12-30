@@ -12,8 +12,7 @@ using System.Diagnostics;
 var builder = WebApplication.CreateBuilder(args);
 // DEVELOPMENT DATA PROTECTION CONFIGURATION
 
-if (builder.Environment.IsDevelopment() &&
-    OperatingSystem.IsWindows())
+if (builder.Environment.IsDevelopment() && OperatingSystem.IsWindows())
 {
     string keyDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HeavyEquipmentMonitoring", "DataProtectionKeys");
 
@@ -89,7 +88,12 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(
         options.TokenLifespan = TimeSpan.FromHours(1);
     });
 
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AllowAnonymousToPage("/Users/AcceptInvitation");
+    options.Conventions.AllowAnonymousToPage("/Error");
+});
 // ACCOUNT SECURITY RATE LIMITING
 
 builder.Services.AddRateLimiter(options =>
@@ -210,6 +214,7 @@ builder.Services.AddScoped<MaintenanceStatusService>();
 builder.Services.AddScoped<MaintenanceExpenseService>();
 builder.Services.AddScoped<RentalStatusService>();
 builder.Services.AddHostedService<EngineSimulationService>();
+builder.Services.AddHostedService<AlertRetentionService>();
 
 var app = builder.Build();
 
@@ -262,8 +267,6 @@ using (var scope = app.Services.CreateScope())
         await RoleSeeder.SeedAdminAsync(scope.ServiceProvider, app.Configuration["AdminSetup:Email"]);
     }
 }
-
-// Initialize the shared simulation clock
 
 // Initialize the shared simulation clock
 
@@ -384,7 +387,12 @@ var disabledIdentityPages = new HashSet<string>(StringComparer.OrdinalIgnoreCase
     "/Account/RegisterConfirmation",
     "/Account/ConfirmEmail",
     "/Account/ResendEmailConfirmation",
-    "/Account/ExternalLogin"
+    "/Account/ExternalLogin",
+    "/Account/ConfirmEmailChange",
+    "/Account/Manage/Email",
+    "/Account/Manage/DeletePersonalData",
+    "/Account/Manage/ExternalLogins",
+    "/Account/Manage/SetPassword"
 };
 
 app.Use(async (context, next) =>

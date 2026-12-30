@@ -1,0 +1,113 @@
+@page
+@model HeavyEquipmentMonitoring.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="account-security-container">
+
+    <div class="account-security-card">
+
+        <div class="account-security-header">
+
+            <div class="account-security-brand">
+                Heavy Equipment Monitoring
+            </div>
+
+            <h1>Employee Login</h1>
+
+            <p>Sign in with your employee account.</p>
+
+        </div>
+
+        @if (TempData["ActivationSuccessMessage"] is string activation)
+        {
+            <div class="user-success-message" role="status">
+                @activation
+            </div>
+        }
+
+        @if (TempData["AccountMessage"] is string accountMessage)
+        {
+            <div class="user-success-message" role="status">
+                @accountMessage
+            </div>
+        }
+
+        <form method="post" class="account-security-form">
+
+            <input asp-for="ReturnUrl" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="account-security-validation"
+                 role="alert">
+            </div>
+
+            <!-- EMAIL ADDRESS -->
+
+            <div class="account-security-field">
+
+                <label asp-for="Input.Email">
+                    Email Address
+                </label>
+
+                <input asp-for="Input.Email"
+                       type="email"
+                       autocomplete="username"
+                       maxlength="256"
+                       required />
+
+                <span asp-validation-for="Input.Email" class="account-security-validation">
+                </span>
+
+            </div>
+
+            <!-- PASSWORD -->
+
+            <div class="account-security-field">
+
+                <label asp-for="Input.Password"></label>
+
+                <input asp-for="Input.Password"
+                       type="password"
+                       autocomplete="current-password"
+                       maxlength="256"
+                       required />
+
+                <span asp-validation-for="Input.Password" class="account-security-validation">
+                </span>
+
+            </div>
+
+            <!-- REMEMBER LOGIN -->
+
+            <div class="form-check">
+
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+
+                <label asp-for="Input.RememberMe" class="form-check-label">
+                </label>
+
+            </div>
+
+            <!-- SIGN IN -->
+
+            <button type="submit" class="account-security-button">
+                Sign In
+            </button>
+
+        </form>
+
+        <a asp-area="Identity"  asp-page="/Account/ForgotPassword" class="account-security-back">
+            Forgot Password?
+        </a>
+
+        <p class="account-security-footer">
+            New employees receive an activation invitation
+            from an administrator.
+        </p>
+
+    </div>
+
+</div>

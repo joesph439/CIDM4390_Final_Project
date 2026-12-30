@@ -186,6 +186,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<Inspection>().HasIndex(i => i.ReviewedByUserID);
 
         modelBuilder.Entity<Inspection>().HasIndex(i => new{i.ReviewStatus, i.InspectionDate});
+        // Equipment -> Alert
+        modelBuilder.Entity<Alert>().HasOne<Equipment>().WithMany().HasForeignKey(a => a.EquipmentID).OnDelete(DeleteBehavior.Restrict);
 
         // RENTAL EQUIPMENT CONFIGURATION
 
@@ -319,6 +321,44 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
                 table.HasCheckConstraint("CK_UserInvitation_FinalState", "\"AcceptedAt\" IS NULL OR \"RevokedAt\" IS NULL");
 
                 table.HasCheckConstraint("CK_UserInvitation_TokenHash", "length(\"TokenHash\") = 64");
+            });
+        });
+        // ALERT CONFIGURATION
+
+        modelBuilder.Entity<Alert>(entity =>
+        {
+            entity.Property(a => a.Severity).HasDefaultValue("Unclassified");
+
+            // Inspection -> Alert
+
+            entity.HasOne<Inspection>().WithMany().HasForeignKey(a => a.InspectionID).OnDelete(DeleteBehavior.Restrict);
+
+            // Daily Inspection -> Alert
+
+            entity.HasOne<DailyInspection>().WithMany().HasForeignKey(a => a.DailyID).OnDelete(DeleteBehavior.Restrict);
+
+            // Employee resolving the alert
+
+            entity.HasOne<ApplicationUser>().WithMany().HasForeignKey(a => a.ResolvedByUserID).OnDelete(DeleteBehavior.Restrict);
+
+            // Prevent duplicate alerts for the same checklist response
+
+            entity.HasIndex(a => a.DailyID).IsUnique();
+
+            // Support automatic alert cleanup
+
+            entity.HasIndex(a => new
+            {
+                a.Severity,
+                a.CreatedAt
+            });
+
+            // Equipment alert history
+
+            entity.HasIndex(a => new
+            {
+                a.EquipmentID,
+                a.ResolvedAt
             });
         });
     }

@@ -1,0 +1,955 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Inspections.DetailsModel
+
+@{
+    ViewData["Title"] = "Inspection Details";
+
+    var statusClass = Model.DisplayStatus switch
+    {
+        "Inspected" => "details-status-passed",
+        "Pending Review" => "details-status-pending",
+        "Safety Defect" => "details-status-critical",
+        "Failed" => "details-status-failed",
+        _ => "details-status-default"
+    };
+}
+
+<div class="equipment-dashboard inspection-details-dashboard">
+
+    <!-- MAIN CONTENT -->
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="inspection-details-header">
+
+            <div>
+
+                <h1>Inspection Details</h1>
+
+                <p>
+                    Review the completed equipment inspection and its recorded information.
+                </p>
+
+            </div>
+
+            <a asp-page="./Index" class="btn-cancel">
+                Back to Inspections
+            </a>
+
+        </div>
+
+        <!-- INSPECTION STATUS -->
+
+        <div class="dashboard-panel inspection-details-status-panel">
+
+            <div class="inspection-details-status-header">
+
+                <div>
+
+                    <span class="details-label">
+                        Inspection Record
+                    </span>
+
+                    <h2>
+                        Inspection #@Model.InspectionRecord.InspectionID
+                    </h2>
+
+                </div>
+
+                <span class="details-status-badge @statusClass">
+                    @Model.DisplayStatus
+                </span>
+
+            </div>
+
+            <p class="inspection-readonly-notice">
+                This is a completed inspection record.
+                The original submitted information is read-only.
+            </p>
+
+        </div>
+
+        <!-- EQUIPMENT INFORMATION -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <h2>Equipment Information</h2>
+
+            </div>
+
+            <div class="inspection-details-grid">
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Equipment Number
+                    </span>
+
+                    <span class="details-value">
+                        @Model.EquipmentNumber
+                    </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Equipment Type
+                    </span>
+
+                    <span class="details-value">
+                        @Model.EquipmentType
+                    </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Equipment Model
+                    </span>
+
+                    <span class="details-value">
+                        @Model.EquipmentModel
+                    </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Project
+                    </span>
+
+                    <span class="details-value">
+                        @Model.ProjectName
+                    </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Crew Assignment
+                    </span>
+
+                    <span class="details-value">
+                        @Model.CrewType
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- INSPECTION INFORMATION -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Inspection Information</h2>
+            </div>
+
+            <div class="inspection-details-grid">
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Inspection Date
+                    </span>
+
+                    <span class="details-value">
+                        @Model.InspectionRecord.InspectionDate.ToString("MM/dd/yyyy")
+                    </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Inspector Name
+                    </span>
+
+                    <span class="details-value">
+                        @Model.InspectorName
+                    </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Started At (UTC)
+                    </span>
+
+                    <span class="details-value">
+                        @Model.InspectionRecord.StartedAt.ToString("MM/dd/yyyy hh:mm:ss tt")
+                   </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Completed At (UTC)
+                    </span>
+
+                    <span class="details-value">
+                        @(Model.InspectionRecord.CompletedAt?.ToString("MM/dd/yyyy hh:mm:ss tt") ?? "Not Recorded")
+                    </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Inspection Result
+                    </span>
+
+                    <span class="details-status-badge @statusClass">
+                        @Model.DisplayStatus
+                    </span>
+
+                </div>
+
+                <div class="inspection-details-field">
+
+                    <span class="details-label">
+                        Review Status
+                    </span>
+
+                    <span class="details-value">
+                        @Model.InspectionRecord.ReviewStatus
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ENGINE HOUR INFORMATION -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Engine Hour Information</h2>
+            </div>
+
+            <div class="details-engine-hours-grid">
+
+                <!-- PREVIOUS ENGINE HOURS -->
+
+                <div class="details-engine-hour-card">
+
+                    <span class="details-label">
+                        Previous Engine Hours
+                    </span>
+
+                    <div class="details-engine-hour-value">
+                        @(Model.InspectionRecord.PreviousEngineHours?.ToString("N4") ?? "Not Recorded")
+                    </div>
+
+                    <span class="details-engine-hour-description">
+                        Recorded before inspection adjustment
+                    </span>
+
+                </div>
+
+                <!-- SUBMITTED ENGINE HOURS -->
+
+                <div class="details-engine-hour-card">
+
+                    <span class="details-label">
+                        Submitted Engine Hours
+                    </span>
+
+                    <div class="details-engine-hour-value">
+                        @(Model.InspectionRecord.EngineHoursAtInspection?.ToString("N4") ?? "Not Recorded")
+                    </div>
+
+                    <span class="details-engine-hour-description">
+                        Hour meter submitted by inspector
+                    </span>
+
+                </div>
+
+                <!-- ENGINE HOUR ADJUSTMENT -->
+
+                <div class="details-engine-hour-card">
+
+                    <span class="details-label">
+                        Engine Hour Adjustment
+                    </span>
+
+                    <div class="details-engine-hour-value
+                        @(Model.InspectionRecord.EngineHourAdjustment > 0 ? "details-hour-positive" : Model.InspectionRecord.EngineHourAdjustment < 0 ? "details-hour-negative" : "details-hour-neutral")">
+                        @(Model.InspectionRecord.EngineHourAdjustment?.ToString("+#,##0.0000;-#,##0.0000;0.0000") ?? "Not Recorded")
+
+                    </div>
+
+                    <span class="details-engine-hour-description">
+                        Adjustment applied during submission
+                    </span>
+                </div>
+            </div>
+
+            <div class="details-engine-hour-notice">
+                These engine hour readings were recorded at the time of inspection and do not represent the equipment's current live hour meter.
+            </div>
+
+        </div>
+
+        <!-- CHECKLIST SUMMARY -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Checklist Summary</h2>
+            </div>
+
+            <div class="inspection-details-summary-grid">
+
+                <!-- TOTAL QUESTIONS -->
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Total Questions
+                    </div>
+
+                    <div class="summary-value">
+                        @Model.TotalQuestions
+                    </div>
+
+                </div>
+
+                <!-- NORMAL -->
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Normal
+                    </div>
+
+                    <div class="summary-value details-count-normal">
+                        @Model.NormalCount
+                    </div>
+
+                </div>
+
+                <!-- MONITOR -->
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Monitor
+                    </div>
+
+                    <div class="summary-value details-count-monitor">
+                        @Model.MonitorCount
+                    </div>
+
+                </div>
+
+                <!-- ATTENTION -->
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Attention
+                    </div>
+
+                    <div class="summary-value details-count-attention">
+                        @Model.AttentionCount
+                    </div>
+
+                </div>
+
+                <!-- NOT APPLICABLE -->
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        N/A
+                    </div>
+
+                    <div class="summary-value details-count-na">
+                        @Model.NotApplicableCount
+                    </div>
+
+                </div>
+
+                <!-- MINOR DEFECTS -->
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Minor Defects
+                    </div>
+
+                    <div class="summary-value details-count-minor">
+                        @Model.MinorDefectCount
+                    </div>
+
+                </div>
+
+                <!-- CRITICAL DEFECTS -->
+
+                <div class="summary-card">
+
+                    <div class="summary-label">
+                        Critical Defects
+                    </div>
+
+                    <div class="summary-value details-count-critical">
+                        @Model.CriticalDefectCount
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REPORTED DEFECTS -->
+
+        @{
+            var reportedDefects = Model.Checklist.Where(d => d.Status == "Monitor" || d.Status == "Attention") 
+                .OrderBy(d =>
+                    d.Severity == "Critical" ? 0 :
+                    d.Status == "Attention" ? 1 : 2)
+                .ThenBy(d => d.DailyID)
+                .ToList();
+        }
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <h2>Reported Defects and Conditions</h2>
+
+                <span class="details-defect-count">
+                    @reportedDefects.Count Reported
+                </span>
+
+            </div>
+
+            @if (Model.InspectionRecord.HasCriticalDefect || Model.CriticalDefectCount > 0)
+            {
+                <div class="details-critical-warning">
+
+                    <strong>Critical Safety Defect Reported</strong>
+
+                    <p>
+                        This inspection contains a critical safety defect. Corrective action and verification are required before the equipment can be considered safe to operate.
+                    </p>
+
+                </div>
+            }
+
+            @if (reportedDefects.Any())
+            {
+                <div class="details-defect-list">
+
+                    @foreach (var defect in reportedDefects)
+                    {
+                        var defectClass = defect.Severity == "Critical" ? "details-defect-critical" : defect.Status == "Attention" ? "details-defect-minor": "details-defect-monitor";
+
+                        var severityLabel = defect.Severity == "Critical" ? "Critical Defect" : defect.Status == "Attention" ? "Minor Defect" : "Monitor";
+
+                        <div class="details-defect-card @defectClass">
+
+                            <div class="details-defect-header">
+
+                                <h3>@defect.CheckListItem</h3>
+
+                                <span class="details-defect-badge">
+                                    @severityLabel
+                                </span>
+
+                            </div>
+
+                            <div class="details-defect-information">
+
+                                <div class="inspection-details-field">
+
+                                    <span class="details-label">
+                                        Response
+                                    </span>
+
+                                    <span class="details-value">
+                                        @defect.Status
+                                    </span>
+
+                                </div>
+
+                                <div class="inspection-details-field">
+
+                                    <span class="details-label">
+                                        Recorded Severity
+                                    </span>
+
+                                    <span class="details-value">
+                                        @defect.Severity
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="details-defect-description">
+
+                                <span class="details-label">
+                                    Condition Description
+                                </span>
+
+                                <p>
+                                    @(string.IsNullOrWhiteSpace(defect.Notes) ? "No description recorded." : defect.Notes)
+                                </p>
+                            </div>
+                        </div>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="details-no-defects">
+
+                    <h3>No Reported Defects</h3>
+
+                    <p>
+                        No Monitor or Attention responses were recorded during this inspection.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- COMPLETE INSPECTION CHECKLIST -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <h2>Complete Inspection Checklist</h2>
+
+                <span class="details-checklist-count">
+                    @Model.TotalQuestions Questions
+                </span>
+
+            </div>
+
+            <div class="details-checklist-notice">
+                The following responses were recorded during the original inspection and cannot be edited.
+            </div>
+
+            <div class="details-checklist-table-wrapper">
+
+                <table class="equipment-table details-checklist-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>#</th>
+                            <th>Checklist Question</th>
+                            <th>Response</th>
+                            <th>Severity</th>
+                            <th>Condition Description</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            int questionNumber = 1;
+                        }
+
+                        @foreach (var question in Model.Checklist)
+                        {
+                            var responseClass = question.Status switch
+                            {
+                                "Normal" => "details-response-normal",
+                                "Monitor" => "details-response-monitor",
+                                "Attention" => "details-response-attention",
+                                "N/A" => "details-response-na",
+                                _ => "details-response-default"
+                            };
+
+                            var severityClass = question.Severity switch
+                            {
+                                "Critical" => "details-severity-critical",
+                                "Minor" => "details-severity-minor",
+                                _ => "details-severity-none"
+                            };
+
+                            <tr>
+
+                                <td class="details-question-number">
+                                    @questionNumber
+                                </td>
+
+                                <td class="details-question-text">
+                                    @question.CheckListItem
+                                </td>
+
+                                <td>
+                                    <span class="details-response-badge @responseClass">
+                                        @question.Status
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="details-severity-badge @severityClass">
+                                        @question.Severity
+                                    </span>
+                                </td>
+
+                                <td class="details-question-description">
+                                    @(string.IsNullOrWhiteSpace(question.Notes) ? "—" : question.Notes)
+                                </td>
+
+                            </tr>
+
+                            questionNumber++;
+                        }
+
+                        @if (!Model.Checklist.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="details-empty-checklist">
+                                    No checklist responses were recorded.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- GENERAL INSPECTION NOTES -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>General Inspection Notes</h2>
+            </div>
+
+            <div class="details-general-notes">
+
+                @if (!string.IsNullOrWhiteSpace(Model.InspectionRecord.Notes))
+                {
+                    <div class="details-notes-content">
+
+                        <span class="details-label">
+                            Inspector Comments
+                        </span>
+
+                        <p class="details-notes-text">
+                            @Model.InspectionRecord.Notes
+                        </p>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="details-no-notes">
+                        <p>No general inspection notes were recorded.</p>
+                    </div>
+                }
+
+                <div class="details-notes-footer">
+
+                    <span class="details-label">
+                        Recorded By
+                    </span>
+
+                    <span class="details-value">
+                        @Model.InspectorName
+                    </span>
+
+                    <span class="details-notes-readonly">
+                        Original submission — Read-only
+                    </span>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ELECTRONIC SIGNATURE -->
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+                <h2>Electronic Signature</h2>
+            </div>
+
+            @if (Model.InspectionRecord.SignatureConfirmed && Model.InspectionRecord.SignedAt.HasValue && !string.IsNullOrWhiteSpace(Model.InspectionRecord.SignatureInitials) && !string.IsNullOrWhiteSpace(Model.InspectionRecord.SignedByName))
+            {
+                <div class="details-signature-container">
+
+                    <!-- SIGNATURE PREVIEW -->
+
+                    <div class="details-signature-preview">
+
+                        <span class="details-label">
+                            Inspector Signature
+                        </span>
+
+                        <div class="details-signature-initials">
+                            @Model.InspectionRecord.SignatureInitials
+                        </div>
+
+                        <div class="details-signature-line"></div>
+
+                        <span class="details-signature-name">
+                            @Model.InspectionRecord.SignedByName
+                        </span>
+
+                        <span class="details-signature-confirmed">
+                            Signature Confirmed
+                        </span>
+                    </div>
+
+                    <!-- SIGNATURE INFORMATION -->
+
+                    <div class="details-signature-information">
+
+                        <div class="inspection-details-field">
+
+                            <span class="details-label">
+                                Signed By
+                            </span>
+
+                            <span class="details-value">
+                                @Model.InspectionRecord.SignedByName
+                            </span>
+
+                        </div>
+
+                        <div class="inspection-details-field">
+
+                            <span class="details-label">
+                                User ID
+                            </span>
+
+                            <span class="details-value details-user-id">
+                                @Model.InspectionRecord.UserID
+                            </span>
+
+                        </div>
+
+                        <div class="inspection-details-field">
+
+                            <span class="details-label">
+                                Signature Initials
+                            </span>
+
+                            <span class="details-value">
+                                @Model.InspectionRecord.SignatureInitials
+                            </span>
+
+                        </div>
+
+                        <div class="inspection-details-field">
+
+                            <span class="details-label">
+                                Signed At (UTC)
+                            </span>
+
+                            <span class="details-value">
+                                @(Model.InspectionRecord.SignedAt?.ToString("MM/dd/yyyy hh:mm:ss tt"))
+                            </span>
+
+                        </div>
+
+                        <div class="inspection-details-field">
+
+                            <span class="details-label">
+                                Certification
+                            </span>
+
+                            <span class="details-certification-confirmed">
+                                Confirmed
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CERTIFICATION RECORD -->
+
+                <div class="details-certification-notice">
+
+                    <strong>Inspector Certification</strong>
+
+                    <p>
+                        The inspector confirmed the inspection certification during the original submission.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="details-signature-missing">
+
+                    <h3>Signature Unavailable</h3>
+
+                    <p>
+                        This inspection does not contain a complete electronic signature record.
+                    </p>
+
+                </div>
+            }
+
+            <div class="details-signature-footer">
+                Original electronic signature — Read-only
+            </div>
+
+        </div>
+
+        <!-- SUPERVISOR REVIEW INFORMATION -->
+
+        @{
+            var reviewStatus = Model.InspectionRecord.ReviewStatus;
+
+            var reviewStatusClass = reviewStatus switch
+            {
+                "Approved" => "details-review-approved",
+                "Rejected" => "details-review-rejected",
+                "Pending" => "details-review-pending",
+                "Not Required" => "details-review-not-required",
+                _ => "details-review-default"
+            };
+        }
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <h2>Supervisor Review Information</h2>
+
+                <span class="details-review-badge @reviewStatusClass">
+                    @reviewStatus
+                </span>
+            </div>
+
+            @if (reviewStatus == "Not Required")
+            {
+                <div class="details-review-notice details-review-not-required">
+
+                    <h3>Supervisor Review Not Required</h3>
+
+                    <p>
+                        This inspection did not contain conditions requiring supervisor approval.
+                    </p>
+
+                </div>
+            }
+            else if (reviewStatus == "Pending")
+            {
+                <div class="details-review-notice details-review-pending">
+
+                    <h3>Awaiting Supervisor Review</h3>
+
+                    <p>
+                        This inspection contains reported conditions requiring a supervisor's review. The inspection is not considered valid until approved.
+                    </p>
+
+                </div>
+
+                @if (Model.InspectionRecord.HasCriticalDefect || Model.CriticalDefectCount > 0)
+                {
+                    <div class="details-critical-warning">
+
+                        <strong>Critical Safety Defect</strong>
+
+                        <p>
+                            Approval is blocked because this inspection contains a critical safety defect.
+                        </p>
+
+                    </div>
+                }
+            }
+            else if (reviewStatus == "Approved" || reviewStatus == "Rejected")
+            {
+                <div class="details-review-notice @reviewStatusClass">
+
+                    <h3>Inspection @reviewStatus</h3>
+
+                    <p>
+                        The supervisor has completed the review and recorded a decision.
+                    </p>
+                </div>
+
+                <div class="inspection-details-grid">
+
+                    <div class="inspection-details-field">
+
+                        <span class="details-label">
+                            Reviewed By
+                        </span>
+
+                        <span class="details-value">
+                            @(string.IsNullOrWhiteSpace( Model.InspectionRecord.ReviewedByName) ? "Not Recorded" : Model.InspectionRecord.ReviewedByName)
+                        </span>
+                    </div>
+
+                    <div class="inspection-details-field">
+
+                        <span class="details-label">
+                            Reviewed At (UTC)
+                        </span>
+
+                        <span class="details-value">
+                            @(Model.InspectionRecord.ReviewedAt?.ToString("MM/dd/yyyy hh:mm:ss tt") ?? "Not Recorded")
+                        </span>
+                    </div>
+
+                    <div class="inspection-details-field">
+
+                        <span class="details-label">
+                            Review Decision
+                        </span>
+
+                        <span class="details-review-badge @reviewStatusClass">
+                            @reviewStatus
+                        </span>
+                    </div>
+                </div>
+
+                <div class="details-review-notes">
+
+                    <span class="details-label">
+                        Supervisor Review Notes
+                    </span>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(Model.InspectionRecord.ReviewNotes) ? "No review notes recorded." : Model.InspectionRecord.ReviewNotes)
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="details-review-notice details-review-default">
+
+                    <h3>Review Information Unavailable</h3>
+
+                    <p>
+                        A recognized supervisor review status could not be determined.
+                    </p>
+                </div>
+            }
+
+            <div class="details-review-footer">
+                Supervisor review record — Read-only
+            </div>
+        </div>
+
+        <!-- END OF INSPECTION DETAILS -->
+
+    </main>
+</div>

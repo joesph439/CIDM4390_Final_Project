@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HeavyEquipmentMonitoring.Pages.Users;
 
 [Authorize(Roles = "Admin,Office Staff,Supervisor")]
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class IndexModel : PageModel
 {
     private readonly ApplicationDbContext _context;

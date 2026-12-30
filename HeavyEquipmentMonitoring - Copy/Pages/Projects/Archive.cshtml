@@ -1,0 +1,293 @@
+@page
+@model HeavyEquipmentMonitoring.Pages.Projects.ArchiveModel
+
+@{
+    ViewData["Title"] = "Project Archive";
+}
+
+<div class="equipment-dashboard project-archive-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="project-archive-header">
+
+            <div>
+
+                <h1>Project Archive</h1>
+
+                <p>
+                    Permanent records of completed projects
+                </p>
+
+            </div>
+
+            <a asp-page="./Index" class="btn-cancel">
+                Back to Projects
+            </a>
+
+        </div>
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="summary-grid project-archive-summary">
+
+            <!-- COMPLETED PROJECTS -->
+
+            <div class="summary-card project-archive-completed-card">
+
+                <h3>Completed Projects</h3>
+
+                <div class="project-archive-count">
+                    @Model.CompletedProjectsCount
+                </div>
+
+            </div>
+
+            <!-- HEAVY RENTALS -->
+
+            <div class="summary-card project-archive-heavy-card">
+
+                <h3>Heavy Rentals Used</h3>
+
+                <div class="project-archive-count">
+                    @Model.HeavyRentalsUsedCount
+                </div>
+
+            </div>
+
+            <!-- SMALL RENTALS -->
+
+            <div class="summary-card project-archive-small-card">
+
+                <h3>Small Rentals Used</h3>
+
+                <div class="project-archive-count">
+                    @Model.SmallRentalsUsedCount
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SEARCH PANEL -->
+
+        <section class="dashboard-panel project-archive-search-panel">
+
+            <div class="panel-header">
+                <h2>Search Completed Projects</h2>
+            </div>
+
+            <form method="get"
+                  class="project-archive-search-form">
+
+                <div class="project-archive-search-row">
+
+                    <div class="project-archive-search-field">
+
+                        <label asp-for="SearchString">
+                            Project Name
+                        </label>
+
+                        <input asp-for="SearchString" class="form-control" placeholder="Search completed projects..." />
+
+                    </div>
+
+                    <div class="project-archive-search-actions">
+
+                        <button type="submit" class="btn-gold">
+                            Search
+                        </button>
+
+                        <a asp-page="./Archive" class="btn-cancel">
+                            Clear Search
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="project-archive-result-count">
+                    Showing
+                    <strong>@Model.FilteredProjectCount</strong>
+                    of
+                    <strong>@Model.CompletedProjectsCount</strong>
+                    completed projects
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- COMPLETED PROJECTS TABLE -->
+
+        <section class="dashboard-panel project-archive-table-panel">
+
+            <div class="panel-header">
+
+                <h2>Completed Projects</h2>
+
+                <span class="project-archive-record-count">
+                    @Model.CompletedProjects.Count Records
+                </span>
+
+            </div>
+
+            <div class="project-archive-table-wrapper">
+
+                <table class="equipment-table project-archive-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Project Name</th>
+
+                            <th>Start Date</th>
+
+                            <th>Completion Date</th>
+
+                            <th>Project Duration</th>
+
+                            <th>Status</th>
+
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var project in Model.CompletedProjects)
+                        {
+                            <tr>
+
+                                <!-- PROJECT NAME -->
+
+                                <td>
+
+                                    <strong class="project-archive-name">
+                                        @project.ProjectName
+                                    </strong>
+
+                                    <small class="project-archive-id">
+                                        Project #@project.ProjectID
+                                    </small>
+
+                                </td>
+
+                                <!-- START DATE -->
+
+                                <td>
+                                    @Model.FormatProjectDate(project.StartDate)
+                                </td>
+
+                                <!-- COMPLETION DATE -->
+
+                                <td>
+                                    @Model.FormatProjectDate(project.EndDate)
+                                </td>
+
+                                <!-- PROJECT DURATION -->
+
+                                <td>
+
+                                    <span class="project-archive-duration">
+                                        @Model.FormatProjectDuration(project.StartDate, project.EndDate)
+                                    </span>
+
+                                    @if (project.HasInvalidProjectDates)
+                                    {
+                                        <small class="project-archive-warning">
+                                            Date Conflict
+                                        </small>
+                                    }
+
+                                </td>
+
+                                <!-- PROJECT STATUS -->
+
+                                <td>
+
+                                    <span class="project-archive-status">
+                                        @project.ProjectStatus
+                                    </span>
+
+                                </td>
+
+                                <!-- ACTIONS -->
+
+                                <td>
+
+                                    <a asp-page="./ArchiveDetails" asp-route-id="@project.ProjectID" class="btn-details">
+                                        Details
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        <!-- EMPTY STATE -->
+
+                        @if (!Model.CompletedProjects.Any())
+                        {
+                            <tr>
+
+                                <td colspan="6" class="project-archive-empty">
+
+                                    @if (string.IsNullOrWhiteSpace(Model.SearchString))
+                                    {
+                                        <strong>
+                                            No completed projects found.
+                                        </strong>
+
+                                        <p>
+                                            Completed projects will automatically appear here after project completion.
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <strong>
+                                            No matching projects found.
+                                        </strong>
+
+                                        <p>
+                                            Try searching for a different project name.
+                                        </p>
+
+                                        <a asp-page="./Archive" class="btn-cancel">
+                                            Clear Search
+                                        </a>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- PERMANENT HISTORY NOTICE -->
+
+        <div class="project-archive-notice">
+
+            <strong>Permanent Project History</strong>
+
+            <p>
+                The Project Archive provides read-only access to completed construction projects. Historical equipment assignments and rental records are retained for reporting and accountability.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>

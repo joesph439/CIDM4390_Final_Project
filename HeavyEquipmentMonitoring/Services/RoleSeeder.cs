@@ -8,7 +8,7 @@ public static class RoleSeeder
 {
     // CREATE APPLICATION ROLES
 
-    public static async Task SeedRolesAsync( IServiceProvider serviceProvider)
+    public static async Task SeedRolesAsync(IServiceProvider serviceProvider)
     {
         var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
@@ -31,13 +31,13 @@ public static class RoleSeeder
                 {
                     string errors = string.Join( ", ", result.Errors.Select(e => e.Description));
 
-                    throw new InvalidOperationException( $"Failed to create role '{role}': {errors}");
+                    throw new InvalidOperationException($"Failed to create role '{role}': {errors}");
                 }
             }
         }
     }
 
-    // ASSIGN ADMIN ROLE
+    // ASSIGN FIRST ADMINISTRATOR
 
     public static async Task SeedAdminAsync(IServiceProvider serviceProvider, string? adminEmail)
     {
@@ -48,6 +48,15 @@ public static class RoleSeeder
 
         var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
+        var existingAdmins = await userManager.GetUsersInRoleAsync("Admin");
+
+        // DO NOT REASSIGN ADMIN IF ONE ALREADY EXISTS
+
+        if (existingAdmins.Any(u => !u.IsDeleted && u.EmailConfirmed && !string.IsNullOrWhiteSpace(u.PasswordHash)))
+        {
+            return;
+        }
+
         var adminUser = await userManager.FindByEmailAsync(adminEmail.Trim());
 
         if (adminUser == null)
@@ -55,20 +64,28 @@ public static class RoleSeeder
             throw new InvalidOperationException("The configured Admin account does not exist.");
         }
 
-        if (!adminUser.EmailConfirmed)
+        if (adminUser.IsDeleted || !adminUser.EmailConfirmed || string.IsNullOrWhiteSpace(adminUser.PasswordHash))
         {
-            throw new InvalidOperationException("The Admin account email must be confirmed.");
+            throw new InvalidOperationException("The bootstrap Admin account must be active " + "and have a confirmed email and password.");
         }
 
-        if (!await userManager.IsInRoleAsync( adminUser, "Admin"))
+        if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
         {
-            var result = await userManager.AddToRoleAsync(adminUser, "Admin");
+            var result =
+                await userManager.AddToRoleAsync(adminUser, "Admin");
 
             if (!result.Succeeded)
             {
-                string errors = string.Join( ", ", result.Errors.Select(e => e.Description));
+                string errors = string.Join(", ", result.Errors.Select(e => e.Description));
 
-                throw new InvalidOperationException( $"Failed to assign Admin role: {errors}");
+                throw new InvalidOperationException($"Failed to assign Admin role: {errors}");
+            }
+
+            var stampResult = await userManager.UpdateSecurityStampAsync(adminUser);
+
+            if (!stampResult.Succeeded)
+            {
+                throw new InvalidOperationException("Failed to refresh bootstrap Admin authentication.");
             }
         }
     }

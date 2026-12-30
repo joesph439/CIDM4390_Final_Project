@@ -1,0 +1,650 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Projects.DetailsModel
+
+@{
+    ViewData["Title"] = Model.Project.ProjectName;
+}
+
+<div class="equipment-dashboard">
+
+    <!-- PROJECT INFORMATION -->
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="rental-success-message" role="status">
+            @successMessage
+        </div>
+    }
+
+    <section class="dashboard-panel project-header">
+
+        <div class="project-header-info">
+
+            <div>
+
+                <h2>@Model.Project.ProjectName</h2>
+
+                <div class="project-metadata">
+
+                    <span>
+                        Project #@Model.Project.ProjectID
+                    </span>
+
+                    <span>
+                        Start Date:
+                        @Model.Project.StartDate.ToString("MM/dd/yyyy")
+                    </span>
+
+                    <span>
+                        End Date:
+                        @(Model.Project.EndDate?.ToString("MM/dd/yyyy") ?? "—")
+                    </span>
+
+                </div>
+
+            </div>
+
+            <span class="equipment-status status-@(Model.Project.ProjectStatus.ToLowerInvariant())">
+                @Model.Project.ProjectStatus
+            </span>
+
+        </div>
+
+    </section>
+
+    <!-- PROJECT SUMMARY CARDS -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card total-card">
+            <div class="summary-label">Assigned Equipment</div>
+            <div class="summary-value">@Model.AssignedEquipment</div>
+        </div>
+
+        <div class="summary-card running-card">
+            <div class="summary-label">Running</div>
+            <div class="summary-value">@Model.RunningEquipment</div>
+        </div>
+
+        <div class="summary-card idle-card">
+            <div class="summary-label">Idle</div>
+            <div class="summary-value">@Model.IdleEquipment</div>
+        </div>
+
+        <div class="summary-card maintenance-card">
+            <div class="summary-label">Maintenance</div>
+            <div class="summary-value">@Model.MaintenanceEquipment</div>
+        </div>
+
+        <div class="summary-card off-card">
+            <div class="summary-label">Off</div>
+            <div class="summary-value">@Model.OffEquipment</div>
+        </div>
+
+        <div class="summary-card small-rental-card">
+            <div class="summary-label">Small Rentals</div>
+            <div class="summary-value">@Model.AssignedSmallRentals</div>
+        </div>
+
+    </div>
+
+
+    <!-- PROJECT ANALYTICS -->
+
+    <div class="analytics-grid">
+
+        <section class="dashboard-panel analytics-panel">
+
+            <div class="panel-header">
+                <h2>Most Used Equipment</h2>
+            </div>
+
+            <div class="chart-container">
+
+            @if (Model.TopEquipmentLabels.Count > 0)
+            {
+                <canvas id="topEquipmentChart"></canvas>
+            }
+
+            else
+            {
+                <p class="chart-empty">
+                    No equipment usage recorded for this project.
+                </p>
+            }
+
+            </div>
+
+        </section>
+
+        <section class="dashboard-panel analytics-panel">
+
+            <div class="panel-header">
+                <h2>Inspections by Operator</h2>
+            </div>
+
+            <div class="project-chart-placeholder">
+
+                <span>Completed Inspections</span>
+
+                <p>Inspection analytics will appear here.</p>
+
+            </div>
+
+        </section>
+
+        <section class="dashboard-panel analytics-panel">
+
+            <div class="panel-header">
+                <h2>Engine Hours by Crew</h2>
+            </div>
+            <div class="chart-container">
+
+                @if (Model.CrewEngineHours.Any(h => h > 0))
+                {
+                    <canvas id="crewEngineHoursChart"></canvas>
+                }
+
+                else
+                {
+                    <p class="chart-empty">
+                        No crew engine hours recorded for this project.
+                    </p>
+                }
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- PROJECT EQUIPMENT TABLE -->
+
+    <section class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <h2>Project Equipment</h2>
+
+            <div class="panel-actions">
+
+                @if (Model.Project.ProjectStatus == "Active")
+                {
+                    <a asp-page="./AssignEquipment" asp-route-id="@Model.Project.ProjectID" class="btn-gold">
+                        Assign Equipment
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+        <div class="search-result-info">
+            @Model.AssignedEquipment equipment assigned to this project
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table equipment-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Equipment #</th>
+                        <th>Crew</th>
+                        <th>Equipment Type</th>
+                        <th>Model</th>
+                        <th>Total Engine Hours</th>
+                        <th>Assigned Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var equipment in Model.EquipmentList)
+                    {
+                        <tr>
+
+                            <td>@equipment.EquipmentNumber</td>
+
+                            <td>
+
+                                @if (string.IsNullOrWhiteSpace(equipment.CrewType))
+                                {
+                                    <span class="unassigned-crew">
+                                        Unassigned
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="crew-badge crew-@(equipment.CrewType.ToLowerInvariant())">
+                                        @equipment.CrewType
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>@equipment.EquipmentType</td>
+
+                            <td>@equipment.EquipmentModel</td>
+
+                            <td>
+                                @equipment.TotalEngineHours.ToString("N1")
+                            </td>
+
+                            <td>
+                                @equipment.AssignedDate.ToString("MM/dd/yyyy")
+                            </td>
+
+                            <td>
+
+                                <span class="equipment-status status-@(equipment.EngineStatus.ToLowerInvariant())">
+                                    @equipment.EngineStatus
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                @if (Model.Project.ProjectStatus == "Active")
+                                {
+                                    <div class="equipment-actions">
+
+                                        <a asp-page="./AssignCrew"
+                                           asp-route-id="@equipment.ProjEquipID"
+                                           class="btn-edit">
+                                            Crew
+                                        </a>
+
+                                        <a asp-page="./RemoveEquipment"
+                                           asp-route-id="@equipment.ProjEquipID"
+                                           class="btn-archive">
+                                            Remove
+                                        </a>
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="archived-no-action">
+                                        No Actions
+                                    </span>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!Model.EquipmentList.Any())
+                    {
+                        <tr>
+
+                            <td colspan="8" class="empty-table">
+                                No equipment is currently assigned to this project.
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- ASSIGNED SMALL RENTAL EQUIPMENT -->
+
+    <section class="dashboard-panel project-small-rental-panel">
+
+        <div class="panel-header">
+
+            <h2>
+                Small Rental Equipment (@Model.AssignedSmallRentals)
+            </h2>
+
+            @if (Model.CanManageSmallRentals)
+            {
+                <a asp-page="./AssignSmallRental" asp-route-id="@Model.Project.ProjectID" class="btn-gold">
+                    + Add Small Rental
+                </a>
+            }
+
+        </div>
+
+        <div class="rental-table-wrapper">
+
+            <table class="equipment-table project-small-rental-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Rental Number</th>
+
+                        <th>Crew</th>
+
+                        <th>Equipment Type</th>
+
+                        <th>Equipment Model</th>
+
+                        <th>Rental Company</th>
+
+                        <th>Assigned Date</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model.SmallRentalList.Any())
+                    {
+                        @foreach (var rental in Model.SmallRentalList)
+                        {
+                            <tr>
+
+                                <!-- RENTAL NUMBER -->
+
+                                <td>
+                                    @rental.RentalNumber
+                                </td>
+
+                                <!-- CREW TYPE -->
+
+                                <td>
+
+                                    <span class="rental-crew-badge rental-crew-@(rental.CrewType.ToLowerInvariant())">
+                                        @rental.CrewType
+                                    </span>
+
+                                </td>
+
+                                <!-- EQUIPMENT TYPE -->
+
+                                <td>
+                                    @rental.EquipmentType
+                                </td>
+
+                                <!-- EQUIPMENT MODEL -->
+
+                                <td>
+                                    @(rental.EquipmentModel ?? "—")
+                                </td>
+
+                                <!-- RENTAL COMPANY -->
+
+                                <td>
+                                    @rental.RentalCompany
+                                </td>
+
+                                <!-- ASSIGNED DATE -->
+
+                                <td>
+
+                                    @Model.FormatDateTime( rental.AssignedDate)
+
+                                </td>
+
+                                <!-- ACTIONS -->
+
+                                <td>
+
+                                    <div class="project-small-rental-actions">
+
+                                        <!-- ALL USERS -->
+
+                                        <a asp-page="/Rentals/SmallDetails" asp-route-id="@rental.SmallRentalID" class="btn-details">
+                                            Details
+                                        </a>
+
+                                        <!-- AUTHORIZED USERS ONLY -->
+
+                                        @if (Model.CanManageSmallRentals)
+                                        {
+                                            <a asp-page="./TransferSmallRental" asp-route-id="@rental.SmallRentalAssignmentID" class="btn-edit">
+                                                Transfer
+                                            </a>
+
+                                            <a asp-page="./RemoveSmallRental" asp-route-id="@rental.SmallRentalAssignmentID" class="btn-archive">
+                                                Remove
+                                            </a>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="7" class="project-small-rental-empty">
+                                No small rental equipment is currently assigned to this project.
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+
+    <!-- PAGE ACTIONS -->
+
+    <div class="project-page-actions">
+
+        <a asp-page="./Index" class="btn-cancel">
+            Back to Projects
+        </a>
+
+        @if (Model.Project.ProjectStatus != "Completed")
+        {
+            <a asp-page="./Edit"
+               asp-route-id="@Model.Project.ProjectID"
+               class="btn-edit">
+                Edit Project
+            </a>
+        }
+
+        @if (Model.Project.ProjectStatus == "Active")
+        {
+            <a asp-page="./Complete"
+               asp-route-id="@Model.Project.ProjectID"
+               class="btn-complete">
+                Complete Project
+            </a>
+        }
+
+    </div>
+
+</div>
+
+
+@section Scripts
+{
+    <script>
+
+        const topEquipmentCanvas = document.getElementById('topEquipmentChart');
+
+        if (topEquipmentCanvas) {
+            new Chart(topEquipmentCanvas, {
+
+                type: 'bar',
+
+                data: {
+                    labels: @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(
+                            Model.TopEquipmentLabels)),
+
+                    datasets: [{
+                        label: 'Engine Hours',
+
+                        data: @Html.Raw(
+                            System.Text.Json.JsonSerializer.Serialize(
+                                Model.TopEquipmentHours)),
+
+                        backgroundColor: '#ffc229',
+
+                        borderRadius: 5,
+
+                        maxBarThickness: 65
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toFixed(4)
+                                        + ' Engine Hours';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#c9d1dc'
+                            },
+
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                color: '#c9d1dc'
+                            },
+
+                            grid: {
+                                color: '#34404f'
+                            },
+
+                            title: {
+                                display: true,
+                                text: 'Engine Hours',
+                                color: '#c9d1dc'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        const crewEngineHoursCanvas = document.getElementById('crewEngineHoursChart');
+
+        if (crewEngineHoursCanvas) {
+            new Chart(crewEngineHoursCanvas, {
+
+                type: 'bar',
+
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CrewLabels)),
+
+                datasets: [{
+                    label: 'Engine Hours',
+
+                    data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CrewEngineHours)),
+
+                    backgroundColor: [
+                        '#503A2C',
+                        '#B8BEC5',
+                        '#365A60',
+                        '#7652A3'
+                    ],
+
+                    borderColor: [
+                        '#88664E',
+                        '#D5D9DE',
+                        '#52838B',
+                        '#9674C5'
+                    ],
+
+                    borderWidth: 1,
+
+                    borderRadius: 5,
+
+                    maxBarThickness: 65
+                        }]
+                },
+
+                options: {
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toFixed(4)
+                                        + ' Engine Hours';
+                                }
+                            }
+                        }
+                    },
+
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#c9d1dc'
+                            },
+
+                            grid: {
+                                display: false
+                            }
+                        },
+
+                        y: {
+                            beginAtZero: true,
+
+                            ticks: {
+                                color: '#c9d1dc'
+                            },
+
+                            grid: {
+                                color: '#34404f'
+                            },
+
+                            title: {
+                                display: true,
+                                text: 'Engine Hours',
+                                color: '#c9d1dc'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+    </script>
+}

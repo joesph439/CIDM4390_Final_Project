@@ -1,0 +1,598 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Rentals.SmallDetailsModel
+
+@{
+    ViewData["Title"] = "Small Rental Details";
+
+    var rental = Model.RentalRecord;
+}
+
+<div class="equipment-dashboard rental-details-dashboard">
+
+    <main class="dashboard-main">
+
+        <!-- PAGE HEADER -->
+
+        <div class="rental-details-header">
+
+            <div>
+
+                <div class="rental-record-number">
+                    Small Rental Details — Record #@rental.SmallRentalID
+                </div>
+
+                <div class="rental-details-title">
+
+                    <h1>
+                        @rental.RentalNumber — @rental.EquipmentType
+                    </h1>
+
+                    <span class="rental-detail-status @(Model.IsActive ? "rental-detail-active" : "rental-detail-returned")">
+                        @Model.RentalStatus
+                    </span>
+
+                </div>
+
+                <p>
+                    @(rental.EquipmentModel ?? "Small Equipment Rental")
+                </p>
+
+            </div>
+
+            <div class="rental-header-actions">
+
+                <a asp-page="./Index" class="btn-cancel">
+                    Back to Rentals
+                </a>
+
+                @if (Model.CanManageRentals && Model.IsActive)
+                {
+                    <a asp-page="./EditSmall"asp-route-id="@rental.SmallRentalID" class="btn-gold">
+                        Edit Rental
+                    </a>
+                }
+
+            </div>
+
+        </div>
+
+        <!-- DATA WARNINGS -->
+
+        @if (Model.HasInvalidRentalDates)
+        {
+            <div class="rental-details-warning">
+                Invalid rental dates detected. Please review this rental record.
+            </div>
+        }
+
+        @if (Model.HasAssignmentConflict)
+        {
+            <div class="rental-details-warning">
+                Invalid active project assignments detected. Please review the rental assignments.
+            </div>
+        }
+
+        <!-- SUMMARY CARDS -->
+
+        <div class="rental-details-summary-grid">
+
+            <!-- START DATE -->
+
+            <div class="rental-details-summary-card rental-summary-start">
+
+                <span class="rental-details-label">
+                    Start Date and Time
+                </span>
+
+                <strong class="rental-summary-date">
+                    @Model.FormatDateTime(rental.StartDate)
+                </strong>
+
+                <small>Rental commencement</small>
+
+            </div>
+
+            <!-- END DATE -->
+
+            <div class="rental-details-summary-card rental-summary-end">
+
+                <span class="rental-details-label">
+                    End Date and Time
+                </span>
+
+                <strong class="rental-summary-date">
+                    @Model.FormatDateTime(rental.EndDate)
+                </strong>
+
+                <small>
+
+                    @(Model.IsActive ? "Not returned" : "Rental completed")
+
+                </small>
+
+            </div>
+
+            <!-- DAYS RENTED -->
+
+            <div class="rental-details-summary-card rental-summary-duration">
+
+                <span class="rental-details-label">
+                    Days Rented
+                </span>
+
+                <strong class="rental-summary-number">
+                    @(Model.HasInvalidRentalDates ? "—" : Model.DaysRented.ToString("N2"))
+                </strong>
+
+                <small>@Model.FormattedDuration</small>
+
+            </div>
+
+            <!-- RENTAL RATE -->
+
+            <div class="rental-details-summary-card rental-summary-rate">
+
+                <span class="rental-details-label">
+                    Rental Rate
+                </span>
+
+                <strong class="rental-summary-number">
+                    @Model.FormatRentalRate()
+                </strong>
+
+                <small>
+                    @(rental.RateType ?? "No rate type")
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- EQUIPMENT AND RENTAL INFORMATION -->
+
+        <div class="rental-details-information-grid">
+
+            <!-- EQUIPMENT INFORMATION -->
+
+            <section class="dashboard-panel rental-details-panel">
+
+                <div class="panel-header">
+                    <h2>Equipment Information</h2>
+                </div>
+
+                <div class="rental-details-fields">
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Number</span>
+
+                        <strong>@rental.RentalNumber</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Equipment Type</span>
+
+                        <strong>@rental.EquipmentType</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Equipment Model</span>
+
+                        <strong>
+                            @(rental.EquipmentModel ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Serial Number</span>
+
+                        <strong>
+                            @(rental.SerialNumber ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Category</span>
+
+                        <strong>Small Equipment</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Current Project</span>
+
+                        <strong>@Model.CurrentProjectName</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Current Crew</span>
+
+                        @if (Model.CurrentCrewType == "—")
+                        {
+                            <strong>—</strong>
+                        }
+                        else
+                        {
+                            <strong class="rental-crew-badge rental-crew-@(Model.CurrentCrewType.ToLowerInvariant())">
+                                @Model.CurrentCrewType
+                            </strong>
+                        }
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- RENTAL INFORMATION -->
+
+            <section class="dashboard-panel rental-details-panel">
+
+                <div class="panel-header">
+                    <h2>Rental Information</h2>
+                </div>
+
+                <div class="rental-details-fields">
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental ID</span>
+
+                        <strong>#@rental.SmallRentalID</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Company</span>
+
+                        <strong>@rental.RentalCompany</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Agreement Number</span>
+
+                        <strong>
+                            @(rental.RentalAgreementNumber ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Rate</span>
+
+                        <strong>@Model.FormatRentalRate()</strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rate Type</span>
+
+                        <strong>
+                            @(rental.RateType ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Rental Status</span>
+
+                        <strong class="rental-detail-status @(Model.IsActive ? "rental-detail-active" : "rental-detail-returned")">
+                            @Model.RentalStatus
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Return Condition</span>
+
+                        <strong>
+                            @(rental.ReturnCondition ?? "—")
+                        </strong>
+
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- PROJECT ASSIGNMENT HISTORY -->
+
+        <section class="dashboard-panel rental-details-panel">
+
+            <div class="panel-header">
+
+                <h2>Project Assignment History</h2>
+
+                <span class="rental-details-count">
+                    @Model.ProjectHistory.Count records
+                </span>
+
+            </div>
+
+            <div class="rental-table-wrapper">
+
+                <table class="equipment-table rental-history-table rental-small-history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Project</th>
+
+                            <th>Project Status</th>
+
+                            <th>Crew</th>
+
+                            <th>Assigned Date and Time</th>
+
+                            <th>Assigned By</th>
+
+                            <th>Removed Date and Time</th>
+
+                            <th>Removed By</th>
+
+                            <th>Assignment Status</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.ProjectHistory.Any())
+                        {
+                            <tr>
+
+                                <td colspan="8" class="rental-details-empty">
+                                    No project assignment history available for this rental.
+                                </td>
+
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var assignment in Model.ProjectHistory)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @assignment.ProjectName
+                                    </td>
+
+                                    <td>
+                                        @assignment.ProjectStatus
+                                    </td>
+
+                                    <td>
+
+                                        <span class="rental-crew-badge rental-crew-@(assignment.CrewType.ToLowerInvariant())">
+                                            @assignment.CrewType
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        @Model.FormatDateTime(assignment.AssignedDate)
+                                    </td>
+
+                                    <td>
+                                        @assignment.AssignedByName
+                                    </td>
+
+                                    <td>
+                                        @Model.FormatDateTime(assignment.RemovedDate)
+                                    </td>
+
+                                    <td>
+                                        @assignment.RemovedByName
+                                    </td>
+
+                                    <td>
+
+                                        @if (assignment.RemovedDate.HasValue)
+                                        {
+                                            <span class="rental-detail-returned">
+                                                Removed
+                                            </span>
+                                        }
+                                        else if (Model.IsActive)
+                                        {
+                                            <span class="rental-detail-active">
+                                                Current
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">
+                                                Unclosed Assignment
+                                            </span>
+                                        }
+
+                                    </td>
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RENTAL NOTES -->
+
+        <section class="dashboard-panel rental-details-panel">
+
+            <div class="panel-header">
+                <h2>Rental Notes</h2>
+            </div>
+
+            <div class="rental-details-content">
+
+                @if (string.IsNullOrWhiteSpace(rental.Notes))
+                {
+                    <div class="rental-details-warning">
+                        Required rental notes are missing. Please review this rental record.
+                    </div>
+                }
+                else
+                {
+                    <div class="rental-details-notes">
+                        @rental.Notes
+                    </div>
+                }
+
+            </div>
+
+        </section>
+
+        <!-- RETURN INFORMATION -->
+
+        <section class="dashboard-panel rental-details-panel">
+
+            <div class="panel-header">
+                <h2>Return Information</h2>
+            </div>
+
+            @if (Model.IsActive)
+            {
+                <div class="rental-details-content">
+
+                    <p class="rental-details-muted">
+                        This equipment has not been returned.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="rental-details-fields">
+
+                    <div class="rental-detail-field">
+
+                        <span>Returned Date and Time</span>
+
+                        <strong>
+                            @Model.FormatDateTime(rental.EndDate)
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Return Condition</span>
+
+                        <strong>
+                            @(rental.ReturnCondition ?? "—")
+                        </strong>
+
+                    </div>
+
+                    <div class="rental-detail-field">
+
+                        <span>Returned By</span>
+
+                        <strong>@Model.ReturnedByName</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="rental-details-content">
+
+                    <h3>Return Notes</h3>
+
+                    <div class="rental-details-notes">
+                        @(string.IsNullOrWhiteSpace(rental.ReturnNotes) ? "No return notes recorded." : rental.ReturnNotes)
+                    </div>
+
+                </div>
+            }
+
+        </section>
+
+        <!-- RECORD INFORMATION -->
+
+        <section class="dashboard-panel rental-details-panel">
+
+            <div class="panel-header">
+                <h2>Record Information</h2>
+            </div>
+
+            <div class="rental-details-record-grid">
+
+                <div class="rental-record-field">
+
+                    <span>Created By</span>
+
+                    <strong>@Model.CreatedByName</strong>
+
+                </div>
+
+                <div class="rental-record-field">
+
+                    <span>Created Date and Time</span>
+
+                    <strong>
+                        @Model.FormatDateTime(rental.CreatedAt)
+                    </strong>
+
+                </div>
+
+                <div class="rental-record-field">
+
+                    <span>Last Updated</span>
+
+                    <strong>
+                        @Model.FormatDateTime(rental.UpdatedAt)
+                    </strong>
+
+                </div>
+
+                <div class="rental-record-field">
+
+                    <span>Returned By</span>
+
+                    <strong>@Model.ReturnedByName</strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PAGE ACTIONS -->
+
+        <div class="rental-create-actions">
+
+            <a asp-page="./Index" class="btn-cancel">
+                Back to Rentals
+            </a>
+
+            @if (Model.CanManageRentals && Model.IsActive)
+            {
+                <a asp-page="./EditSmall" asp-route-id="@rental.SmallRentalID" class="btn-gold">
+                    Edit Rental
+                </a>
+            }
+
+        </div>
+    </main>
+</div>
+

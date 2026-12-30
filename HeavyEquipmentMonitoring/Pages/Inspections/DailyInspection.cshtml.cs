@@ -1043,7 +1043,41 @@ public class DailyInspectionModel : PageModel
 
         inspection.ReviewNotes = null;
 
+        // GENERATE MONITOR ALERTS
 
+        foreach (var item in dailyInspections)
+        {
+            if (item.Status != "Monitor")
+            {
+                continue;
+            }
+
+            var alert = new Alert
+            {
+                EquipmentID = equipment.EquipmentID,
+
+                InspectionID = inspection.InspectionID,
+
+                DailyID = item.DailyID,
+
+                AlertCode = "INSP-MONITOR",
+
+                Severity = "Monitor",
+
+                Message = $"{item.CheckListItem}: {item.Notes}",
+
+                CreatedAt = now,
+
+                ResolvedAt = null,
+
+                ResolvedByUserID = null,
+
+                ResolutionNotes = null
+            };
+
+            _context.Alert.Add(alert);
+        }
+        
         // SAVE AND COMMIT DATABASE CHANGES
 
         await _context.SaveChangesAsync();
