@@ -52,7 +52,8 @@ public class UserInvitationService
 
         if (administrator == null ||
             administrator.IsDeleted ||
-            !administrator.EmailConfirmed)
+            !administrator.EmailConfirmed ||
+             string.IsNullOrWhiteSpace(administrator.PasswordHash))
         {
             throw new UnauthorizedAccessException("A valid administrator account is required.");
         }
@@ -392,7 +393,7 @@ public class UserInvitationService
 
         var administrator = await _context.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == revokedByUserId, cancellationToken);
 
-        if (administrator == null || administrator.IsDeleted || !administrator.EmailConfirmed)
+        if (administrator == null || administrator.IsDeleted || !administrator.EmailConfirmed || string.IsNullOrWhiteSpace(administrator.PasswordHash))
         {
             throw new UnauthorizedAccessException("A valid administrator account is required.");
         }

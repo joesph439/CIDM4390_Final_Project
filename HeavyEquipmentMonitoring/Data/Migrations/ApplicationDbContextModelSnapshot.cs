@@ -25,24 +25,55 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
 
                     b.Property<string>("AlertCode")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("DailyID")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("EquipmentID")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("InspectionID")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Message")
                         .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ResolutionNotes")
+                        .HasMaxLength(2000)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("ResolvedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ResolvedByUserID")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("Unclassified");
+
                     b.HasKey("AlertID");
 
-                    b.HasIndex("EquipmentID");
+                    b.HasIndex("DailyID")
+                        .IsUnique();
+
+                    b.HasIndex("InspectionID");
+
+                    b.HasIndex("ResolvedByUserID");
+
+                    b.HasIndex("EquipmentID", "ResolvedAt");
+
+                    b.HasIndex("Severity", "CreatedAt");
 
                     b.ToTable("Alert");
                 });
@@ -1141,11 +1172,26 @@ namespace HeavyEquipmentMonitoring.Data.Migrations
 
             modelBuilder.Entity("HeavyEquipmentMonitoring.Models.Alert", b =>
                 {
+                    b.HasOne("HeavyEquipmentMonitoring.Models.DailyInspection", null)
+                        .WithMany()
+                        .HasForeignKey("DailyID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HeavyEquipmentMonitoring.Models.Equipment", null)
                         .WithMany()
                         .HasForeignKey("EquipmentID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.Inspection", null)
+                        .WithMany()
+                        .HasForeignKey("InspectionID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("HeavyEquipmentMonitoring.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("HeavyEquipmentMonitoring.Models.AlertRecipient", b =>

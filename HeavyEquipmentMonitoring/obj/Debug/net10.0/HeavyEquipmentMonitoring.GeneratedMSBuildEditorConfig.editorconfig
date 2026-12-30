@@ -39,6 +39,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcSWRlbnRpdHlcUGFnZXNcQWNjb3VudFxGb3Jnb3RQYXNzd29yZENvbmZpcm1hdGlvbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Areas/Identity/Pages/Account/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = QXJlYXNcSWRlbnRpdHlcUGFnZXNcQWNjb3VudFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Areas/Identity/Pages/Account/Register.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcSWRlbnRpdHlcUGFnZXNcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -57,6 +61,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Areas/Identity/Pages/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = QXJlYXNcSWRlbnRpdHlcUGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Alerts/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWxlcnRzXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Joseph Barrientez/OneDrive/Desktop/Fall 2026/CIDM4390_Final_Project/HeavyEquipmentMonitoring/Pages/Equipment/Archive.cshtml]
