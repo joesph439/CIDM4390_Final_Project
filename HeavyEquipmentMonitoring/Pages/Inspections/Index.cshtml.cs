@@ -234,7 +234,7 @@ public class IndexModel : PageModel
                     .ThenByDescending(inspection => inspection.InspectionID)
                     .FirstOrDefault();
             var pendingReviewInspection = dailyInspections
-                    .Where(inspection =>inspection.Status == "Pending Review" && inspection.Status == "Pending" && inspection.CompletedAt != null)
+                    .Where(inspection =>inspection.Status == "Pending Review" && inspection.ReviewStatus == "Pending" && inspection.CompletedAt != null)
                     .OrderByDescending(inspection => inspection.CompletedAt)
                     .ThenByDescending(inspection => inspection.InspectionID)
                     .FirstOrDefault();

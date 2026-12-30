@@ -42,8 +42,7 @@ public class AssignEquipmentModel : PageModel
 
     // Retrieve eligible standby equipment
 
-    private IQueryable<HeavyEquipmentMonitoring.Models.Equipment>
-        GetAvailableEquipment()
+    private IQueryable<HeavyEquipmentMonitoring.Models.Equipment> GetAvailableEquipment()
     {
         return _context.Equipment.AsNoTracking().Where(e => !e.IsSold && !e.IsOutOfService && e.EngineStatus == "Off" &&
 
@@ -51,9 +50,15 @@ public class AssignEquipmentModel : PageModel
                     pe.EquipmentID == e.EquipmentID &&
                     pe.RemovedDate == null) &&
 
+                !_context.Alert.Any(a =>
+                    a.EquipmentID == e.EquipmentID &&
+                    a.ResolvedAt == null &&
+                    (a.Severity == "High" ||a.Severity == "Critical")) &&
+
                 !_context.EquipmentSession.Any(es =>
                     es.EquipmentID == e.EquipmentID &&
                     es.EndTime == null));
+                
     }
 
     // Populate equipment dropdown

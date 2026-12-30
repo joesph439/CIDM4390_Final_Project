@@ -150,12 +150,11 @@ namespace HeavyEquipmentMonitoring.Pages.Inspections
 
             MinorDefectCount = Checklist.Count(d => d.Status == "Attention" && d.Severity == "Minor");
 
-            CriticalDefectCount = Checklist.Count(d => d.Status == "Attention" && d.Severity == "Critical");
+            CriticalDefectCount = Checklist.Count(d => d.Status == "Attention" && (d.Severity == "High" || d.Severity == "Critical"));
 
             // DETERMINE DISPLAY STATUS
 
-            if (inspection.HasCriticalDefect ||
-                CriticalDefectCount > 0)
+            if (inspection.HasCriticalDefect || CriticalDefectCount > 0)
             {
                 DisplayStatus = "Safety Defect";
             }

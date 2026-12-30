@@ -12,30 +12,30 @@ public class IndexModel : PageModel
 {
     private readonly ApplicationDbContext _context;
     private readonly SimulationClock _clock;
-    private static readonly TimeZoneInfo CentralTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Central Standard Time");
+
     public IndexModel(ApplicationDbContext context, SimulationClock clock)
     {
         _context = context;
         _clock = clock;
     }
 
-    // SEARCH AND PAGINATION
-
     [BindProperty(SupportsGet = true)]
     public string? SearchString {get; set;}
+
+    [BindProperty(SupportsGet = true)]
+    public string StatusFilter {get; set;} = "Active";
 
     [BindProperty(SupportsGet = true)]
     public int PageNumber {get; set;} = 1;
     public int PageSize {get;} = 25;
     public int TotalPages {get; set;}
-
-    // SUMMARY COUNTS
-
     public int TotalMonitorAlerts {get; set;}
+    public int HighAlerts {get; set;}
+    public int CriticalAlerts {get; set;}
+    public int ResolvedAlerts {get; set;}
     public int MatchingAlerts {get; set;}
-    public List<AlertRow> AlertList {get; set;} = new();
 
-    // ALERT TABLE STRUCTURE
+    public List<AlertRow> AlertList {get; set;} = new();
 
     public class AlertRow
     {
@@ -44,9 +44,11 @@ public class IndexModel : PageModel
         public string EquipmentNumber {get; set;} = string.Empty;
         public string EquipmentType {get; set;} = string.Empty;
         public string AlertCode {get; set;} = string.Empty;
+        public string Severity {get; set;} = string.Empty;
         public string Message {get; set;} = string.Empty;
         public int? InspectionID {get; set;}
         public DateTime CreatedAt {get; set;}
+        public DateTime? ResolvedAt {get; set;}
     }
 
     public async Task OnGetAsync()
@@ -58,10 +60,9 @@ public class IndexModel : PageModel
             from alert in _context.Alert.AsNoTracking()
 
             join equipment in _context.Equipment.AsNoTracking()
-
                 on alert.EquipmentID equals equipment.EquipmentID
 
-            where alert.Severity == "Monitor" && alert.CreatedAt > cutoff
+            where (alert.Severity == "Monitor" && alert.CreatedAt > cutoff) || alert.Severity == "High" || alert.Severity == "Critical"
 
             select new AlertRow
             {
@@ -75,17 +76,63 @@ public class IndexModel : PageModel
 
                 AlertCode = alert.AlertCode,
 
+                Severity = alert.Severity,
+
                 Message = alert.Message,
 
                 InspectionID = alert.InspectionID,
 
-                CreatedAt = alert.CreatedAt
+                CreatedAt = alert.CreatedAt,
+
+                ResolvedAt = alert.ResolvedAt
             }
         );
 
-        TotalMonitorAlerts = await query.CountAsync();
+        // SUMMARY COUNTS
 
-        // SEARCH ALERTS
+        TotalMonitorAlerts = await query.CountAsync(a => a.Severity == "Monitor");
+
+        HighAlerts = await query.CountAsync(a => a.Severity == "High" && a.ResolvedAt == null);
+
+        CriticalAlerts = await query.CountAsync(a => a.Severity == "Critical" && a.ResolvedAt == null);
+
+        ResolvedAlerts = await query.CountAsync(a => a.Severity != "Monitor" && a.ResolvedAt != null);
+
+        // FILTER ALERTS
+
+        switch (StatusFilter)
+        {
+            case "Monitor":
+
+                query = query.Where(a => a.Severity == "Monitor");
+
+                break;
+
+            case "Holds":
+
+                query = query.Where(a => a.Severity != "Monitor" && a.ResolvedAt == null);
+
+                break;
+
+            case "History":
+
+                query = query.Where(a => a.Severity != "Monitor" && a.ResolvedAt != null);
+
+                break;
+
+            case "All":
+                break;
+
+            default:
+
+                StatusFilter = "Active";
+
+                query = query.Where(a => a.Severity == "Monitor" || a.ResolvedAt == null);
+
+                break;
+        }
+
+        // SEARCH
 
         if (!string.IsNullOrWhiteSpace(SearchString))
         {
@@ -94,13 +141,11 @@ public class IndexModel : PageModel
             query = query.Where(a =>
                 a.EquipmentNumber.ToLower().Contains(search) ||
                 a.EquipmentType.ToLower().Contains(search) ||
-                a.AlertCode.ToLower().Contains(search) ||
-                a.Message.ToLower().Contains(search));
+                a.Message.ToLower().Contains(search) ||
+                a.AlertCode.ToLower().Contains(search));
         }
 
         MatchingAlerts = await query.CountAsync();
-
-        // PAGINATION
 
         TotalPages = Math.Max(1, (int)Math.Ceiling(MatchingAlerts / (double)PageSize));
 
@@ -108,7 +153,11 @@ public class IndexModel : PageModel
 
         AlertList = await query
 
-            .OrderByDescending(a => a.CreatedAt)
+            .OrderBy(a => a.ResolvedAt.HasValue)
+
+            .ThenBy(a => a.Severity == "Critical" ? 0 : a.Severity == "High" ? 1 : 2)
+
+            .ThenByDescending(a => a.CreatedAt)
 
             .ThenByDescending(a => a.AlertID)
 
@@ -119,15 +168,20 @@ public class IndexModel : PageModel
             .ToListAsync();
     }
 
-    // CENTRAL TIME DISPLAY
-
-    public string FormatDateTime(DateTime value)
+    public string FormatDateTime(DateTime? timestamp)
     {
-        DateTime utc = DateTime.SpecifyKind(value, DateTimeKind.Utc);
+        if (!timestamp.HasValue)
+        {
+            return "—";
+        }
 
-        DateTime central = TimeZoneInfo.ConvertTimeFromUtc(utc, CentralTimeZone);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Central Standard Time");
 
-        string abbreviation = CentralTimeZone.IsDaylightSavingTime(new DateTimeOffset(utc)) ? "CDT" : "CST";
+        DateTime utc = DateTime.SpecifyKind(timestamp.Value, DateTimeKind.Utc);
+
+        DateTime central = TimeZoneInfo.ConvertTimeFromUtc(utc, zone);
+
+        string abbreviation = zone.IsDaylightSavingTime(new DateTimeOffset(utc)) ? "CDT" : "CST";
 
         return $"{central:MM/dd/yyyy hh:mm:ss tt} {abbreviation}";
     }

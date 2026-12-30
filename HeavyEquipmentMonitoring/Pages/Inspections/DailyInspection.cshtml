@@ -431,6 +431,16 @@
 
                     </div>
 
+                    <!-- HIGH -->
+
+                    <div class="daily-severity-option">
+
+                        <input type="radio" asp-for="Input.Responses[i].Severity" value="High" id="@($"severity_{i}_high")" class="daily-severity-input" />
+                            <label for="@($"severity_{i}_high")" class="daily-severity-button daily-severity-critical">
+                                High
+                            </label>
+                    </div>
+
 
                     <!-- CRITICAL -->
 
@@ -1013,9 +1023,9 @@
 
             // CRITICAL DEFECT
 
-            if (selectedSeverity.value === "Critical") {
+            if (selectedSeverity.value === "High" || selectedSeverity.value === "Critical") {
 
-                severityMessage.textContent = "Critical safety defect reported.";
+                severityMessage.textContent = selectedSeverity.value + " safety defect reported. Mechanic sign-off required.";
 
                 severityMessage.classList.add("severity-message-critical");
 
@@ -1412,7 +1422,7 @@
 
                     const severity = card.querySelector(".daily-severity-input:checked");
 
-                    if (!severity || !["Minor", "Critical"].includes(severity.value)) {
+                    if (!severity || !["Minor", "High","Critical"].includes(severity.value)) {
 
                         validSeverity = false;
                     }

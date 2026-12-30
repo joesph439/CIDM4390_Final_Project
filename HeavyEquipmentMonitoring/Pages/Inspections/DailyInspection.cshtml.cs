@@ -18,14 +18,16 @@ public class DailyInspectionModel : PageModel
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly InspectionChecklistService _inspectionChecklistService;
     private readonly EngineHourService _engineHourService;
+    private readonly SafetyHoldService _safetyHoldService;
     public DailyInspectionModel(ApplicationDbContext context, SimulationClock simulationClock, UserManager<ApplicationUser> userManager, 
-    InspectionChecklistService inspectionChecklistService, EngineHourService engineHourService)
+    InspectionChecklistService inspectionChecklistService, EngineHourService engineHourService, SafetyHoldService safetyHoldService)
     {
         _context = context;
         _simulationClock = simulationClock;
         _userManager = userManager;
         _inspectionChecklistService = inspectionChecklistService;
         _engineHourService = engineHourService;
+        _safetyHoldService = safetyHoldService;
     }
 
     // INSPECTION INFORMATION
@@ -241,13 +243,11 @@ public class DailyInspectionModel : PageModel
             return RedirectToPage("./Index");
         }
 
-
         // Verify current checklist format
 
         var expectedChecklist = _inspectionChecklistService.GetChecklistItems();
 
         bool matchesCurrentChecklist = checklistRecords.Select(d => d.CheckListItem).SequenceEqual(expectedChecklist);
-
 
         if (!matchesCurrentChecklist)
         {
@@ -500,7 +500,7 @@ public class DailyInspectionModel : PageModel
                     break;
 
                 case "Attention":
-                    if (severity != "None" && severity != "Minor" && severity != "Critical")
+                    if (severity != "None" && severity != "Minor" && severity != "High" && severity != "Critical")
                     {
                         return BadRequest("Invalid defect severity.");
                     }
@@ -627,9 +627,9 @@ public class DailyInspectionModel : PageModel
 
             if (response.Status == "Attention")
             {
-                if (response.Severity != "Minor" && response.Severity != "Critical")
+                if (response.Severity != "Minor" && response.Severity != "High" && response.Severity != "Critical")
                 {
-                ModelState.AddModelError(severityKey, "Select Minor or Critical severity.");
+                ModelState.AddModelError(severityKey, "Select Minor, High, or Critical severity.");
                 }
             }
         }
@@ -983,7 +983,7 @@ public class DailyInspectionModel : PageModel
 
                     requiresSupervisorReview = true;
 
-                    if (response.Severity == "Critical")
+                    if (response.Severity == "High" || response.Severity == "Critical")
                     {
                         hasCriticalDefect = true;
                     }
@@ -1084,12 +1084,18 @@ public class DailyInspectionModel : PageModel
 
         await transaction.CommitAsync();
 
+         // GENERATE HIGH AND CRITICAL SAFETY ALERTS
+
+        if (hasCriticalDefect)
+        {
+            await _safetyHoldService.RecordInspectionAlertsAsync(inspection, equipment, dailyInspections, now);
+        }
 
         // DISPLAY SUBMISSION RESULT
 
         if (hasCriticalDefect)
         {
-            TempData["SuccessMessage"] = "Inspection submitted with a critical safety defect. " + "Do not operate the equipment. " + "Notify your supervisor or crew lead immediately.";
+            TempData["SuccessMessage"] = "Inspection submitted with a High or Critical safety defect. " + "Equipment has been placed on safety hold. " + "Mechanic sign-off is required before restoration.";
         }
         else if (requiresSupervisorReview)
         {

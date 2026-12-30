@@ -213,6 +213,7 @@ builder.Services.AddScoped<EngineControlService>();
 builder.Services.AddScoped<MaintenanceStatusService>();
 builder.Services.AddScoped<MaintenanceExpenseService>();
 builder.Services.AddScoped<RentalStatusService>();
+builder.Services.AddScoped<SafetyHoldService>();
 builder.Services.AddHostedService<EngineSimulationService>();
 builder.Services.AddHostedService<AlertRetentionService>();
 
@@ -281,6 +282,10 @@ using (var scope = app.Services.CreateScope())
     DateTime startingTimeUtc = settings.SimulationTimeUtc.HasValue ? DateTime.SpecifyKind(settings.SimulationTimeUtc.Value, DateTimeKind.Utc) : DateTime.UtcNow;
 
     simulationClock.Initialize(startingTimeUtc, settings.SimulationSpeed);
+
+    var safetyHoldService = scope.ServiceProvider.GetRequiredService<SafetyHoldService>();
+
+    await safetyHoldService.ImportLegacySafetyAlertsAsync();
 
     app.Logger.LogInformation("Simulation clock initialized at {Time:O} with speed {Speed}x.", simulationClock.UtcNow, simulationClock.Speed);
 }

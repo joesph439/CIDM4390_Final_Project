@@ -458,7 +458,7 @@
                     {
                         var defectClass = defect.Severity == "Critical" ? "details-defect-critical" : defect.Status == "Attention" ? "details-defect-minor": "details-defect-monitor";
 
-                        var severityLabel = defect.Severity == "Critical" ? "Critical Defect" : defect.Status == "Attention" ? "Minor Defect" : "Monitor";
+                        var severityLabel = defect.Severity == "Critical" ? "Critical Defect" : defect.Severity == "High" ? "High Defect" : defect.Status == "Attention" ? "Minor Defect" : "Monitor";
 
                         <div class="details-defect-card @defectClass">
 

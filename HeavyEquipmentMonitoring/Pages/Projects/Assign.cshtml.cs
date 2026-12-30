@@ -82,6 +82,13 @@ public class AssignCrewModel : PageModel
 
         bool activeSession = await _context.EquipmentSession.AnyAsync(es => es.EquipmentID == Equipment.EquipmentID && es.EndTime == null);
 
+        bool hasSafetyAlert = await SafetyHoldService.OpenSafetyAlerts(_context).AnyAsync(a => a.EquipmentID == Equipment.EquipmentID);
+
+        if (hasSafetyAlert)
+        {
+            return false;
+        }
+
         return !activeSession;
     }
 
@@ -142,8 +149,7 @@ public class AssignCrewModel : PageModel
 
         if (!await CanTransferAsync())
         {
-            ModelState.AddModelError(string.Empty,
-                "Equipment is not currently eligible for a crew transfer.");
+            ModelState.AddModelError(string.Empty, "Equipment is not currently eligible for a crew transfer.");
 
             return Page();
         }

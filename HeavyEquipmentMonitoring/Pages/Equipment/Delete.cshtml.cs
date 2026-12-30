@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using HeavyEquipmentMonitoring.Data;
 using HeavyEquipmentMonitoring.Models;
 using System.ComponentModel.DataAnnotations;
+using HeavyEquipmentMonitoring.Services;
 
 namespace HeavyEquipmentMonitoring.Pages.Equipment;
 

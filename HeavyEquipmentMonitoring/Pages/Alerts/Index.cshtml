@@ -7,25 +7,40 @@
 
 <div class="equipment-dashboard">
 
+    @if (TempData["SuccessMessage"] is string success)
+    {
+        <div class="alert alert-success">
+            @success
+        </div>
+    }
+
     <!-- SUMMARY CARDS -->
 
     <div class="summary-grid">
 
         <div class="summary-card idle-card">
+            <div class="summary-label">Monitor Alerts</div>
+            <div class="summary-value">@Model.TotalMonitorAlerts</div>
+        </div>
 
-            <div class="summary-label">
-                Monitor Alerts
-            </div>
+        <div class="summary-card maintenance-card">
+            <div class="summary-label">High Alerts</div>
+            <div class="summary-value">@Model.HighAlerts</div>
+        </div>
 
-            <div class="summary-value">
-                @Model.TotalMonitorAlerts
-            </div>
+        <div class="summary-card outofservice-card">
+            <div class="summary-label">Critical Alerts</div>
+            <div class="summary-value">@Model.CriticalAlerts</div>
+        </div>
 
+        <div class="summary-card running-card">
+            <div class="summary-label">Resolved Alerts</div>
+            <div class="summary-value">@Model.ResolvedAlerts</div>
         </div>
 
     </div>
 
-    <!-- SEARCH PANEL -->
+    <!-- SEARCH AND FILTER -->
 
     <section class="dashboard-panel equipment-search-panel">
 
@@ -35,13 +50,36 @@
 
         <form method="get" class="equipment-search-form">
 
-            <div class="form-group">
+            <div class="form-grid">
 
-                <label asp-for="SearchString">
-                    Search Equipment or Alert
-                </label>
+                <div class="form-group">
 
-                <input asp-for="SearchString" class="form-control" placeholder="Equipment number, type, or condition..." />
+                    <label asp-for="SearchString">
+                        Search Equipment or Alert
+                    </label>
+
+                    <input asp-for="SearchString" class="form-control" placeholder="Search alerts..." />
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="StatusFilter">
+                        Alert Status
+                    </label>
+
+                    <select asp-for="StatusFilter"
+                            class="form-select">
+
+                        <option value="All">All Alerts</option>
+                        <option value="Active">Active Alerts</option>
+                        <option value="Monitor">Monitor</option>
+                        <option value="Holds">Safety Holds</option>
+                        <option value="History">Resolved History</option>
+
+                    </select>
+
+                </div>
 
             </div>
 
@@ -61,20 +99,30 @@
 
     </section>
 
-    <!-- MONITOR ALERTS -->
+    <!-- ALERT INVENTORY -->
 
     <section class="dashboard-panel">
 
         <div class="panel-header">
-            <h2>Monitor Alerts</h2>
+
+            <h2>Equipment Alerts</h2>
+
+            <div class="panel-actions">
+
+                <a asp-page="./Index" asp-route-StatusFilter="Holds" class="btn-archive">
+                    Safety Holds
+                </a>
+
+                <a asp-page="./Index" asp-route-StatusFilter="History" class="btn-details">
+                    Alert History
+                </a>
+
+            </div>
+
         </div>
 
         <div class="search-result-info">
-
-            Showing @Model.AlertList.Count of
-            @Model.MatchingAlerts matching alerts.
-            Monitor alerts are retained for 60 days.
-
+            Showing @Model.AlertList.Count of @Model.MatchingAlerts alerts.
         </div>
 
         <div class="table-responsive">
@@ -82,15 +130,18 @@
             <table class="table equipment-table">
 
                 <thead>
+
                     <tr>
                         <th>Equipment #</th>
                         <th>Equipment Type</th>
                         <th>Alert Code</th>
                         <th>Severity</th>
                         <th>Condition</th>
-                        <th>Inspection #</th>
-                        <th>Recorded At</th>
+                        <th>Reported At</th>
+                        <th>Status</th>
+                        <th>Actions</th>
                     </tr>
+
                 </thead>
 
                 <tbody>
@@ -106,19 +157,55 @@
                             <td>@alert.AlertCode</td>
 
                             <td>
-                                <span class="equipment-status status-idle">
-                                    Monitor
+
+                                <span class="equipment-status @(alert.Severity == "Monitor" ? "status-idle" : "status-outofservice")">
+                                    @alert.Severity
                                 </span>
+
                             </td>
 
                             <td>@alert.Message</td>
 
                             <td>
-                                @(alert.InspectionID?.ToString() ?? "—")
+                                @Model.FormatDateTime(alert.CreatedAt)
                             </td>
 
                             <td>
-                                @Model.FormatDateTime(alert.CreatedAt)
+
+                                @if (alert.ResolvedAt.HasValue)
+                                {
+                                    <span class="equipment-status status-running">
+                                        Resolved
+                                    </span>
+                                }
+                                else if (alert.Severity == "Monitor")
+                                {
+                                    <span>Monitoring</span>
+                                }
+                                else
+                                {
+                                    <span class="equipment-status status-outofservice">
+                                        Safety Hold
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                @if (alert.Severity != "Monitor")
+                                {
+                                    <a asp-page="./Resolve" asp-route-id="@alert.AlertID" class="btn-details">
+
+                                        @(User.IsInRole("Mechanic") && !alert.ResolvedAt.HasValue ? "Sign Off" : "Details")
+
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+
                             </td>
 
                         </tr>
@@ -127,8 +214,8 @@
                     @if (!Model.AlertList.Any())
                     {
                         <tr>
-                            <td colspan="7" class="empty-table">
-                                No monitor alerts found.
+                            <td colspan="8" class="empty-table">
+                                No alerts found.
                             </td>
                         </tr>
                     }
@@ -139,13 +226,11 @@
 
         </div>
 
-        <!-- PAGINATION -->
-
         <div class="search-actions">
 
             @if (Model.PageNumber > 1)
             {
-                <a asp-page="./Index" asp-route-PageNumber="@(Model.PageNumber - 1)" asp-route-SearchString="@Model.SearchString" class="btn-cancel">
+                <a asp-page="./Index" asp-route-PageNumber="@(Model.PageNumber - 1)" asp-route-StatusFilter="@Model.StatusFilter" asp-route-SearchString="@Model.SearchString" class="btn-cancel">
                     Previous
                 </a>
             }
@@ -156,7 +241,7 @@
 
             @if (Model.PageNumber < Model.TotalPages)
             {
-                <a asp-page="./Index" asp-route-PageNumber="@(Model.PageNumber + 1)" asp-route-SearchString="@Model.SearchString" class="btn-gold">
+                <a asp-page="./Index" asp-route-PageNumber="@(Model.PageNumber + 1)" asp-route-StatusFilter="@Model.StatusFilter" asp-route-SearchString="@Model.SearchString" class="btn-gold">
                     Next
                 </a>
             }

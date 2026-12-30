@@ -1,0 +1,153 @@
+@page "{id:int}"
+@model HeavyEquipmentMonitoring.Pages.Alerts.ResolveModel
+
+@{
+    ViewData["Title"] = "Safety Alert Details";
+}
+
+<div class="equipment-dashboard">
+
+    <section class="dashboard-panel equipment-form">
+
+        <div class="panel-header">
+
+            <h2>Safety Alert Details</h2>
+
+            <span class="equipment-status status-outofservice">
+                @Model.AlertRecord.Severity
+            </span>
+
+        </div>
+
+        <div class="form-content">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Equipment Number</label>
+                    <input class="form-control" value="@Model.EquipmentRecord.EquipmentNumber" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>Equipment Type</label>
+                    <input class="form-control" value="@Model.EquipmentRecord.EquipmentType" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>Engine Hours</label>
+                    <input class="form-control" value="@Model.EquipmentRecord.TotalEngineHours.ToString("N2")" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>Alert Code</label>
+                    <input class="form-control" value="@Model.AlertRecord.AlertCode" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>Reported At</label>
+                    <input class="form-control" value="@Model.FormatDateTime(Model.AlertRecord.CreatedAt)" readonly />
+                </div>
+
+                <div class="form-group">
+                    <label>Inspection ID</label>
+                    <input class="form-control" value="@(Model.AlertRecord.InspectionID?.ToString() ?? "—")" readonly />
+                </div>
+
+            </div>
+
+            <div class="archive-warning">
+
+                <strong>Reported Defect</strong>
+
+                <p>@Model.AlertRecord.Message</p>
+
+            </div>
+
+            @if (Model.AlertRecord.ResolvedAt.HasValue)
+            {
+                <hr />
+
+                <h3>Mechanic Sign-Off History</h3>
+
+                <p>
+                    <strong>Resolved By:</strong>
+                    @Model.ResolvedByName
+                </p>
+
+                <p>
+                    <strong>Resolved At:</strong>
+                    @Model.FormatDateTime(Model.AlertRecord.ResolvedAt)
+                </p>
+
+                <p>
+                    <strong>Corrective Action:</strong>
+                    @Model.AlertRecord.ResolutionNotes
+                </p>
+            }
+            else if (Model.CanResolve)
+            {
+                <hr />
+
+                <h3>Mechanic Sign-Off</h3>
+
+                <form method="post" asp-route-id="@Model.AlertRecord.AlertID">
+
+                    <div asp-validation-summary="All" class="text-danger">
+                    </div>
+
+                    <div class="form-group">
+
+                        <label asp-for="Input.ResolutionNotes">
+                            Corrective Action *
+                        </label>
+
+                        <textarea asp-for="Input.ResolutionNotes" class="form-control" rows="5" maxlength="2000" required>
+                        </textarea>
+
+                        <span asp-validation-for="Input.ResolutionNotes" class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="form-check mb-3 mt-3">
+
+                        <input asp-for="Input.Confirmed" class="form-check-input" />
+
+                        <label asp-for="Input.Confirmed" class="form-check-label">
+
+                            I confirm corrective action has been completed and verified.
+
+                        </label>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <a asp-page="./Index" class="btn-cancel">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="btn-gold">
+                            Sign Off Alert
+                        </button>
+
+                    </div>
+
+                </form>
+            }
+            else
+            {
+                <div class="archive-warning mt-3">
+                    Only an authorized mechanic can sign off on this safety alert.
+                </div>
+            }
+
+            <a asp-page="./Index" class="btn-cancel mt-3">
+                Back to Alerts
+            </a>
+
+        </div>
+
+    </section>
+
+</div>

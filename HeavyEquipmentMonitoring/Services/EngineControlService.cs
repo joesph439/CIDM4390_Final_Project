@@ -47,6 +47,13 @@ public class EngineControlService
             return false;
         }
 
+        // PREVENT STARTING EQUIPMENT WITH UNRESOLVED SAFETY ALERTS
+
+        if (newStatus != "Off" && await SafetyHoldService.OpenSafetyAlerts(_context).AnyAsync(a => a.EquipmentID == equipmentID))
+        {
+            return false;
+        }
+
         // Begin database transaction
 
         await using var transaction = await _context.Database.BeginTransactionAsync();
